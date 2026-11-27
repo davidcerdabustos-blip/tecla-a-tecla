@@ -143,6 +143,22 @@ kbd{font-family:var(--font-body);font-size:12.5px;font-weight:700;border:1px sol
 .panel p{margin:0}
 .tip{color:var(--muted)}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
+/* Esquema de manos */
+.hands{display:flex;flex-direction:column;gap:8px}
+.hands-row{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:flex-start}
+.hpos{display:flex;flex-direction:column;gap:4px;min-width:0}
+.hpos svg{display:block;height:auto;max-width:100%}
+.hpos .hl{font-size:13px;color:var(--muted);line-height:1.25;max-width:24ch}
+.hands-legend{font-size:12.5px;color:var(--muted);margin:0}
+.ghands{position:absolute;top:10px;right:max(10px,env(safe-area-inset-right,0px));z-index:4;background:rgba(10,12,18,.82);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:8px 10px;color:#e9ecf5;max-width:min(460px,calc(100% - 20px));backdrop-filter:blur(4px)}
+.ghands .hpos .hl{color:rgba(233,236,245,.75);font-size:12px}
+.ghands .hands-row{gap:6px 12px}
+.ghands .hpos svg{width:auto;max-height:64px}
+.ghands-head{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;font-weight:700;margin-bottom:4px}
+.ghands-head button{border:0;background:transparent;color:inherit;font-size:12px;font-weight:700;opacity:.75;padding:2px 4px}
+.ghands.min .hands-row{display:none}
+.ghands.min .ghands-head{margin-bottom:0}
+@media (max-height:520px) and (orientation:landscape){ .ghands{top:6px;padding:5px 8px} .ghands .hpos svg{max-height:46px} .ghands .hpos .hl{font-size:11px;max-width:16ch} }
 .chip{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;color:#10131f}
 .chip.light{color:#fff}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -286,7 +302,9 @@ kbd{font-family:var(--font-body);font-size:12.5px;font-weight:700;border:1px sol
     <button id="pauseBtn" class="gbtn">Pausa</button>
   </div>
   <div class="progress"><i id="gProg"></i></div>
-  <div class="stage" id="stage"><canvas id="cv"></canvas><div class="gmsg" id="gMsg"></div></div>
+  <div class="stage" id="stage"><canvas id="cv"></canvas><div class="gmsg" id="gMsg"></div>
+    <div class="ghands" id="gHands" hidden><div class="ghands-head"><span>Mano derecha</span><button id="gHandsToggle" aria-expanded="true">Ocultar</button></div><div class="hands-row" id="gHandsRow"></div></div>
+  </div>
   <div class="felt"></div>
   <div class="kb-wrap"><div class="kb" id="kb"></div></div>
   <div class="ghint" id="gHint"></div>
@@ -324,6 +342,7 @@ kbd{font-family:var(--font-body);font-size:12.5px;font-weight:700;border:1px sol
     <p class="eyebrow" id="sEyebrow">Mundo 1 · Nivel 1</p>
     <h2 id="sTitle">Nivel</h2>
     <p class="tip" id="sTip"></p>
+    <div class="hands"><span class="note-tag">Cómo va la mano derecha</span><div class="hands-row" id="sHands"></div><p class="hands-legend">Los números son los dedos: 1 pulgar, 2 índice, 3 medio, 4 anular y 5 meñique.</p></div>
     <div><span class="note-tag">Notas de este nivel</span><div class="chips" id="sNotes" style="margin-top:6px"></div></div>
     <div class="modes" id="sModes">
       <button class="mode" data-mode="wait" aria-pressed="true"><b>Práctica</b><small>La música espera hasta que toques la nota correcta. Hasta 2 estrellas.</small></button>
@@ -397,6 +416,27 @@ const LEVELS = [
 ];
 LEVELS.forEach((l,i)=>{ l.idx=i; l.id="L"+(i+1); const inW=LEVELS.filter(x=>x.w===l.w); l.num=i+1; l.pickup=l.pickup||0; });
 
+/* Posición de la mano derecha y digitación por nivel (1 pulgar ... 5 meñique) */
+const HANDS=[
+  [{l:"Posición de Do: el pulgar en el Do central",f:"C4:1 D4:2 E4:3 F4:4 G4:5",use:"C4"}],
+  [{l:"Pulgar en Do, índice en Re",f:"C4:1 D4:2 E4:3 F4:4 G4:5",use:"C4 D4"}],
+  [{l:"Tres dedos: 1, 2 y 3",f:"C4:1 D4:2 E4:3 F4:4 G4:5",use:"C4 D4 E4"}],
+  [{l:"Los mismos tres dedos",f:"C4:1 D4:2 E4:3 F4:4 G4:5",use:"C4 D4 E4"}],
+  [{l:"Cinco dedos, cinco teclas",f:"C4:1 D4:2 E4:3 F4:4 G4:5"}],
+  [{l:"Saltos con los dedos 1, 3 y 5",f:"C4:1 D4:2 E4:3 F4:4 G4:5",use:"C4 E4 G4 D4 F4"}],
+  [{l:"Posición de Do, sin mover la mano",f:"C4:1 D4:2 E4:3 F4:4 G4:5"}],
+  [{l:"Posición de Sol: el pulgar sube a Sol",f:"G4:1 A4:2 B4:3 C5:4 D5:5",use:"G4 A4 B4 C5"}],
+  [{l:"Al subir: abre la mano de Do a Sol y La",f:"C4:1 G4:4 A4:5"},{l:"Al bajar: vuelves a la posición de Do",f:"C4:1 D4:2 E4:3 F4:4 G4:5"}],
+  [{l:"Primero 1, 2 y 3",f:"C4:1 D4:2 E4:3"},{l:"El pulgar pasa por debajo y sigue 1 a 5",f:"F4:1 G4:2 A4:3 B4:4 C5:5"}],
+  [{l:"Primero 1, 2 y 3",f:"G4:1 A4:2 B4:3"},{l:"El pulgar pasa a Do; el 4 toca Fa♯",f:"C5:1 D5:2 E5:3 F#5:4 G5:5"}],
+  [{l:"Primero 1, 2, 3 y 4 (Si♭)",f:"F4:1 G4:2 A4:3 Bb4:4"},{l:"El pulgar pasa a Do",f:"C5:1 D5:2 E5:3 F5:4"}],
+  [{l:"Posición de Fa",f:"F4:1 G4:2 A4:3 Bb4:4 C5:5"},{l:"Notas rápidas: sube un poco la mano",f:"A4:1 Bb4:2 C5:3 D5:4"},{l:"Final: del Fa baja al Do con el pulgar",f:"C4:1 F4:4"}],
+  [{l:"Acorde de Do: 1, 3 y 5 juntos",f:"C4:1 E4:3 G4:5",chord:true}],
+  [{l:"Do",f:"C4:1 E4:3 G4:5",chord:true},{l:"Fa",f:"F4:1 A4:3 C5:5",chord:true},{l:"Sol",f:"G4:1 B4:3 D5:5",chord:true}],
+  [{l:"Do",f:"C4:1 E4:3 G4:5",chord:true},{l:"Sol",f:"D4:1 G4:3 B4:5",chord:true},{l:"La menor",f:"C4:1 E4:2 A4:5",chord:true},{l:"Fa",f:"C4:1 F4:3 A4:5",chord:true}],
+  [{l:"Posición de Sol",f:"G4:1 A4:2 B4:3 C5:4 D5:5"},{l:"Parte alta: el pulgar va a Do",f:"C5:1 D5:2 E5:3 F5:4 G5:5"}],
+  [{l:"Alterna Mi y Re♯ con 5 y 4",f:"A4:1 B4:2 C5:3 D5:4 D#5:4 E5:5"},{l:"Arpegio de La menor",f:"C4:1 E4:2 A4:4 B4:5"},{l:"Arpegio de Mi",f:"E4:1 G#4:2 B4:4 C5:5"}]
+];
 const LOW=60, HIGH=84;
 const PC_COLORS={C:"#ef4444",D:"#f97316",E:"#eab308",F:"#22c55e",G:"#14b8a6",A:"#3b82f6",B:"#a855f7"};
 const LIGHT_TEXT=new Set(["C","A","B"]);
@@ -896,12 +936,40 @@ function renderHome(){
     wrap.appendChild(sec);
   }
 }
+function handSVG(pos,opts){
+  const fing=pos.f.trim().split(/\s+/).map(t=>{ const [p,f]=t.split(":"); return {...parsePitch(p),finger:+f}; });
+  const use=pos.use?new Set(pos.use.split(/\s+/).map(p=>parsePitch(p).midi)):null;
+  const WP=[0,2,4,5,7,9,11];
+  let lo=Math.min(...fing.map(x=>x.midi)), hi=Math.max(...fing.map(x=>x.midi));
+  while(!WP.includes(lo%12)) lo--; while(!WP.includes(hi%12)) hi++;
+  // una tecla blanca de margen a cada lado
+  lo--; while(!WP.includes(lo%12)) lo--; hi++; while(!WP.includes(hi%12)) hi++;
+  const whites=[]; for(let m=lo;m<=hi;m++) if(WP.includes(m%12)) whites.push(m);
+  const ww=opts&&opts.small?17:22, H=opts&&opts.small?52:66, bh=H*0.6, bw=ww*0.62, W=whites.length*ww;
+  const xw=m=>whites.indexOf(m)*ww;
+  const byMidi=new Map(fing.map(x=>[x.midi,x]));
+  let out=`<svg viewBox="-1 -1 ${W+2} ${H+2}" width="${W+2}" height="${H+2}" role="img" aria-label="${pos.l}">`;
+  for(const m of whites){ const x=xw(m), f=byMidi.get(m); const on=f&&(!use||use.has(m));
+    const fill=on?colorOf(f.letter):(f?"#e8e6dd":"#fbfaf6");
+    out+=`<rect x="${x}" y="0" width="${ww}" height="${H}" rx="2.5" fill="${fill}" stroke="#8d909a" stroke-width="1"/>`; }
+  for(let m=lo;m<=hi;m++){ if(WP.includes(m%12)) continue; const x=xw(m-1)+ww-bw/2, f=byMidi.get(m); const on=f&&(!use||use.has(m));
+    out+=`<rect x="${x}" y="0" width="${bw}" height="${bh}" rx="2" fill="${on?colorOf(f.letter):"#1b1c22"}" stroke="#0b0c10" stroke-width="1"/>`; }
+  for(const f of fing){ const black=!WP.includes(f.midi%12); const on=!use||use.has(f.midi);
+    const cx=black?xw(f.midi-1)+ww:xw(f.midi)+ww/2, cy=black?bh-9:H-11, r=black?6.5:8;
+    out+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${on?"#17181f":"#9a9ca5"}"/><text x="${cx}" y="${cy+ (black?3.6:4.3)}" text-anchor="middle" font-size="${black?10:12}" font-weight="700" font-family="Atkinson Hyperlegible, system-ui, sans-serif" fill="#fff">${f.finger}</text>`; }
+  return out+`</svg>`;
+}
+function handsHTML(l,small){
+  const ps=HANDS[l.idx]||[];
+  return ps.map(p=>`<div class="hpos">${handSVG(p,{small})}<span class="hl">${p.l}${p.chord?" (juntas)":""}</span></div>`).join("");
+}
 let sheetLevel=null;
 function openSheet(l){
   sheetLevel=l;
   document.getElementById("sEyebrow").textContent=`Mundo ${l.w}, nivel ${l.num}. ${l.bpm} pulsos por minuto.`;
   document.getElementById("sTitle").textContent=l.title;
   document.getElementById("sTip").textContent=l.tip;
+  document.getElementById("sHands").innerHTML=handsHTML(l,false);
   const uniq=[...new Map(l.notes.map(n=>[n.midi,n])).values()].sort((a,b)=>a.midi-b.midi);
   document.getElementById("sNotes").innerHTML=uniq.map(n=>`<span class="chip${LIGHT_TEXT.has(n.letter)?" light":""}" style="background:${colorOf(n.letter)}">${noteName(n.letter,n.acc,n.midi,save.names==="pc"?"es":save.names)}${save.names==="pc"&&PCLABEL[n.midi]?" ("+PCLABEL[n.midi]+")":""}</span>`).join("");
   syncSheet(); sheet.hidden=false; document.getElementById("sStart").focus();
@@ -947,6 +1015,15 @@ const mq=window.matchMedia("(prefers-color-scheme: dark)"); mq.addEventListener?
 new MutationObserver(readTheme).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 
 buildKeyboard(); syncNames(); renderHome(); readTheme();
+const gHands=document.getElementById("gHands"), gHandsToggle=document.getElementById("gHandsToggle");
+function syncGameHands(){ const min=!!save.handsMin; gHands.classList.toggle("min",min); gHandsToggle.textContent=min?"Ver":"Ocultar"; gHandsToggle.setAttribute("aria-expanded",String(!min)); }
+gHandsToggle.addEventListener("click",()=>{ save.handsMin=!save.handsMin; persist(); syncGameHands(); });
+const _gameStart=game.start;
+game.start=function(level,mode,speed){
+  _gameStart.apply(this,arguments);
+  if(level&&HANDS[level.idx]){ document.getElementById("gHandsRow").innerHTML=handsHTML(level,true); gHands.hidden=false; syncGameHands(); }
+  else gHands.hidden=true;
+};
 window.__tecla={G,game,LEVELS,noteOn,noteOff};
 })();
 </script>
