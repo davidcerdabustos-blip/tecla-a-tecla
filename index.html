@@ -374,7 +374,10 @@ const WORLDS = [
   {id:3, name:"La octava completa", desc:"Mueve la mano, pasa el pulgar y toca la escala entera."},
   {id:4, name:"Teclas negras", desc:"Sostenidos y bemoles: escalas nuevas y una ronda tradicional."},
   {id:5, name:"Acordes", desc:"Varias notas a la vez. Los acordes que sostienen casi toda la música popular."},
-  {id:6, name:"Canciones", desc:"Todo junto: compás de 3, ritmos con puntillo y una pieza clásica."}
+  {id:6, name:"Canciones", desc:"Todo junto: compás de 3, ritmos con puntillo y una pieza clásica."},
+  {id:7, name:"Cancionero básico", desc:"Canciones de dominio público con cinco dedos. Se abre al terminar «Fa y Sol»."},
+  {id:8, name:"Cancionero intermedio", desc:"Clásicos que mueven la mano y usan teclas negras. Se abre al terminar la escala de Do mayor."},
+  {id:9, name:"Cancionero avanzado", desc:"Piezas más largas y rápidas. Se abre al terminar el primer «Para Elisa»."}
 ];
 const LEVELS = [
   {w:1,title:"Conoce el Do",skill:"Do central",bpm:72,meter:4,seq:"C4 C4 C4 r C4 C4 C4:2 C4 r C4 r C4:2 r:2 C4 C4 C4 C4 C4:4",
@@ -413,6 +416,27 @@ const LEVELS = [
    tip:"En compás de 3. La primera nota tiene puntillo y la segunda es muy corta: suena «cum-ple»."},
   {w:6,title:"Para Elisa",skill:"Pieza clásica",bpm:132,meter:3,seq:"E5 D#5 E5 D#5 E5 B4 D5 C5 A4:2 r C4 E4 A4 B4:2 r E4 G#4 B4 C5:2 r E4 E5 D#5 E5 D#5 E5 B4 D5 C5 A4:3",
    tip:"El comienzo de la pieza de Beethoven. Alterna Mi y Re♯ con los dedos 2 y 1 sin mover la mano."}
+  ,
+  {w:7,req:4,title:"María tenía un corderito",skill:"Cinco dedos",bpm:92,meter:4,seq:"E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 G4 G4:2 E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4:4",
+   tip:"Canción infantil tradicional. Mano en posición de Do; el meñique solo baja para el Sol."},
+  {w:7,title:"Jingle Bells",skill:"Ritmo de fiesta",bpm:112,meter:4,seq:"E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:0.5 E4:4 F4 F4 F4:1.5 F4:0.5 F4 E4 E4 E4:0.5 E4:0.5 E4 D4 D4 E4 D4:2 G4:2 E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:0.5 E4:4 F4 F4 F4:1.5 F4:0.5 F4 E4 E4 E4:0.5 E4:0.5 G4 G4 F4 D4 C4:4",
+   tip:"El estribillo navideño (1857). Muchas notas repetidas con el dedo 3: deja que la tecla suba antes de volver a tocarla."},
+  {w:7,title:"A la luz de la luna",skill:"Posición de Fa",bpm:96,meter:4,seq:"F4 F4 F4 G4 A4:2 G4:2 F4 A4 G4 G4 F4:4 F4 F4 F4 G4 A4:2 G4:2 F4 A4 G4 G4 F4:4 G4 G4 G4 G4 D4:2 D4:2 G4 F4 E4 D4 C4:4 F4 F4 F4 G4 A4:2 G4:2 F4 A4 G4 G4 F4:4",
+   tip:"Canción francesa tradicional («Au clair de la lune»). En la parte del medio la mano baja a la posición de Do."},
+  {w:8,req:9,title:"Minueto en Sol",skill:"Compás de 3",bpm:104,meter:3,seq:"D5 G4:0.5 A4:0.5 B4:0.5 C5:0.5 D5 G4 G4 E5 C5:0.5 D5:0.5 E5:0.5 F#5:0.5 G5 G4 G4 C5 D5:0.5 C5:0.5 B4:0.5 A4:0.5 B4 C5:0.5 B4:0.5 A4:0.5 G4:0.5 F#4 G4:0.5 A4:0.5 B4:0.5 G4:0.5 A4:3 D5 G4:0.5 A4:0.5 B4:0.5 C5:0.5 D5 G4 G4 E5 C5:0.5 D5:0.5 E5:0.5 F#5:0.5 G5 G4 G4 C5 D5:0.5 C5:0.5 B4:0.5 A4:0.5 B4 C5:0.5 B4:0.5 A4:0.5 G4:0.5 A4 B4:0.5 A4:0.5 G4:0.5 F#4:0.5 G4:3",
+   tip:"El famoso minueto del Cuaderno de Ana Magdalena Bach (siglo XVIII). Las corcheas van parejas y suaves; el pulso va en 3."},
+  {w:8,title:"Greensleeves",skill:"Modo menor",bpm:100,meter:3,pickup:1,seq:"A4 C5:2 D5 E5:1.5 F5:0.5 E5 D5:2 B4 G4:1.5 A4:0.5 B4 C5:2 A4 A4:1.5 G#4:0.5 A4 B4:2 G#4 E4:2 A4 C5:2 D5 E5:1.5 F5:0.5 E5 D5:2 B4 G4:1.5 A4:0.5 B4 C5:1.5 B4:0.5 A4 G#4:1.5 F#4:0.5 G#4 A4:3",
+   tip:"Canción inglesa del siglo XVI, en La menor. Ojo con el Sol♯: está justo a la derecha del Sol."},
+  {w:8,title:"Sublime gracia",skill:"Notas largas",bpm:80,meter:3,pickup:1,seq:"G4 C5:2 E5:0.5 C5:0.5 E5:2 D5 C5:2 A4 G4:2 G4 C5:2 E5:0.5 C5:0.5 E5:2 D5 G5:3 G5:2 E5:0.5 G5:0.5 E5:2 C5 G4:2 A4:0.5 C5:0.5 C5:2 A4 G4:2 G4 C5:2 E5:0.5 C5:0.5 E5:2 D5 C5:3",
+   tip:"Himno de 1779 («Amazing Grace»). Mantén las notas largas presionadas hasta el final y abre la mano para el Sol agudo."},
+  {w:8,title:"Canon de Pachelbel",skill:"Melodía lenta",bpm:66,meter:4,seq:"E5:2 D5:2 C5:2 B4:2 A4:2 G4:2 A4:2 B4:2 C5:2 B4:2 A4:2 G4:2 F4:2 E4:2 F4:2 D4:2 E5:2 D5:2 C5:2 B4:2 A4:2 G4:2 A4:2 B4:2 C5:2 B4:2 A4:2 G4:2 F4:2 E4:2 F4:2 G4:2 C4+E4+G4:4",
+   tip:"La línea más conocida del Canon (hacia 1700), en Do mayor. Va bajando de a una nota: tócala lento y ligado."},
+  {w:9,req:17,title:"Marcha nupcial",skill:"Ritmo con puntillo",bpm:72,meter:4,pickup:1,seq:"G4 C5:0.75 C5:0.25 C5:2 G4 D5:0.75 B4:0.25 C5:2 G4 C5:0.75 F5:0.25 F5 E5:0.75 D5:0.25 C5 B4:0.75 C5:0.25 D5:2 G4 C5:0.75 C5:0.25 C5:2 G4 D5:0.75 B4:0.25 C5:2 G4 C5:0.75 E5:0.25 G5 E5:0.75 C5:0.25 A4 D5:0.75 E5:0.25 C5:3",
+   tip:"La marcha de Wagner (1850). La nota con puntillo es larga y la siguiente muy corta: «taaa-ta»."},
+  {w:9,title:"Can-can",skill:"Velocidad",bpm:116,meter:2,seq:"C5 D5:0.5 F5:0.5 E5:0.5 D5:0.5 G5 G5 G5:0.5 A5:0.5 E5:0.5 F5:0.5 D5 D5 D5:0.5 F5:0.5 E5:0.5 D5:0.5 C5:0.5 C6:0.5 B5:0.5 A5:0.5 G5:0.5 F5:0.5 E5:0.5 D5:0.5 C5 D5:0.5 F5:0.5 E5:0.5 D5:0.5 G5 G5 G5:0.5 A5:0.5 E5:0.5 F5:0.5 D5 D5 D5:0.5 F5:0.5 E5:0.5 D5:0.5 C5:0.5 G5:0.5 D5:0.5 E5:0.5 C5:2",
+   tip:"El galop de Offenbach (1858). Empieza al 50% de velocidad: la bajada rápida desde el Do agudo es el desafío."},
+  {w:9,title:"Para Elisa completa",skill:"Partes A y B",bpm:132,meter:3,pickup:2,seq:"E5 D#5 E5 D#5 E5 B4 D5 C5 A4:2 r C4 E4 A4 B4:2 r E4 G#4 B4 C5:2 r E4 E5 D#5 E5 D#5 E5 B4 D5 C5 A4:2 r C4 E4 A4 B4:2 r E4 C5 B4 A4:2 r B4 C5 D5 E5:3 G4 F5 E5 D5:3 F4 E5 D5 C5:3 E4 D5 C5 B4:2 r E4 E5 D#5 E5 D#5 E5 B4 D5 C5 A4:2 r C4 E4 A4 B4:2 r E4 C5 B4 A4:3",
+   tip:"La pieza de Beethoven con su parte central. En la parte B el pulgar salta abajo (Sol, Fa, Mi) y la mano vuelve a subir."}
 ];
 LEVELS.forEach((l,i)=>{ l.idx=i; l.id="L"+(i+1); const inW=LEVELS.filter(x=>x.w===l.w); l.num=i+1; l.pickup=l.pickup||0; });
 
@@ -435,7 +459,18 @@ const HANDS=[
   [{l:"Do",f:"C4:1 E4:3 G4:5",chord:true},{l:"Fa",f:"F4:1 A4:3 C5:5",chord:true},{l:"Sol",f:"G4:1 B4:3 D5:5",chord:true}],
   [{l:"Do",f:"C4:1 E4:3 G4:5",chord:true},{l:"Sol",f:"D4:1 G4:3 B4:5",chord:true},{l:"La menor",f:"C4:1 E4:2 A4:5",chord:true},{l:"Fa",f:"C4:1 F4:3 A4:5",chord:true}],
   [{l:"Posición de Sol",f:"G4:1 A4:2 B4:3 C5:4 D5:5"},{l:"Parte alta: el pulgar va a Do",f:"C5:1 D5:2 E5:3 F5:4 G5:5"}],
-  [{l:"Alterna Mi y Re♯ con 5 y 4",f:"A4:1 B4:2 C5:3 D5:4 D#5:4 E5:5"},{l:"Arpegio de La menor",f:"C4:1 E4:2 A4:4 B4:5"},{l:"Arpegio de Mi",f:"E4:1 G#4:2 B4:4 C5:5"}]
+  [{l:"Mi y Re♯ con 5 y 4; el La, con el pulgar",f:"B4:1 C5:2 D5:3 D#5:4 E5:5"},{l:"Arpegio de La menor",f:"C4:1 E4:2 A4:4 B4:5"},{l:"Arpegio de Mi",f:"E4:1 G#4:2 B4:4 C5:5"}],
+  /* Cancionero */
+  [{l:"Posición de Do",f:"C4:1 D4:2 E4:3 F4:4 G4:5",use:"C4 D4 E4 G4"}],
+  [{l:"Posición de Do",f:"C4:1 D4:2 E4:3 F4:4 G4:5"}],
+  [{l:"Posición de Fa",f:"F4:1 G4:2 A4:3 Bb4:4 C5:5",use:"F4 G4 A4"},{l:"Parte del medio: posición de Do",f:"C4:1 D4:2 E4:3 F4:4 G4:5"}],
+  [{l:"Posición de Sol",f:"G4:1 A4:2 B4:3 C5:4 D5:5"},{l:"Arriba: el pulgar va a Do",f:"C5:1 D5:2 E5:3 F#5:4 G5:5"},{l:"Abajo: el pulgar va a Fa♯",f:"F#4:1 G4:2 A4:3 B4:4"}],
+  [{l:"Posición de La",f:"A4:1 B4:2 C5:3 D5:4 E5:5",use:"A4 B4 C5 D5 E5"},{l:"El meñique se estira a Fa",f:"A4:1 C5:2 D5:3 E5:4 F5:5"},{l:"Bajando a Mi y Sol♯",f:"E4:1 F#4:2 G#4:3 A4:4 B4:5"}],
+  [{l:"Posición desde Sol",f:"G4:1 A4:2 C5:3 D5:4 E5:5"},{l:"Arriba: Do, Mi y Sol",f:"C5:1 E5:3 G5:5"}],
+  [{l:"Arriba: baja de Mi a La",f:"A4:1 B4:2 C5:3 D5:4 E5:5"},{l:"Abajo: baja de La a Re",f:"D4:1 E4:2 F4:3 G4:4 A4:5"},{l:"Final: acorde de Do",f:"C4:1 E4:3 G4:5",chord:true}],
+  [{l:"Desde Sol",f:"G4:1 B4:2 C5:3 D5:4"},{l:"Arriba",f:"C5:1 D5:2 E5:3 F5:4 G5:5"}],
+  [{l:"Posición de Do aguda",f:"C5:1 D5:2 E5:3 F5:4 G5:5"},{l:"Bajada rápida desde Do agudo",f:"F5:1 G5:2 A5:3 B5:4 C6:5"}],
+  [{l:"Parte A: Mi y Re♯ con 5 y 4",f:"B4:1 C5:2 D5:3 D#5:4 E5:5"},{l:"Arpegios",f:"C4:1 E4:2 A4:4 B4:5"},{l:"Parte B: el pulgar salta y vuelve",f:"G4:1 C5:2 D5:3 E5:4 F5:5"}]
 ];
 const LOW=60, HIGH=84;
 const PC_COLORS={C:"#ef4444",D:"#f97316",E:"#eab308",F:"#22c55e",G:"#14b8a6",A:"#3b82f6",B:"#a855f7"};
@@ -478,7 +513,7 @@ let save={progress:{},names:"es",anyOct:false,unlockAll:false,metro:false,speed:
 try{ const raw=localStorage.getItem(STORE); if(raw) save=Object.assign(save,JSON.parse(raw)); }catch(e){}
 function persist(){ try{ localStorage.setItem(STORE,JSON.stringify(save)); }catch(e){} }
 const starsOf=l=>(save.progress[l.id]?.stars)||0;
-const unlocked=l=>save.unlockAll||l.idx===0||starsOf(LEVELS[l.idx-1])>=1;
+const unlocked=l=>save.unlockAll||l.idx===0||starsOf(LEVELS[l.req!==undefined?l.req:l.idx-1])>=1;
 
 /* ================= Audio ================= */
 let ac=null, master=null; const voices=new Map();
