@@ -288,7 +288,7 @@ kbd{font-family:var(--font-body);font-size:12.5px;font-weight:700;border:1px sol
   </div>
   <div class="progress"><i id="gProg"></i></div>
   <div class="stage" id="stage"><canvas id="cv"></canvas><div class="gmsg" id="gMsg"></div>
-    <div class="ghands" id="gHands" hidden><div class="ghands-head"><span>Mano derecha</span><button id="gHandsToggle" aria-expanded="true">Ocultar</button></div><div class="hands-row" id="gHandsRow"></div></div>
+    <div class="ghands" id="gHands" hidden><div class="ghands-head"><span id="gHandsTitle">Mano derecha</span><button id="gHandsToggle" aria-expanded="true">Ocultar</button></div><div class="hands-row" id="gHandsRow"></div></div>
   </div>
   <div class="felt"></div>
   <div class="kb-wrap"><div class="kb" id="kb"></div></div>
@@ -368,6 +368,8 @@ const WORLDS = [
   {id:4, name:"Teclas negras", desc:"Sostenidos y bemoles: escalas nuevas y una ronda tradicional."},
   {id:5, name:"Acordes", desc:"Varias notas a la vez. Los acordes que sostienen casi toda la música popular."},
   {id:10, name:"Ritmo y lectura", desc:"Compases, puntillos, contratiempos, saltos de octava y leer notas agudas sin mirar las manos."},
+  {id:11, name:"Mano izquierda", desc:"La otra mitad del piano: posición de Do grave, escala, acordes y bajos con la izquierda, en clave de fa."},
+  {id:12, name:"Dos manos", desc:"Melodía en la derecha y bajo o acordes en la izquierda, como se toca de verdad."},
   {id:6, name:"Canciones", desc:"Todo junto: compás de 3, ritmos con puntillo y una pieza clásica."},
   {id:7, name:"Cancionero básico", desc:"Canciones conocidas para tocar con cinco dedos o casi."},
   {id:8, name:"Cancionero intermedio", desc:"Villancicos y clásicos que mueven la mano y usan teclas negras."},
@@ -571,10 +573,39 @@ const EXTRA_LESSONS=[
    tip:"Usa la partitura y no mires las manos. Si te equivocas, sigue: leer es mantener el ritmo.",hands:[{l:"Posición de Do",f:"C4:1 D4:2 E4:3 F4:4 G4:5"},{l:"Arriba: el pulgar va a Fa",f:"F4:1 G4:2 A4:3 B4:4 C5:5"}]}
  ]]
 ];
+/* Mano izquierda y dos manos: seqL es la parte de la mano izquierda (clave de fa). */
+const LH_C={l:"Posición de Do grave",f:"C3:5 D3:4 E3:3 F3:2 G3:1",lh:true};
+const RH_C={l:"Derecha: posición de Do",f:"C4:1 D4:2 E4:3 F4:4 G4:5"};
+EXTRA_LESSONS.push(["Lectura a primera vista",[
+  {id:"H1",w:11,title:"Conoce la mano izquierda",skill:"Do grave",bpm:76,meter:4,seq:"",seqL:"C3 C3 C3 r C3 C3 C3:2 E3 E3 G3:2 G3 E3 C3:2",
+   tip:"La mano izquierda va una octava más abajo. El meñique (5) toca el Do grave y el pulgar (1) llega al Sol. Los dedos se cuentan igual: 1 es el pulgar.",hands:[LH_C]},
+  {id:"H2",w:11,title:"Cinco dedos zurdos",skill:"5, 4, 3, 2, 1",bpm:80,meter:4,seq:"",seqL:"C3 D3 E3 F3 G3:4 G3 F3 E3 D3 C3:4",
+   tip:"Al subir, la mano izquierda va del meñique al pulgar: 5, 4, 3, 2, 1. Es al revés que la derecha.",hands:[LH_C]},
+  {id:"H3",w:11,title:"Saltos con la izquierda",skill:"Dedos 5, 3 y 1",bpm:80,meter:4,seq:"",seqL:"C3 E3 G3 E3 C3:2 G3:2 C3 G3 E3 G3 C3:4",
+   tip:"Do, Mi y Sol con los dedos 5, 3 y 1. Son las notas del acorde de Do, la base de casi todo acompañamiento.",hands:[{l:"Dedos 5, 3 y 1",f:"C3:5 D3:4 E3:3 F3:2 G3:1",use:"C3 E3 G3",lh:true}]},
+  {id:"H4",w:11,title:"Escala con la izquierda",skill:"Cruce del dedo 3",bpm:80,meter:4,seq:"",seqL:"C3 D3 E3 F3 G3 A3 B3 C4 B3 A3 G3 F3 E3 D3 C3:2",
+   tip:"Subiendo, después del Sol con el pulgar, el dedo 3 cruza por encima para tocar el La: 5-4-3-2-1, 3-2-1.",hands:[{l:"Primero 5, 4, 3, 2, 1",f:"C3:5 D3:4 E3:3 F3:2 G3:1",lh:true},{l:"El 3 cruza al La",f:"A3:3 B3:2 C4:1",lh:true}]},
+  {id:"H5",w:11,title:"Acordes con la izquierda",skill:"Acompañamiento",bpm:72,meter:4,seq:"",seqL:"C3+E3+G3:4 C3+F3+A3:4 D3+G3+B3:4 C3+E3+G3:4",
+   tip:"Do, Fa y Sol con la mano izquierda, casi sin moverla: solo cambian los dedos de arriba.",hands:[{l:"Do",f:"C3:5 E3:3 G3:1",chord:true,lh:true},{l:"Fa",f:"C3:5 F3:2 A3:1",chord:true,lh:true},{l:"Sol",f:"D3:5 G3:2 B3:1",chord:true,lh:true}]},
+  {id:"H6",w:11,title:"Bajo de vals",skill:"Compás de 3",bpm:96,meter:3,seq:"",seqL:"C3 G3 G3 C3 G3 G3 F3 A3 A3 G3 B3 B3 C3 G3 G3 C3:3",
+   tip:"Un, dos, tres: el meñique toca el bajo en el tiempo fuerte y el pulgar responde dos veces más suave.",hands:[{l:"Do",f:"C3:5 G3:1",lh:true},{l:"Fa",f:"F3:3 A3:1",lh:true},{l:"Sol",f:"G3:3 B3:1",lh:true}]}
+ ]],
+ ["Bajo de vals",[
+  {id:"B1",w:12,title:"Manos que se turnan",skill:"Una y otra",bpm:76,meter:4,seq:"r C4 r D4 r E4 r F4 G4:4",seqL:"C3 r D3 r E3 r F3 r G3:4",
+   tip:"Primero la izquierda, después la derecha, y al final las dos juntas. Mantén ambas manos en posición de Do.",hands:[LH_C,RH_C]},
+  {id:"B2",w:12,title:"Las dos en octava",skill:"Juntas",bpm:72,meter:4,seq:"C4 D4 E4 F4 G4:4 G4 F4 E4 D4 C4:4",seqL:"C3 D3 E3 F3 G3:4 G3 F3 E3 D3 C3:4",
+   tip:"Las dos manos tocan las mismas notas a una octava de distancia. Ojo: los dedos no coinciden (el 1 derecho va con el 5 izquierdo).",hands:[LH_C,RH_C]},
+  {id:"B3",w:12,title:"Oda con bajo",skill:"Melodía y bajo",bpm:84,meter:4,seq:"E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:0.5 D4:2",seqL:"C3:4 G3:4 C3:4 G3:4",
+   tip:"La derecha toca la melodía y la izquierda una nota larga al comienzo de cada compás. Mira la partitura: la clave de fa es la mano izquierda.",hands:[{l:"Do y Sol",f:"C3:5 G3:1",lh:true},RH_C]},
+  {id:"B4",w:12,title:"Estrellita a dos manos",skill:"Bajo que cambia",bpm:84,meter:4,seq:"C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2",seqL:"C3:4 F3:2 C3:2 F3:2 C3:2 G3:2 C3:2",
+   tip:"La izquierda cambia cada dos tiempos: Do, Fa, Do, Fa, Do, Sol y Do. Practica primero la izquierda sola.",hands:[{l:"Do, Fa y Sol",f:"C3:5 F3:2 G3:1",lh:true},{l:"Derecha: abre la mano",f:"C4:1 G4:4 A4:5"}]},
+  {id:"B5",w:12,title:"Melodía con acordes",skill:"Acompañar",bpm:80,meter:4,seq:"E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 G4 G4:2",seqL:"C3+E3+G3:4 C3+E3+G3:4 D3+G3+B3:4 C3+E3+G3:4",
+   tip:"«María tenía un corderito» con acordes en la izquierda. Si es mucho, toca primero solo la nota de abajo de cada acorde.",hands:[{l:"Acorde de Do",f:"C3:5 E3:3 G3:1",chord:true,lh:true},{l:"Acorde de Sol",f:"D3:5 G3:2 B3:1",chord:true,lh:true},RH_C]}
+ ]]);
 for(const l of LEVELS) l.hands=HANDS[LEVELS.indexOf(l)];
 for(const [after,list] of EXTRA_LESSONS){ const i=LEVELS.findIndex(l=>l.title===after); if(i<0) throw new Error("Falta "+after); LEVELS.splice(i+1,0,...list); }
 LEVELS.forEach((l,i)=>{ l.idx=i; l.num=i+1; l.pickup=l.pickup||0; });
-const LOW=60, HIGH=84;
+let LOW=60; const HIGH=84;
 const PC_COLORS={C:"#ef4444",D:"#f97316",E:"#eab308",F:"#22c55e",G:"#14b8a6",A:"#3b82f6",B:"#a855f7"};
 const LIGHT_TEXT=new Set(["C","A","B"]);
 const ES={C:"Do",D:"Re",E:"Mi",F:"Fa",G:"Sol",A:"La",B:"Si"};
@@ -592,7 +623,7 @@ function parsePitch(s){
 function parseSeq(str){
   let beat=0; const notes=[], rests=[];
   for(const tok of str.trim().split(/\s+/)){
-    if(tok==="|")continue;
+    if(tok==="|"||!tok)continue;
     const [p,d]=tok.split(":"); const dur=d?parseFloat(d):1;
     if(p!=="r") for(const ps of p.split("+")) notes.push({beat,dur,...parsePitch(ps)});
     else rests.push({beat,dur});
@@ -600,7 +631,8 @@ function parseSeq(str){
   }
   return {notes,rests,length:beat};
 }
-LEVELS.forEach(l=>{ const p=parseSeq(l.seq); l.notes=p.notes; l.rests=p.rests; l.length=p.length; });
+LEVELS.forEach(l=>{ const p=parseSeq(l.seq||""); l.notes=p.notes; l.rests=p.seq===""?[]:p.rests; l.length=p.length;
+  if(l.seqL){ const q=parseSeq(l.seqL); q.notes.forEach(n=>n.hand="L"); l.notes=[...p.notes,...q.notes].sort((a,b)=>a.beat-b.beat||a.midi-b.midi); l.restsL=q.rests; l.length=Math.max(p.length,q.length); } });
 
 function spelled(midi){ const s=SHARP_SPELL[midi%12]; return {letter:s[0],acc:s[1]||""}; }
 function noteName(letter,acc,midi,mode){
@@ -618,7 +650,7 @@ function persist(){ try{ localStorage.setItem(STORE,JSON.stringify(save)); }catc
 const starsOf=l=>(save.progress[l.id]?.stars)||0;
 const SONG_WORLDS=new Set([6,7,8,9]);
 // Las lecciones agregadas después (id E…) no bloquean el camino de quien ya avanzó: basta con haber superado el nivel anterior o el anterior del camino original.
-const prevCore=l=>{ for(let i=l.idx-1;i>=0;i--) if(!LEVELS[i].id.startsWith("E")) return LEVELS[i]; return null; };
+const prevCore=l=>{ for(let i=l.idx-1;i>=0;i--) if(!/^[EHB]\d/.test(LEVELS[i].id)) return LEVELS[i]; return null; };
 const unlocked=l=>{ if(save.unlockAll||l.idx===0||SONG_WORLDS.has(l.w)||starsOf(l)>=1) return true;
   if(l.req) return starsOf(LEVELS.find(x=>x.id===l.req))>=1;
   const pc=prevCore(l); return starsOf(LEVELS[l.idx-1])>=1 || (!!pc && starsOf(pc)>=1); };
@@ -660,10 +692,13 @@ function click(accent){
 
 /* ================= Teclado en pantalla ================= */
 const WHITE_PCS=[0,2,4,5,7,9,11];
-const KEYS=[]; let nWhite=0;
-for(let m=LOW;m<=HIGH;m++){ const black=!WHITE_PCS.includes(m%12); KEYS.push({m,black,wi:nWhite}); if(!black) nWhite++; }
+let KEYS=[], nWhite=0;
+function makeKeys(){ KEYS=[]; nWhite=0; for(let m=LOW;m<=HIGH;m++){ const black=!WHITE_PCS.includes(m%12); KEYS.push({m,black,wi:nWhite}); if(!black) nWhite++; } }
+makeKeys();
+// El teclado baja al Do grave solo cuando el nivel usa la mano izquierda (o en Tocar libre).
+function setLow(lo){ if(lo===LOW) return; LOW=lo; makeKeys(); buildKeyboard(); }
 function keyRect(m,W){
-  const k=KEYS[m-LOW]; const ww=W/nWhite;
+  const k=KEYS[m-LOW]; const ww=W/nWhite; if(!k) return {x:-999,w:0,black:false};
   if(!k.black) return {x:k.wi*ww,w:ww,black:false};
   const bw=ww*0.6; return {x:k.wi*ww-bw/2,w:bw,black:true};
 }
@@ -842,7 +877,7 @@ const game={
     readTheme(); resize();
     const spb=60/(level?level.bpm*speed:100);
     Object.assign(G,{level,mode,speed,spb,running:true,paused:false,ended:false,
-      notes: level? level.notes.map(n=>({time:n.beat*spb,dur:n.dur*spb,midi:n.midi,letter:n.letter,acc:n.acc,hit:false,missed:false,hitT:0})) : [],
+      notes: level? level.notes.map(n=>({hand:n.hand||"R",time:n.beat*spb,dur:n.dur*spb,midi:n.midi,letter:n.letter,acc:n.acc,hit:false,missed:false,hitT:0})) : [],
       perfect:0,good:0,miss:0,wrong:0,combo:0,maxCombo:0,score:0,fx:[],pops:[],lastBeat:-999,
       endTime: level? level.length*spb : Infinity, targetKey:null});
     G.ptr=0;
@@ -1020,6 +1055,7 @@ function draw(dt){
       const c=n.missed?"#5a6078":colorOf(n.letter);
       if(!n.missed && !n.hit && G.mode==="wait" && Math.abs(n.time-G.t)<0.002){ ctx.shadowColor=c; ctx.shadowBlur=18; }
       ctx.fillStyle=c; rr(x,yt,w,len,Math.min(8,w/3)); ctx.fill(); ctx.shadowBlur=0;
+      if(n.hand==="L"){ ctx.strokeStyle="rgba(10,12,20,.55)"; ctx.lineWidth=2; ctx.setLineDash([4,3]); rr(x+1.5,yt+1.5,w-3,len-3,Math.min(7,w/3)); ctx.stroke(); ctx.setLineDash([]); }
       ctx.fillStyle="rgba(255,255,255,.22)"; rr(x+2,yt+2,w-4,Math.min(6,len/3),3); ctx.fill();
       const label=noteName(n.letter,n.acc,n.midi,mode);
       if(label){ const fs=w<22?9:w<34?11:13; ctx.font=`700 ${fs}px 'Atkinson Hyperlegible', system-ui, sans-serif`;
@@ -1049,66 +1085,66 @@ const stepOf=n=>(Math.floor((n.midi-(n.acc==="b"?-1:n.acc==="#"?1:0))/12)-1)*7+S
 const MUSIC_FONT="'Noto Music','Segoe UI Symbol','Apple Symbols',serif";
 function staffGroups(){
   if(G._groupsFor===G.notes) return G._groups;
-  const out=[]; for(const n of G.notes){ const g=out[out.length-1]; if(g&&Math.abs(g.time-n.time)<1e-6) g.notes.push(n); else out.push({time:n.time,beats:n.dur/G.spb,notes:[n]}); }
+  const out=[]; for(const n of G.notes){ const h=n.hand||"R"; const g=out.find(g=>g.hand===h&&Math.abs(g.time-n.time)<1e-6); if(g) g.notes.push(n); else out.push({time:n.time,hand:h,beats:n.dur/G.spb,notes:[n]}); }
+  out.sort((a,b)=>a.time-b.time);
   G._groups=out; G._groupsFor=G.notes; return out;
 }
 function drawStaff(dt){
   const L=G.level, INK=THEME.ink, PAPER=THEME.paper, FELT=THEME.felt;
+  const grand=!!L.seqL;
   ctx.fillStyle=PAPER; ctx.fillRect(0,0,CW,CH);
-  const sp=Math.max(8,Math.min(24,CH/12.5));                  // distancia entre líneas
-  const midY=Math.round(CH/2-sp*0.6);                       // línea del medio (Si4)
-  const yOf=st=>midY-(st-34)*sp/2;
+  // Pentagramas: clave de sol (mano derecha) y, si hay mano izquierda, clave de fa debajo.
+  const sp= grand? Math.max(6,Math.min(18,CH/20.5)) : Math.max(8,Math.min(24,CH/12.5));
+  const midT= grand? Math.round((CH-20*sp)/2+6*sp) : Math.round(CH/2-sp*0.6);
+  const midB= midT+sp*8;
+  const yT=st=>midT-(st-34)*sp/2, yB=st=>midB-(st-22)*sp/2;
+  const staves=[{hand:"R",y:yT,lines:[30,32,34,36,38],ledLo:28,ledHi:40,mid:34}];
+  if(grand) staves.push({hand:"L",y:yB,lines:[18,20,22,24,26],ledLo:16,ledHi:28,mid:22});
+  const top=yT(38), bot=grand?yB(18):yT(30);
   const left=Math.max(10,CW*0.015), clefW=sp*3.6, startX=left+clefW;
   const playX=Math.max(startX+sp*4, Math.min(CW*0.3, startX+sp*14));
   const beatW=Math.max(sp*4.2,Math.min(CW/8,sp*6.5));
   const xOfT=t=>playX+(t-G.t)/G.spb*beatW;
-  // franja de "ahora"
-  ctx.fillStyle=FELT+"14"; ctx.fillRect(playX-sp*1.4,yOf(45),sp*2.8,yOf(23)-yOf(45));
-  // pentagrama
+  ctx.fillStyle=FELT+"14"; ctx.fillRect(playX-sp*1.4,top-sp*3.5,sp*2.8,bot-top+sp*7);
   ctx.fillStyle=INK;
-  for(let i=0;i<5;i++) ctx.fillRect(left,Math.round(yOf(30+2*i))-0.6,CW-left*2,1.2);
-  ctx.fillRect(left,yOf(38),1.6,yOf(30)-yOf(38));
-  // clave de sol fija
+  for(const S of staves) for(const st of S.lines) ctx.fillRect(left,Math.round(S.y(st))-0.6,CW-left*2,1.2);
+  ctx.fillRect(left,top,1.6,bot-top);
   ctx.textAlign="left"; ctx.textBaseline="alphabetic";
-  ctx.font=`${sp*4.4}px ${MUSIC_FONT}`; ctx.fillText("\u{1D11E}",left+sp*0.35,yOf(32));
-  // lo que se mueve va recortado después de la clave
+  ctx.font=`${sp*4.4}px ${MUSIC_FONT}`; ctx.fillText("\u{1D11E}",left+sp*0.35,yT(32));
+  if(grand){ ctx.font=`${sp*3.9}px ${MUSIC_FONT}`; ctx.fillText("\u{1D122}",left+sp*0.35,yB(18.6)); }
   ctx.save(); ctx.beginPath(); ctx.rect(startX,0,CW-startX,CH); ctx.clip();
   const spb=G.spb, meter=L.meter, pickup=L.pickup||0;
   const bL=Math.floor(G.t/spb-(playX-startX)/beatW)-1, bR=Math.ceil(G.t/spb+(CW-playX)/beatW)+1;
-  // compás inicial
   const x0=xOfT(0);
   if(x0>startX-sp*3){ ctx.font=`700 ${sp*2.1}px Georgia,'Times New Roman',serif`; ctx.textAlign="center"; ctx.textBaseline="middle";
-    ctx.fillText(String(meter),x0-sp*3,yOf(36)); ctx.fillText("4",x0-sp*3,yOf(32)); }
-  // barras de compás
+    for(const S of staves){ ctx.fillText(String(meter),x0-sp*3,S.y(S.mid+2)); ctx.fillText("4",x0-sp*3,S.y(S.mid-2)); } }
   for(let b=Math.max(1,bL);b<=Math.min(Math.ceil(L.length),bR);b++){
     if(((b-pickup)%meter+meter)%meter!==0 && b!==L.length) continue;
-    const x=Math.round(xOfT(b*spb)-Math.min(beatW*0.45,sp*1.4));
-    if(b>=L.length){ const xe=Math.round(xOfT(L.length*spb)); ctx.fillRect(xe-sp*0.7,yOf(38),1.4,yOf(30)-yOf(38)); ctx.fillRect(xe-sp*0.35,yOf(38),sp*0.4,yOf(30)-yOf(38)); }
-    else ctx.fillRect(x,yOf(38),1.4,yOf(30)-yOf(38));
+    if(b>=L.length){ const xe=Math.round(xOfT(L.length*spb)); ctx.fillRect(xe-sp*0.7,top,1.4,bot-top); ctx.fillRect(xe-sp*0.35,top,sp*0.4,bot-top); }
+    else ctx.fillRect(Math.round(xOfT(b*spb)-Math.min(beatW*0.45,sp*1.4)),top,1.4,bot-top);
   }
-  // silencios
   const RESTS={4:"\u{1D13B}",3:"\u{1D13C}",2:"\u{1D13C}",1.5:"\u{1D13D}",1:"\u{1D13D}",0.75:"\u{1D13E}",0.5:"\u{1D13E}",0.25:"\u{1D13F}"};
   ctx.font=`${sp*3.4}px ${MUSIC_FONT}`; ctx.textAlign="center"; ctx.textBaseline="alphabetic";
-  for(const r of (L.rests||[])){ const x=xOfT(r.beat*spb); if(x<startX-sp*2||x>CW+sp*2) continue;
-    ctx.globalAlpha=xOfT(r.beat*spb)<playX-sp?0.35:0.85; ctx.fillStyle=INK;
-    const g=RESTS[r.dur]||RESTS[1]; const y= r.dur>=4?yOf(36): r.dur>=2?yOf(34): yOf(34)+sp*0.15;
-    ctx.fillText(g,x,y+(r.dur>=2?sp*0.15:0));
-    if([3,1.5,0.75].includes(r.dur)){ ctx.beginPath(); ctx.arc(x+sp*1.1,yOf(35),sp*0.18,0,7); ctx.fill(); } }
+  for(const S of staves){ const list=S.hand==="L"?(L.restsL||[]):(L.rests||[]); const m=S.mid;
+    // un compás entero de silencio en una parte que no suena nada no se dibuja si la otra mano tampoco existe
+    for(const r of list){ const x=xOfT(r.beat*spb); if(x<startX-sp*2||x>CW+sp*2) continue;
+      ctx.globalAlpha=x<playX-sp?0.35:0.85; ctx.fillStyle=INK;
+      const g=RESTS[r.dur]||RESTS[1]; const y= r.dur>=4?S.y(m+2): r.dur>=2?S.y(m): S.y(m)+sp*0.15;
+      ctx.fillText(g,x,y+(r.dur>=2?sp*0.15:0));
+      if([3,1.5,0.75].includes(r.dur)){ ctx.beginPath(); ctx.arc(x+sp*1.1,S.y(m+1),sp*0.18,0,7); ctx.fill(); } } }
   ctx.globalAlpha=1;
-  // notas
   const rx=sp*0.64, ry=sp*0.46, showNames=save.staffNames!==false && save.names!=="pc";
   for(const g of staffGroups()){
     const x=xOfT(g.time); if(x<startX-sp*3) continue; if(x>CW+sp*3) break;
+    const S=(g.hand==="L"&&grand)?staves[1]:staves[0], yOf=S.y;
     const steps=g.notes.map(stepOf), lo=Math.min(...steps), hi=Math.max(...steps);
-    const up=(lo+hi)/2<34, beats=g.beats, hollow=beats>=2, stem=beats<4, flags=beats<=0.375?2:beats<=0.75?1:0, dotted=[0.75,1.5,3].includes(+beats.toFixed(3));
+    const up=(lo+hi)/2<S.mid, beats=g.beats, hollow=beats>=2, stem=beats<4, flags=beats<=0.375?2:beats<=0.75?1:0, dotted=[0.75,1.5,3].includes(+beats.toFixed(3));
     const allHit=g.notes.every(n=>n.hit), anyMiss=g.notes.some(n=>n.missed);
     const now=!allHit&&!anyMiss&&Math.abs(g.time-G.t)<0.002&&G.mode==="wait";
     ctx.globalAlpha= allHit?0.35: 1;
-    // líneas adicionales
     ctx.fillStyle=INK;
-    for(let k=28;k>=lo;k-=2) ctx.fillRect(x-rx*1.6,Math.round(yOf(k))-0.6,rx*3.2,1.2);
-    for(let k=40;k<=hi;k+=2) ctx.fillRect(x-rx*1.6,Math.round(yOf(k))-0.6,rx*3.2,1.2);
-    // plica y corchetes
+    for(let k=S.ledLo;k>=lo;k-=2) ctx.fillRect(x-rx*1.6,Math.round(yOf(k))-0.6,rx*3.2,1.2);
+    for(let k=S.ledHi;k<=hi;k+=2) ctx.fillRect(x-rx*1.6,Math.round(yOf(k))-0.6,rx*3.2,1.2);
     if(stem){
       const sx=up?x+rx*0.92:x-rx*0.92, y1=up?yOf(lo):yOf(hi), y2=up?yOf(hi)-sp*3.4:yOf(lo)+sp*3.4;
       ctx.fillRect(sx-0.7,Math.min(y1,y2),1.5,Math.abs(y2-y1));
@@ -1116,7 +1152,6 @@ function drawStaff(dt){
       for(let f=0;f<flags;f++){ const fy=y2+(up?1:-1)*f*sp*0.8; ctx.beginPath(); ctx.moveTo(sx,fy);
         ctx.bezierCurveTo(sx+sp*0.2,fy+(up?1:-1)*sp*0.9,sx+sp*1.3,fy+(up?1:-1)*sp*1.1,sx+sp*0.8,fy+(up?1:-1)*sp*2.2); ctx.stroke(); }
     }
-    // cabezas
     for(let i=0;i<g.notes.length;i++){ const n=g.notes[i], st=steps[i], y=yOf(st);
       const shift = g.notes.some((m,j)=>j!==i&&Math.abs(steps[j]-st)===1&&steps[j]<st) ? (up?rx*1.8:-rx*1.8) : 0;
       const hx=x+shift, c=n.missed?"#9a9ca5":colorOf(n.letter);
@@ -1128,24 +1163,23 @@ function drawStaff(dt){
       if(n.acc){ ctx.fillStyle=INK; ctx.font=`${sp*2}px ${MUSIC_FONT}`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(n.acc==="#"?"♯":"♭",x-rx*2.3,y+(n.acc==="b"?-sp*0.3:0)); }
       if(dotted){ ctx.fillStyle=INK; ctx.beginPath(); ctx.arc(x+rx*1.9,st%2===0?y-sp*0.5:y,sp*0.16,0,7); ctx.fill(); }
     }
-    // nombres
     if(showNames){
-      ctx.font=`700 ${Math.round(Math.max(11,sp*0.8))}px 'Atkinson Hyperlegible',system-ui,sans-serif`; ctx.textAlign="center"; ctx.textBaseline="top";
+      ctx.font=`700 ${Math.round(Math.max(10,sp*0.8))}px 'Atkinson Hyperlegible',system-ui,sans-serif`; ctx.textAlign="center";
       const sorted=g.notes.map((n,i)=>[n,steps[i]]).sort((a,b)=>b[1]-a[1]);
-      sorted.forEach(([n],i)=>{ ctx.fillStyle=n.missed?"#9a9ca5":INK; ctx.fillText(noteName(n.letter,n.acc,n.midi,save.names),x,yOf(23)+i*sp*1.05); });
+      if(grand && S.hand==="R"){ ctx.textBaseline="bottom"; sorted.forEach(([n],i)=>{ ctx.fillStyle=n.missed?"#9a9ca5":INK; ctx.fillText(noteName(n.letter,n.acc,n.midi,save.names),x,yT(45)-(sorted.length-1-i)*sp*1.05); }); }
+      else if(grand){ ctx.textBaseline="top"; ctx.fillStyle=g.notes.some(n=>n.missed)?"#9a9ca5":INK; ctx.fillText(sorted.map(([n])=>noteName(n.letter,n.acc,n.midi,save.names)).reverse().join(" "),x,yB(11.5)); }
+      else { ctx.textBaseline="top"; const y0=yT(23); sorted.forEach(([n],i)=>{ ctx.fillStyle=n.missed?"#9a9ca5":INK; ctx.fillText(noteName(n.letter,n.acc,n.midi,save.names),x,y0+i*sp*1.05); }); }
     }
     ctx.globalAlpha=1;
   }
   ctx.restore();
-  // línea de "ahora"
-  ctx.fillStyle=FELT; ctx.fillRect(playX-1.5,yOf(45),3,yOf(23)-yOf(45));
-  // efectos
+  ctx.fillStyle=FELT; ctx.fillRect(playX-1.5,top-sp*3.5,3,bot-top+sp*7);
   for(const p of G.fx){ p.life-=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=500*dt; ctx.globalAlpha=Math.max(0,p.life/0.6); ctx.fillStyle=p.c; ctx.fillRect(p.x-2,p.y-2,4,4); }
   G.fx=G.fx.filter(p=>p.life>0);
   ctx.textAlign="center"; ctx.textBaseline="alphabetic"; ctx.font="700 18px 'Atkinson Hyperlegible', system-ui, sans-serif";
-  let k=0; for(const p of G.pops){ p.life-=dt; const y=yOf(46)-(0.9-p.life)*30-k*22; k++;
-    ctx.globalAlpha=Math.max(0,Math.min(1,p.life/0.5)); ctx.lineWidth=4; ctx.strokeStyle=PAPER; ctx.strokeText(p.text,playX,y);
-    ctx.fillStyle= p.c==="#ff8a9a"?"#b3172f": p.c==="#e9ecf5"?INK: "#8a5d00"; ctx.fillText(p.text,playX,y); }
+  let k=0; for(const p of G.pops){ p.life-=dt; const y=(grand?22:yT(46))-(0.9-p.life)*(grand?10:30)+k*22; k++;
+    ctx.globalAlpha=Math.max(0,Math.min(1,p.life/0.5)); ctx.lineWidth=4; ctx.strokeStyle=PAPER; ctx.strokeText(p.text,grand?playX+sp*6:playX,Math.max(18,y));
+    ctx.fillStyle= p.c==="#ff8a9a"?"#b3172f": p.c==="#e9ecf5"?INK: "#8a5d00"; ctx.fillText(p.text,grand?playX+sp*6:playX,Math.max(18,y)); }
   G.pops=G.pops.filter(p=>p.life>0);
   ctx.globalAlpha=1;
 }
@@ -1213,7 +1247,7 @@ function handSVG(pos,opts){
 }
 function handsHTML(l,small){
   const ps=l.hands||[];
-  return ps.map(p=>`<div class="hpos">${handSVG(p,{small})}<span class="hl">${p.l}${p.chord?" (juntas)":""}</span></div>`).join("");
+  return ps.map(p=>`<div class="hpos">${handSVG(p,{small})}<span class="hl">${p.lh?"Izquierda: ":""}${p.l}${p.chord?" (juntas)":""}</span></div>`).join("");
 }
 let sheetLevel=null;
 function openSheet(l){
@@ -1273,7 +1307,8 @@ gHandsToggle.addEventListener("click",()=>{ save.handsMin=!gHands.classList.cont
 const _gameStart=game.start;
 game.start=function(level,mode,speed){
   _gameStart.apply(this,arguments);
-  if(level&&level.hands){ document.getElementById("gHandsRow").innerHTML=handsHTML(level,true); gHands.hidden=false; syncGameHands(); }
+  setLow(!level||level.notes.some(n=>n.midi<60)?48:60);
+  if(level&&level.hands){ document.getElementById("gHandsTitle").textContent=level.seqL?(level.seq?"Las dos manos":"Mano izquierda"):"Mano derecha"; document.getElementById("gHandsRow").innerHTML=handsHTML(level,true); gHands.hidden=false; syncGameHands(); }
   else gHands.hidden=true;
 };
 /* Vista: notas que caen o partitura */
