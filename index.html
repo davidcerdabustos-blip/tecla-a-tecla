@@ -384,6 +384,7 @@ const WORLDS = [
   {id:3, name:"La octava completa", desc:"Mueve la mano, pasa el pulgar y toca la escala entera."},
   {id:4, name:"Teclas negras", desc:"Sostenidos y bemoles: escalas nuevas y una ronda tradicional."},
   {id:5, name:"Acordes", desc:"Varias notas a la vez. Los acordes que sostienen casi toda la música popular."},
+  {id:10, name:"Ritmo y lectura", desc:"Compases, puntillos, contratiempos, saltos de octava y leer notas agudas sin mirar las manos."},
   {id:6, name:"Canciones", desc:"Todo junto: compás de 3, ritmos con puntillo y una pieza clásica."},
   {id:7, name:"Cancionero básico", desc:"Canciones conocidas para tocar con cinco dedos o casi."},
   {id:8, name:"Cancionero intermedio", desc:"Villancicos y clásicos que mueven la mano y usan teclas negras."},
@@ -427,7 +428,7 @@ const LEVELS = [
   {w:6,title:"Para Elisa",skill:"Pieza clásica",bpm:132,meter:3,seq:"E5 D#5 E5 D#5 E5 B4 D5 C5 A4:2 r C4 E4 A4 B4:2 r E4 G#4 B4 C5:2 r E4 E5 D#5 E5 D#5 E5 B4 D5 C5 A4:3",
    tip:"El comienzo de la pieza de Beethoven. Alterna Mi y Re♯ con los dedos 2 y 1 sin mover la mano."}
   ,
-  {w:7,req:4,title:"María tenía un corderito",skill:"Cinco dedos",bpm:92,meter:4,seq:"E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 G4 G4:2 E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4:4",
+  {w:7,req:"L5",title:"María tenía un corderito",skill:"Cinco dedos",bpm:92,meter:4,seq:"E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 G4 G4:2 E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4:4",
    tip:"Canción infantil tradicional. Mano en posición de Do; el meñique solo baja para el Sol."},
   {w:7,title:"Jingle Bells",skill:"Ritmo de fiesta",bpm:112,meter:4,seq:"E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:0.5 E4:4 F4 F4 F4:1.5 F4:0.5 F4 E4 E4 E4:0.5 E4:0.5 E4 D4 D4 E4 D4:2 G4:2 E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:0.5 E4:4 F4 F4 F4:1.5 F4:0.5 F4 E4 E4 E4:0.5 E4:0.5 G4 G4 F4 D4 C4:4",
    tip:"El estribillo navideño (1857). Muchas notas repetidas con el dedo 3: deja que la tecla suba antes de volver a tocarla."},
@@ -441,7 +442,7 @@ const LEVELS = [
    tip:"Canción tradicional de Nueva Orleans («When the Saints Go Marching In»). Cada frase empieza después de un silencio: cuenta «uno» y entra."},
   {id:"S4",w:7,title:"La cucaracha",skill:"Corcheas",bpm:138,meter:3,seq:"r:1.5 C4:0.5 C4:0.5 C4:0.5 F4 A4:2 r:1.5 C4:0.5 C4:0.5 C4:0.5 F4 A4:2 F4 F4 E4 E4 D4 D4 C4:3 r:1.5 C4:0.5 C4:0.5 C4:0.5 E4 G4:2 r:1.5 C4:0.5 C4:0.5 C4:0.5 E4 G4:2 C5:0.5 D5:0.5 C5:0.5 Bb4:0.5 A4 G4 F4:2",
    tip:"Corrido mexicano tradicional. Tres notas rápidas en Do y un salto: «la cu-ca-RA-cha». El final sube al Do agudo y baja por el Si♭."},
-  {w:8,req:9,title:"Minueto en Sol",skill:"Compás de 3",bpm:104,meter:3,seq:"D5 G4:0.5 A4:0.5 B4:0.5 C5:0.5 D5 G4 G4 E5 C5:0.5 D5:0.5 E5:0.5 F#5:0.5 G5 G4 G4 C5 D5:0.5 C5:0.5 B4:0.5 A4:0.5 B4 C5:0.5 B4:0.5 A4:0.5 G4:0.5 F#4 G4:0.5 A4:0.5 B4:0.5 G4:0.5 A4:3 D5 G4:0.5 A4:0.5 B4:0.5 C5:0.5 D5 G4 G4 E5 C5:0.5 D5:0.5 E5:0.5 F#5:0.5 G5 G4 G4 C5 D5:0.5 C5:0.5 B4:0.5 A4:0.5 B4 C5:0.5 B4:0.5 A4:0.5 G4:0.5 A4 B4:0.5 A4:0.5 G4:0.5 F#4:0.5 G4:3",
+  {w:8,req:"L10",title:"Minueto en Sol",skill:"Compás de 3",bpm:104,meter:3,seq:"D5 G4:0.5 A4:0.5 B4:0.5 C5:0.5 D5 G4 G4 E5 C5:0.5 D5:0.5 E5:0.5 F#5:0.5 G5 G4 G4 C5 D5:0.5 C5:0.5 B4:0.5 A4:0.5 B4 C5:0.5 B4:0.5 A4:0.5 G4:0.5 F#4 G4:0.5 A4:0.5 B4:0.5 G4:0.5 A4:3 D5 G4:0.5 A4:0.5 B4:0.5 C5:0.5 D5 G4 G4 E5 C5:0.5 D5:0.5 E5:0.5 F#5:0.5 G5 G4 G4 C5 D5:0.5 C5:0.5 B4:0.5 A4:0.5 B4 C5:0.5 B4:0.5 A4:0.5 G4:0.5 A4 B4:0.5 A4:0.5 G4:0.5 F#4:0.5 G4:3",
    tip:"El famoso minueto del Cuaderno de Ana Magdalena Bach (siglo XVIII). Las corcheas van parejas y suaves; el pulso va en 3."},
   {w:8,title:"Greensleeves",skill:"Modo menor",bpm:100,meter:3,pickup:1,seq:"A4 C5:2 D5 E5:1.5 F5:0.5 E5 D5:2 B4 G4:1.5 A4:0.5 B4 C5:2 A4 A4:1.5 G#4:0.5 A4 B4:2 G#4 E4:2 A4 C5:2 D5 E5:1.5 F5:0.5 E5 D5:2 B4 G4:1.5 A4:0.5 B4 C5:1.5 B4:0.5 A4 G#4:1.5 F#4:0.5 G#4 A4:3",
    tip:"Canción inglesa del siglo XVI, en La menor. Ojo con el Sol♯: está justo a la derecha del Sol."},
@@ -457,7 +458,7 @@ const LEVELS = [
    tip:"La canción de cuna de Johannes Brahms (1868). Tócala suave y ligada, como para dormir a alguien."},
   {id:"S8",w:8,title:"Sinfonía del Nuevo Mundo",skill:"Melodía lenta",bpm:60,meter:4,seq:"E4:1.5 G4:0.5 G4:2 E4:1.5 D4:0.5 C4:2 D4 E4 G4 E4 D4:4 E4:1.5 G4:0.5 G4:2 E4:1.5 D4:0.5 C4:2 D4 E4 D4 C4 C4:4",
    tip:"El tema lento de la Sinfonía n.º 9 de Antonín Dvořák (1893). Todo en posición de Do y muy cantado."},
-  {w:9,req:17,title:"Marcha nupcial",skill:"Ritmo con puntillo",bpm:72,meter:4,pickup:1,seq:"G4 C5:0.75 C5:0.25 C5:2 G4 D5:0.75 B4:0.25 C5:2 G4 C5:0.75 F5:0.25 F5 E5:0.75 D5:0.25 C5 B4:0.75 C5:0.25 D5:2 G4 C5:0.75 C5:0.25 C5:2 G4 D5:0.75 B4:0.25 C5:2 G4 C5:0.75 E5:0.25 G5 E5:0.75 C5:0.25 A4 D5:0.75 E5:0.25 C5:3",
+  {w:9,req:"L18",title:"Marcha nupcial",skill:"Ritmo con puntillo",bpm:72,meter:4,pickup:1,seq:"G4 C5:0.75 C5:0.25 C5:2 G4 D5:0.75 B4:0.25 C5:2 G4 C5:0.75 F5:0.25 F5 E5:0.75 D5:0.25 C5 B4:0.75 C5:0.25 D5:2 G4 C5:0.75 C5:0.25 C5:2 G4 D5:0.75 B4:0.25 C5:2 G4 C5:0.75 E5:0.25 G5 E5:0.75 C5:0.25 A4 D5:0.75 E5:0.25 C5:3",
    tip:"La marcha de Wagner (1850). La nota con puntillo es larga y la siguiente muy corta: «taaa-ta»."},
   {w:9,title:"Can-can",skill:"Velocidad",bpm:116,meter:2,seq:"C5 D5:0.5 F5:0.5 E5:0.5 D5:0.5 G5 G5 G5:0.5 A5:0.5 E5:0.5 F5:0.5 D5 D5 D5:0.5 F5:0.5 E5:0.5 D5:0.5 C5:0.5 C6:0.5 B5:0.5 A5:0.5 G5:0.5 F5:0.5 E5:0.5 D5:0.5 C5 D5:0.5 F5:0.5 E5:0.5 D5:0.5 G5 G5 G5:0.5 A5:0.5 E5:0.5 F5:0.5 D5 D5 D5:0.5 F5:0.5 E5:0.5 D5:0.5 C5:0.5 G5:0.5 D5:0.5 E5:0.5 C5:2",
    tip:"El galop de Offenbach (1858). Empieza al 50% de velocidad: la bajada rápida desde el Do agudo es el desafío."},
@@ -515,6 +516,81 @@ const HANDS=[
   [{l:"Posición de La",f:"A4:1 B4:2 C5:3 D5:4 E5:5"},{l:"Las negras: Re♯ y Si♭",f:"Bb4:1 D5:3 D#5:4"},{l:"Final: abre la mano hacia arriba",f:"C5:1 E5:2 G5:4 A5:5"}],
   [{l:"Principio: desde Sol♯",f:"G#4:1 A4:2 B4:3 C5:4"},{l:"Sube por Re y Mi",f:"B4:1 C5:2 D5:3 E5:4 F5:5"},{l:"Arriba: posición de La aguda",f:"G#5:1 A5:2 B5:3 C6:5"}]
 ];
+/* Lecciones adicionales: se insertan después del nivel indicado; cada una trae su esquema de mano y un id propio para no mover el progreso guardado. */
+const DO_POS={l:"Posición de Do",f:"C4:1 D4:2 E4:3 F4:4 G4:5"};
+const EXTRA_LESSONS=[
+ ["Panecillos calientes",[
+  {id:"E1",w:1,title:"Mi, Re, Do",skill:"Bajar",bpm:80,meter:4,seq:"E4 D4 C4:2 E4 D4 C4:2 E4 E4 D4 D4 C4:4 C4 D4 E4:2 E4 D4 C4:2",
+   tip:"Ahora al revés: empiezas arriba en Mi con el dedo 3 y bajas hasta el Do con el pulgar.",hands:[{l:"Dedos 3, 2 y 1",f:"C4:1 D4:2 E4:3 F4:4 G4:5",use:"C4 D4 E4"}]},
+  {id:"E2",w:1,title:"Notas largas",skill:"Blancas y redondas",bpm:80,meter:4,seq:"C4:2 D4:2 E4:4 E4:2 D4:2 C4:4 C4 D4 E4 D4 C4:4",
+   tip:"Una blanca dura 2 tiempos y una redonda dura 4. Mantén la tecla abajo mientras cuentas «1, 2, 3, 4».",hands:[{l:"Dedos 1, 2 y 3",f:"C4:1 D4:2 E4:3 F4:4 G4:5",use:"C4 D4 E4"}]},
+  {id:"E3",w:1,title:"Silencios",skill:"Contar sin tocar",bpm:80,meter:4,seq:"C4 r D4 r E4 r:3 E4 r D4 r C4 r:3 C4 C4 r D4 E4:2 r:2",
+   tip:"Un silencio también se cuenta. Levanta el dedo, sigue contando y vuelve a tocar justo a tiempo.",hands:[{l:"Dedos 1, 2 y 3",f:"C4:1 D4:2 E4:3 F4:4 G4:5",use:"C4 D4 E4"}]}
+ ]],
+ ["Fa y Sol",[
+  {id:"E4",w:2,title:"Escalera de cinco",skill:"Subir y bajar",bpm:88,meter:4,seq:"C4 D4 E4 F4 G4:4 G4 F4 E4 D4 C4:4 C4 D4 E4 F4 G4 F4 E4 D4 C4:4",
+   tip:"Los cinco dedos en fila: sube del 1 al 5 y baja del 5 al 1, parejo como una escalera.",hands:[DO_POS]},
+  {id:"E5",w:2,title:"Dedos 4 y 5",skill:"Dedos débiles",bpm:80,meter:4,seq:"F4 G4 F4 G4 F4:2 G4:2 E4 F4 G4 F4 E4:4 G4 F4 G4 E4 F4 D4 E4 C4 F4 G4 F4:2 E4:4",
+   tip:"El anular y el meñique son los dedos más débiles. Tócalos firmes, con los dedos curvos y la muñeca suelta.",hands:[{l:"Foco en los dedos 4 y 5",f:"C4:1 D4:2 E4:3 F4:4 G4:5",use:"E4 F4 G4"}]}
+ ]],
+ ["Saltos de rana",[
+  {id:"E6",w:2,title:"Corcheas en cinco dedos",skill:"Notas rápidas",bpm:84,meter:4,seq:"C4:0.5 D4:0.5 E4:0.5 F4:0.5 G4:2 G4:0.5 F4:0.5 E4:0.5 D4:0.5 C4:2 C4:0.5 E4:0.5 D4:0.5 F4:0.5 E4:0.5 G4:0.5 F4:0.5 D4:0.5 C4:4",
+   tip:"Dos corcheas caben en un tiempo. Di «ti-ti» por cada tiempo y tócalas parejas.",hands:[DO_POS]},
+  {id:"E7",w:2,title:"Pregunta y respuesta",skill:"Frases",bpm:88,meter:4,seq:"C4 E4 G4:2 G4 E4 C4:2 D4 F4 G4:2 G4 F4 D4:2 E4 F4 G4 E4 D4 E4 C4:2",
+   tip:"La música habla en frases: una sube como pregunta y la siguiente baja como respuesta. Respira entre frases.",hands:[DO_POS]}
+ ]],
+ ["La y Si",[
+  {id:"E8",w:3,title:"Posición de Sol",skill:"Mano arriba",bpm:84,meter:4,seq:"G4 A4 B4 C5 D5:4 D5 C5 B4 A4 G4:4 G4 B4 D5 B4 G4:4",
+   tip:"Toda la mano sube: el pulgar va al Sol y el meñique llega al Re de arriba.",hands:[{l:"Posición de Sol",f:"G4:1 A4:2 B4:3 C5:4 D5:5"}]},
+  {id:"E9",w:3,title:"Arpegio de Do",skill:"Saltar en el acorde",bpm:80,meter:4,seq:"C4 E4 G4 C5 G4 E4 C4:2 C4 E4 G4 C5 C5 G4 E4 C4 C4 E4 G4:2 C4:4",
+   tip:"Un arpegio es un acorde tocado nota por nota. Abre la mano: 1 en Do, 2 en Mi, 3 en Sol y 5 en el Do de arriba.",hands:[{l:"Mano abierta sobre el acorde",f:"C4:1 E4:2 G4:3 C5:5"}]}
+ ]],
+ ["Escala de Do mayor",[
+  {id:"E10",w:3,title:"Bajar la escala",skill:"Cruce del dedo 3",bpm:84,meter:4,seq:"C5 B4 A4 G4 F4 E4 D4 C4:2 r:3 C5 B4 A4 G4 F4 E4 D4 C4 E4 D4 C4:2",
+   tip:"Al bajar desde el Do de arriba, el dedo 3 cruza por encima del pulgar cuando llegas al Mi: 5-4-3-2-1, 3-2-1.",hands:[{l:"Desde arriba: 5, 4, 3, 2, 1",f:"F4:1 G4:2 A4:3 B4:4 C5:5"},{l:"El 3 cruza al Mi",f:"C4:1 D4:2 E4:3"}]},
+  {id:"E11",w:3,title:"Escala de La menor",skill:"Modo menor",bpm:84,meter:4,seq:"A4 B4 C5 D5 E5 F5 G5 A5 G5 F5 E5 D5 C5 B4 A4:2",
+   tip:"Las mismas teclas blancas que Do mayor, pero empezando en La. Suena más triste: es una escala menor.",hands:[{l:"Primero 1, 2 y 3",f:"A4:1 B4:2 C5:3"},{l:"El pulgar pasa a Re",f:"D5:1 E5:2 F5:3 G5:4 A5:5"}]}
+ ]],
+ ["Escala de Fa mayor",[
+  {id:"E12",w:4,title:"Conoce las teclas negras",skill:"Grupos de 2 y 3",bpm:76,meter:4,seq:"C#4 D#4 C#4 D#4 F#4 G#4 A#4:2 A#4 G#4 F#4:2 D#4 C#4 D#4:2 C#4:4",
+   tip:"Las negras vienen en grupos de dos y de tres. Primero el grupo de dos, después el de tres.",hands:[{l:"Grupo de dos",f:"C#4:2 D#4:3"},{l:"Grupo de tres",f:"F#4:2 G#4:3 A#4:4"}]},
+  {id:"E13",w:4,title:"Medio tono",skill:"Escala cromática",bpm:72,meter:4,seq:"C4 C#4 D4 D#4 E4:4 E4 D#4 D4 C#4 C4:4 E4 F4 F#4 G4 G4 F#4 F4 E4 C4:4",
+   tip:"De una tecla a la siguiente, blanca o negra, hay medio tono. Así se mueve un sostenido: medio tono hacia arriba.",hands:[{l:"Do a Mi",f:"C4:1 C#4:2 D4:1 D#4:2 E4:3"},{l:"Mi a Sol",f:"E4:1 F4:2 F#4:3 G4:4"}]},
+  {id:"E14",w:4,title:"Escala de Re mayor",skill:"Dos sostenidos",bpm:84,meter:4,seq:"D4 E4 F#4 G4 A4 B4 C#5 D5 C#5 B4 A4 G4 F#4 E4 D4:2",
+   tip:"Re mayor tiene dos negras: Fa♯ y Do♯. El pulgar pasa por debajo después del Fa♯.",hands:[{l:"Primero 1, 2 y 3",f:"D4:1 E4:2 F#4:3"},{l:"El pulgar pasa a Sol",f:"G4:1 A4:2 B4:3 C#5:4 D5:5"}]}
+ ]],
+ ["Progresión pop",[
+  {id:"E15",w:5,title:"Acorde de Sol",skill:"Sol mayor",bpm:70,meter:4,seq:"G4+B4+D5:2 r:2 G4+B4+D5:2 r:2 G4 B4 D5 r G4+B4+D5:4",
+   tip:"Sol mayor = Sol + Si + Re. La misma forma 1-3-5 que el acorde de Do, solo que más arriba.",hands:[{l:"Sol: 1, 3 y 5",f:"G4:1 B4:3 D5:5",chord:true}]},
+  {id:"E16",w:5,title:"Acorde de La menor",skill:"Acorde menor",bpm:70,meter:4,seq:"A4+C5+E5:2 r:2 A4+C5+E5:2 r:2 A4 C5 E5 r A4+C5+E5:4",
+   tip:"La menor = La + Do + Mi. Escucha cómo suena más oscuro que un acorde mayor.",hands:[{l:"La menor: 1, 3 y 5",f:"A4:1 C5:3 E5:5",chord:true}]},
+  {id:"E17",w:5,title:"Acordes partidos",skill:"Arpegios",bpm:80,meter:4,seq:"C4 E4 G4 E4 F4 A4 C5 A4 G4 B4 D5 B4 C4 E4 G4:2",
+   tip:"Toca cada acorde nota por nota, subiendo y bajando. Mantén la forma de la mano al moverte.",hands:[{l:"Do",f:"C4:1 E4:3 G4:5"},{l:"Fa",f:"F4:1 A4:3 C5:5"},{l:"Sol",f:"G4:1 B4:3 D5:5"}]},
+  {id:"E18",w:5,title:"Acordes con ritmo",skill:"Acompañar",bpm:84,meter:4,seq:"C4+E4+G4 C4+E4+G4 C4+E4+G4:2 F4+A4+C5 F4+A4+C5 F4+A4+C5:2 G4+B4+D5 G4+B4+D5 G4+B4+D5:2 C4+E4+G4:4",
+   tip:"Así se acompaña una canción: corto, corto, largo. Cambia de acorde sin perder el pulso.",hands:[{l:"Do",f:"C4:1 E4:3 G4:5",chord:true},{l:"Fa",f:"F4:1 A4:3 C5:5",chord:true},{l:"Sol",f:"G4:1 B4:3 D5:5",chord:true}]},
+  {id:"E19",w:5,title:"La vuelta de cuatro acordes",skill:"Do, La menor, Fa, Sol",bpm:76,meter:4,seq:"C4+E4+G4:4 C4+E4+A4:4 C4+F4+A4:4 D4+G4+B4:4 C4+E4+G4:4 C4+E4+A4:4 C4+F4+A4:4 D4+G4+B4:2 C4+E4+G4:2",
+   tip:"Do, La menor, Fa y Sol: la vuelta de las baladas de los años 50. El pulgar casi no se mueve.",hands:[{l:"Do",f:"C4:1 E4:3 G4:5",chord:true},{l:"La menor",f:"C4:1 E4:2 A4:5",chord:true},{l:"Fa",f:"C4:1 F4:3 A4:5",chord:true},{l:"Sol",f:"D4:1 G4:3 B4:5",chord:true}]}
+ ]],
+ ["La vuelta de cuatro acordes",[
+  {id:"E20",w:10,title:"Contar en 3",skill:"Compás de 3",bpm:90,meter:3,seq:"C4:3 E4:3 G4:3 E4:3 C4 D4 E4 F4 E4 D4 C4:3",
+   tip:"En compás de 3 se cuenta «1, 2, 3» y el 1 es el fuerte, como en un vals.",hands:[DO_POS]},
+  {id:"E21",w:10,title:"Puntillos",skill:"Negra con puntillo",bpm:80,meter:4,seq:"C4:1.5 D4:0.5 E4:2 E4:1.5 F4:0.5 G4:2 G4:1.5 F4:0.5 E4 D4 C4:4",
+   tip:"El puntillo alarga la nota la mitad de lo que dura: una negra con puntillo dura un tiempo y medio. «Taaa-ti».",hands:[DO_POS]},
+  {id:"E22",w:10,title:"A contratiempo",skill:"Entre los tiempos",bpm:76,meter:4,seq:"r:0.5 C4:0.5 r:0.5 D4:0.5 r:0.5 E4:0.5 r:0.5 F4:0.5 G4:4 r:0.5 G4:0.5 r:0.5 F4:0.5 r:0.5 E4:0.5 r:0.5 D4:0.5 C4:4",
+   tip:"Cuenta «1 y 2 y 3 y 4 y» y toca solo en cada «y». Es como el ritmo de un reggae.",hands:[DO_POS]},
+  {id:"E23",w:10,title:"Semicorcheas",skill:"Cuatro por tiempo",bpm:66,meter:4,seq:"C4:0.25 D4:0.25 E4:0.25 F4:0.25 G4 G4:0.25 F4:0.25 E4:0.25 D4:0.25 C4 C4:0.25 D4:0.25 E4:0.25 D4:0.25 C4 C4:0.25 E4:0.25 G4:0.25 E4:0.25 C4 E4 G4 E4 C4 C4:4",
+   tip:"Cuatro semicorcheas caben en un tiempo: «ti-ri-ti-ri». Empieza al 50% de velocidad.",hands:[DO_POS]},
+  {id:"E24",w:10,title:"Saltos de octava",skill:"La mano viaja",bpm:76,meter:4,seq:"C4 C5 C4 C5 D4 D5 E4 E5 G4 G5 G4 G5 C4 C5 C4:2",
+   tip:"Una octava es la misma nota ocho teclas más arriba. Abre la mano: pulgar abajo y meñique arriba.",hands:[{l:"Octava abierta",f:"C4:1 C5:5"},{l:"Sol y su octava",f:"G4:1 G5:5"}]},
+  {id:"E25",w:10,title:"Leer notas agudas",skill:"Líneas adicionales",bpm:76,meter:4,seq:"C5 D5 E5 F5 G5 A5 B5 C6 B5 A5 G5:2 G5 E5 C5 E5 G5:2 C6:2 C5:4",
+   tip:"Arriba del pentagrama las notas usan líneas adicionales. El La agudo va sobre una línea extra y el Do agudo sobre dos.",hands:[{l:"Primero 1, 2 y 3",f:"C5:1 D5:2 E5:3"},{l:"El pulgar pasa a Fa",f:"F5:1 G5:2 A5:3 B5:4 C6:5"}]},
+  {id:"E26",w:10,title:"Lectura a primera vista",skill:"Leer sin mirar las manos",bpm:72,meter:4,seq:"E4 G4 F4 D4 C4 E4 D4:2 G4 E4 F4 A4 G4:4 C5 B4 A4 G4 F4 D4 E4:2 D4 G4 E4 F4 C4:4",
+   tip:"Usa la partitura y no mires las manos. Si te equivocas, sigue: leer es mantener el ritmo.",hands:[{l:"Posición de Do",f:"C4:1 D4:2 E4:3 F4:4 G4:5"},{l:"Arriba: el pulgar va a Fa",f:"F4:1 G4:2 A4:3 B4:4 C5:5"}]}
+ ]]
+];
+for(const l of LEVELS) l.hands=HANDS[LEVELS.indexOf(l)];
+for(const [after,list] of EXTRA_LESSONS){ const i=LEVELS.findIndex(l=>l.title===after); if(i<0) throw new Error("Falta "+after); LEVELS.splice(i+1,0,...list); }
+LEVELS.forEach((l,i)=>{ l.idx=i; l.num=i+1; l.pickup=l.pickup||0; });
 const LOW=60, HIGH=84;
 const PC_COLORS={C:"#ef4444",D:"#f97316",E:"#eab308",F:"#22c55e",G:"#14b8a6",A:"#3b82f6",B:"#a855f7"};
 const LIGHT_TEXT=new Set(["C","A","B"]);
@@ -557,7 +633,12 @@ let save={progress:{},view:"fall",staffNames:true,names:"es",anyOct:false,unlock
 try{ const raw=localStorage.getItem(STORE); if(raw) save=Object.assign(save,JSON.parse(raw)); }catch(e){}
 function persist(){ try{ localStorage.setItem(STORE,JSON.stringify(save)); }catch(e){} }
 const starsOf=l=>(save.progress[l.id]?.stars)||0;
-const unlocked=l=>save.unlockAll||l.idx===0||l.w>=6||starsOf(LEVELS[l.req!==undefined?l.req:l.idx-1])>=1;
+const SONG_WORLDS=new Set([6,7,8,9]);
+// Las lecciones agregadas después (id E…) no bloquean el camino de quien ya avanzó: basta con haber superado el nivel anterior o el anterior del camino original.
+const prevCore=l=>{ for(let i=l.idx-1;i>=0;i--) if(!LEVELS[i].id.startsWith("E")) return LEVELS[i]; return null; };
+const unlocked=l=>{ if(save.unlockAll||l.idx===0||SONG_WORLDS.has(l.w)||starsOf(l)>=1) return true;
+  if(l.req) return starsOf(LEVELS.find(x=>x.id===l.req))>=1;
+  const pc=prevCore(l); return starsOf(LEVELS[l.idx-1])>=1 || (!!pc && starsOf(pc)>=1); };
 
 /* ================= Audio ================= */
 let ac=null, master=null; const voices=new Map();
@@ -1018,7 +1099,7 @@ function drawStaff(dt){
   // barras de compás
   for(let b=Math.max(1,bL);b<=Math.min(Math.ceil(L.length),bR);b++){
     if(((b-pickup)%meter+meter)%meter!==0 && b!==L.length) continue;
-    const x=Math.round(xOfT(b*spb)-beatW*0.5);
+    const x=Math.round(xOfT(b*spb)-Math.min(beatW*0.45,sp*1.4));
     if(b>=L.length){ const xe=Math.round(xOfT(L.length*spb)); ctx.fillRect(xe-sp*0.7,yOf(38),1.4,yOf(30)-yOf(38)); ctx.fillRect(xe-sp*0.35,yOf(38),sp*0.4,yOf(30)-yOf(38)); }
     else ctx.fillRect(x,yOf(38),1.4,yOf(30)-yOf(38));
   }
@@ -1103,7 +1184,7 @@ function renderHome(){
     const ls=LEVELS.filter(l=>l.w===w.id);
     const sec=document.createElement("section"); sec.className="world";
     const got=ls.reduce((s,l)=>s+starsOf(l),0);
-    sec.innerHTML=`<header class="world-head"><div class="wtitle"><span class="wnum">${w.id}</span><h2>${w.name}</h2></div><p>${w.desc}</p><span class="wstars">${got} de ${ls.length*3} estrellas</span></header><ol class="keys"></ol>`;
+    sec.innerHTML=`<header class="world-head"><div class="wtitle"><span class="wnum">${WORLDS.indexOf(w)+1}</span><h2>${w.name}</h2></div><p>${w.desc}</p><span class="wstars">${got} de ${ls.length*3} estrellas</span></header><ol class="keys"></ol>`;
     const list=sec.querySelector(".keys");
     ls.forEach((l,j)=>{
       const li=document.createElement("li");
@@ -1148,13 +1229,13 @@ function handSVG(pos,opts){
   return out+`</svg>`;
 }
 function handsHTML(l,small){
-  const ps=HANDS[l.idx]||[];
+  const ps=l.hands||[];
   return ps.map(p=>`<div class="hpos">${handSVG(p,{small})}<span class="hl">${p.l}${p.chord?" (juntas)":""}</span></div>`).join("");
 }
 let sheetLevel=null;
 function openSheet(l){
   sheetLevel=l;
-  document.getElementById("sEyebrow").textContent=`Mundo ${l.w}, nivel ${l.num}. ${l.bpm} pulsos por minuto.`;
+  document.getElementById("sEyebrow").textContent=`Mundo ${WORLDS.findIndex(w=>w.id===l.w)+1}, nivel ${l.num}. ${l.bpm} pulsos por minuto.`;
   document.getElementById("sTitle").textContent=l.title;
   document.getElementById("sTip").textContent=l.tip;
   document.getElementById("sHands").innerHTML=handsHTML(l,false);
@@ -1209,7 +1290,7 @@ gHandsToggle.addEventListener("click",()=>{ save.handsMin=!gHands.classList.cont
 const _gameStart=game.start;
 game.start=function(level,mode,speed){
   _gameStart.apply(this,arguments);
-  if(level&&HANDS[level.idx]){ document.getElementById("gHandsRow").innerHTML=handsHTML(level,true); gHands.hidden=false; syncGameHands(); }
+  if(level&&level.hands){ document.getElementById("gHandsRow").innerHTML=handsHTML(level,true); gHands.hidden=false; syncGameHands(); }
   else gHands.hidden=true;
 };
 /* Vista: notas que caen o partitura */
