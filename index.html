@@ -1513,8 +1513,11 @@ function drawStaff(dt){
   const grand=!!L.seqL;
   ctx.fillStyle=PAPER; ctx.fillRect(0,0,CW,CH);
   // Pentagramas: clave de sol (mano derecha) y, si hay mano izquierda, clave de fa debajo.
-  const sp= grand? Math.max(6,Math.min(18,CH/20.5)) : Math.max(8,Math.min(24,CH/12.5));
-  const midT= grand? Math.round((CH-20*sp)/2+6*sp) : Math.round(CH/2-sp*0.6);
+  // Con nombres de notas se deja espacio arriba y abajo para dos filas de nombres (en horizontal la pantalla es baja).
+  const names_=save.staffNames!==false && save.names!=="pc";
+  const sp= grand? Math.max(6,Math.min(18,CH/(names_?25.5:20.5))) : Math.max(8,Math.min(24,CH/12.5));
+  const midT= grand? Math.round(names_?(CH-25*sp)/2+9.7*sp:(CH-20*sp)/2+6*sp) : Math.round(CH/2-sp*0.6);
+  const lab={R:{x:-1e9,w:0,row:0},L:{x:-1e9,w:0,row:0}};
   const midB= midT+sp*8;
   const yT=st=>midT-(st-34)*sp/2, yB=st=>midB-(st-22)*sp/2;
   const staves=[{hand:"R",y:yT,lines:[30,32,34,36,38],ledLo:28,ledHi:40,mid:34}];
@@ -1583,10 +1586,14 @@ function drawStaff(dt){
       if(dotted){ ctx.fillStyle=INK; ctx.beginPath(); ctx.arc(x+rx*1.9,st%2===0?y-sp*0.5:y,sp*0.16,0,7); ctx.fill(); }
     }
     if(showNames){
-      ctx.font=`700 ${Math.round(Math.max(10,sp*0.8))}px 'Atkinson Hyperlegible',system-ui,sans-serif`; ctx.textAlign="center";
+      ctx.font=`700 ${Math.round(Math.max(11,sp*0.82))}px 'Atkinson Hyperlegible',system-ui,sans-serif`; ctx.textAlign="center";
       const sorted=g.notes.map((n,i)=>[n,steps[i]]).sort((a,b)=>b[1]-a[1]);
-      if(grand && S.hand==="R"){ ctx.textBaseline="bottom"; sorted.forEach(([n],i)=>{ ctx.fillStyle=n.missed?"#9a9ca5":INK; ctx.fillText(noteName(n.letter,n.acc,n.midi,save.names),x,yT(45)-(sorted.length-1-i)*sp*1.05); }); }
-      else if(grand){ ctx.textBaseline="top"; ctx.fillStyle=g.notes.some(n=>n.missed)?"#9a9ca5":INK; ctx.fillText(sorted.map(([n])=>noteName(n.letter,n.acc,n.midi,save.names)).reverse().join(" "),x,yB(11.5)); }
+      // Si el nombre choca con el anterior, se corre una fila para que no se monten.
+      const LB=grand?lab[S.hand]:null; let row=0;
+      if(LB){ const w=Math.max(...sorted.map(([n])=>ctx.measureText(noteName(n.letter,n.acc,n.midi,save.names)).width))+sp*0.3;
+        if(x-LB.x<(w+LB.w)/2) row=LB.row?0:1; LB.x=x; LB.w=w; LB.row=row; }
+      if(grand && S.hand==="R"){ ctx.textBaseline="bottom"; sorted.forEach(([n],i)=>{ ctx.fillStyle=n.missed?"#9a9ca5":INK; ctx.fillText(noteName(n.letter,n.acc,n.midi,save.names),x,yT(45)-(sorted.length-1-i+(sorted.length===1?row:0))*sp*1.05); }); }
+      else if(grand){ ctx.textBaseline="top"; ctx.fillStyle=g.notes.some(n=>n.missed)?"#9a9ca5":INK; ctx.fillText(sorted.map(([n])=>noteName(n.letter,n.acc,n.midi,save.names)).reverse().join(" "),x,yB(11.5)+row*sp*1.05); }
       else { ctx.textBaseline="top"; const y0=yT(23); sorted.forEach(([n],i)=>{ ctx.fillStyle=n.missed?"#9a9ca5":INK; ctx.fillText(noteName(n.letter,n.acc,n.midi,save.names),x,y0+i*sp*1.05); }); }
     }
     ctx.globalAlpha=1;
@@ -1762,6 +1769,7 @@ game.start=function(level,mode,speed){
 /* Vista: notas que caen o partitura */
 const viewBtn=document.getElementById("viewBtn");
 function syncView(){
+  gameEl.classList.toggle("staffview",save.view==="staff");
   viewBtn.setAttribute("aria-pressed",String(save.view==="staff"));
   document.querySelectorAll("#sView button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===save.view)));
   document.getElementById("sStaffNames").checked=save.staffNames!==false;
@@ -2056,6 +2064,9 @@ body{overscroll-behavior:none}
   .gbtn{padding:4px 12px}
   .stage{min-height:90px}
   .kb{height:40vh}
+  /* En partitura el pentagrama necesita más alto: teclado más bajo y sin la línea de ayuda */
+  #game.staffview .kb{height:27vh}
+  #game.staffview .ghint{display:none}
   .ghint{min-height:0;padding-block:3px;font-size:12px}
   .gmsg{font-size:56px;top:18%}
   .gover .panel{max-height:92vh}
