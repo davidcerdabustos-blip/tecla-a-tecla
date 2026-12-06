@@ -1672,7 +1672,8 @@ function handSVG(pos,opts){
   return out+`</svg>`;
 }
 function handsHTML(l,small){
-  const ps=l.hands||[];
+  // La mano izquierda se dibuja a la izquierda, como en el teclado.
+  const ps=[...(l.hands||[])].sort((a,b)=>(b.lh?1:0)-(a.lh?1:0));
   return ps.map(p=>`<div class="hpos">${handSVG(p,{small})}<span class="hl">${p.lh?"Izquierda: ":""}${p.l}${p.chord?" (juntas)":""}</span></div>`).join("");
 }
 let sheetLevel=null, delArmed=0;
