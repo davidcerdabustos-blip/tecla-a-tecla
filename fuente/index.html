@@ -163,6 +163,36 @@ kbd{font-family:var(--font-body);font-size:12.5px;font-weight:700;border:1px sol
 .mode[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
 .row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
+/* ---------- Mis canciones ---------- */
+.panel.wide{max-width:640px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>span{font-size:14px;color:var(--muted)}
+.field input:not([type=file]),.field textarea,.field select{font:inherit;color:var(--ink);background:var(--surface-2);border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;width:100%;box-sizing:border-box}
+.field textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.45;resize:vertical}
+.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--accent)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hint{font-size:13.5px;color:var(--muted);margin:0;line-height:1.4}
+.hint code{font-size:13px;background:var(--surface-2);padding:1px 5px;border-radius:5px}
+details.hint summary{cursor:pointer;color:var(--ink);font-weight:700}
+details.hint ul{margin:6px 0 0;padding-left:18px}
+.filebtn{position:relative;cursor:pointer}
+.filebtn input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.filerow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.thumbs figure{margin:0;position:relative}
+.thumbs img{cursor:zoom-in;height:84px;width:auto;border-radius:8px;border:1px solid var(--line);display:block}
+.thumbs button{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;line-height:1;padding:0}
+.err{color:#b3172f;font-weight:700;margin:0;white-space:pre-line}
+.err:empty{display:none}
+.mine-empty{border:1.5px dashed var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;margin-top:8px}
+.mine-empty p{margin:0;color:var(--muted)}
+.mine-add{margin-top:14px}
+.mine-tools{display:flex;gap:8px;flex-wrap:wrap}
+#scoreView{z-index:60;background:rgba(10,11,16,.92);align-items:stretch;justify-content:center;flex-direction:column;padding:0}
+#scoreView .sv-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px max(14px,env(safe-area-inset-right,0px)) 10px max(14px,env(safe-area-inset-left,0px));color:#e9ecf5}
+#scoreView .sv-pages{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 10px 20px}
+#scoreView img{max-width:100%;height:auto;background:#fff;border-radius:6px}
+@media (max-width:520px){ .row2{grid-template-columns:1fr} }
 
 /* ---------- Game ---------- */
 #game{height:100%;display:flex;flex-direction:column;background:var(--stage);color:var(--stage-ink);position:relative;overflow:hidden}
@@ -296,6 +326,7 @@ kbd{font-family:var(--font-body);font-size:12.5px;font-weight:700;border:1px sol
       <span class="mult" id="gMult">x1</span>
     </div>
     <button id="viewBtn" class="gbtn" aria-pressed="false" title="Cambiar entre partitura y notas que caen">Partitura</button>
+    <button id="photoBtn" class="gbtn" hidden>Mi partitura</button>
     <button id="pauseBtn" class="gbtn">Pausa</button>
   </div>
   <div class="progress"><i id="gProg"></i></div>
@@ -339,7 +370,8 @@ kbd{font-family:var(--font-body);font-size:12.5px;font-weight:700;border:1px sol
     <p class="eyebrow" id="sEyebrow">Mundo 1 · Nivel 1</p>
     <h2 id="sTitle">Nivel</h2>
     <p class="tip" id="sTip"></p>
-    <div class="hands"><span class="note-tag">Cómo va la mano derecha</span><div class="hands-row" id="sHands"></div><p class="hands-legend">Los números son los dedos: 1 pulgar, 2 índice, 3 medio, 4 anular y 5 meñique.</p></div>
+    <div class="mine-tools" id="sMine" hidden><button class="btn small" id="sPhotos">Ver partitura</button><button class="btn small ghost" id="sEdit">Editar</button><button class="btn small ghost" id="sDel">Borrar</button></div>
+    <div class="hands" id="sHandsBox"><span class="note-tag">Cómo va la mano derecha</span><div class="hands-row" id="sHands"></div><p class="hands-legend">Los números son los dedos: 1 pulgar, 2 índice, 3 medio, 4 anular y 5 meñique.</p></div>
     <div><span class="note-tag">Notas de este nivel</span><div class="chips" id="sNotes" style="margin-top:6px"></div></div>
     <div class="modes" id="sModes">
       <button class="mode" data-mode="wait" aria-pressed="true"><b>Práctica</b><small>La música espera hasta que toques la nota correcta. Hasta 2 estrellas.</small></button>
@@ -369,6 +401,46 @@ kbd{font-family:var(--font-body);font-size:12.5px;font-weight:700;border:1px sol
   </div>
 </div>
 
+<div class="overlay" id="songEd" hidden>
+  <div class="panel wide" role="dialog" aria-modal="true" aria-labelledby="edTitle">
+    <p class="eyebrow">Mis canciones. Se guardan solo en este dispositivo.</p>
+    <h2 id="edTitle">Nueva canción</h2>
+    <label class="field"><span>Nombre</span><input id="edName" maxlength="60" placeholder="Por ejemplo: Mi canción favorita" autocomplete="off"></label>
+    <div class="field"><span>Subir partitura</span>
+      <p class="hint"><b>PDF o foto:</b> se guarda para mirarla mientras tocas, y las notas las escribes abajo. <b>MusicXML</b> (<code>.musicxml</code>, <code>.mxl</code>) <b>o MIDI</b> (<code>.mid</code>): la app lee las notas sola. MuseScore y casi todos los programas de partituras exportan esos formatos.</p>
+      <div class="filerow"><label class="btn small filebtn">Elegir archivo<input type="file" id="edFile" accept=".pdf,application/pdf,image/*,.mid,.midi,.musicxml,.xml,.mxl"></label><span class="hint" id="edFileMsg"></span></div>
+    </div>
+    <label class="field"><span>Mano derecha</span><textarea id="edRH" rows="4" spellcheck="false" placeholder="Mi4 Mi4 Fa4 Sol4 Sol4 Fa4 Mi4 Re4 Do4:2"></textarea></label>
+    <label class="field"><span>Mano izquierda (opcional)</span><textarea id="edLH" rows="3" spellcheck="false" placeholder="Do3:4 Sol3:4"></textarea></label>
+    <details class="hint"><summary>Cómo escribir las notas a mano</summary><ul>
+      <li>Nombre y octava: <code>Do4</code> es el Do central, <code>Do5</code> el de arriba y <code>Do3</code> el de abajo. También sirve <code>C4</code>.</li>
+      <li>Sostenidos y bemoles: <code>Fa#4</code>, <code>Sib3</code>.</li>
+      <li>Duración en pulsos después de dos puntos: sin nada es una negra, <code>:2</code> blanca, <code>:4</code> redonda, <code>:0.5</code> corchea, <code>:1.5</code> negra con puntillo.</li>
+      <li>Silencio: <code>r</code> o <code>r:2</code>. Acorde: notas unidas con <code>+</code>, por ejemplo <code>Do4+Mi4+Sol4:2</code>.</li>
+      <li>La mano izquierda y la derecha empiezan juntas. Puedes separar compases con <code>|</code>.</li>
+      <li>El teclado de la app va del Do3 al Do6.</li></ul></details>
+    <div class="row2">
+      <label class="field"><span>Pulsos por minuto</span><input type="number" id="edBpm" min="30" max="240" step="1" value="80"></label>
+      <label class="field"><span>Compás</span><select id="edMeter"><option value="2">2/4</option><option value="3">3/4</option><option value="4">4/4</option><option value="6">6/8 (en corcheas)</option></select></label>
+    </div>
+    <div class="field"><span>Partitura para mirar (PDF o fotos, opcional)</span>
+      <p class="hint">Se muestra con «Ver partitura» y durante el juego con «Mi partitura». Se guarda solo en este dispositivo.</p>
+      <div class="filerow"><label class="btn small filebtn">Agregar PDF o fotos<input type="file" id="edImgFile" accept=".pdf,application/pdf,image/*" multiple></label><span class="hint" id="edImgMsg"></span></div>
+      <div class="thumbs" id="edImgs"></div>
+    </div>
+    <p class="err" id="edErr" role="alert"></p>
+    <div class="actions">
+      <button class="btn ghost" id="edCancel">Cancelar</button>
+      <button class="btn primary" id="edSave">Guardar canción</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="scoreView" hidden>
+  <div class="sv-bar"><strong id="svTitle">Partitura</strong><button class="btn small" id="svClose">Cerrar</button></div>
+  <div class="sv-pages" id="svPages"></div>
+</div>
+
 <script>
 (() => {
 "use strict";
@@ -385,7 +457,8 @@ const WORLDS = [
   {id:6, name:"Canciones", desc:"Todo junto: compás de 3, ritmos con puntillo y una pieza clásica."},
   {id:7, name:"Cancionero básico", desc:"Canciones conocidas para tocar con cinco dedos o casi."},
   {id:8, name:"Cancionero intermedio", desc:"Villancicos y clásicos que mueven la mano y usan teclas negras."},
-  {id:9, name:"Cancionero avanzado", desc:"Piezas más largas y rápidas de grandes compositores."}
+  {id:9, name:"Cancionero avanzado", desc:"Piezas más largas y rápidas de grandes compositores."},
+  {id:13, name:"Mis canciones", desc:"Tus propias canciones: sube una partitura digital o escribe las notas. Se guardan solo en este dispositivo."}
 ];
 const LEVELS = [
   {w:1,title:"Conoce el Do",skill:"Do central",bpm:72,meter:4,seq:"C4 C4 C4 r C4 C4 C4:2 C4 r C4 r C4:2 r:2 C4 C4 C4 C4 C4:4",
@@ -614,7 +687,7 @@ EXTRA_LESSONS.push(["Lectura a primera vista",[
   {id:"B5",w:12,title:"Melodía con acordes",skill:"Acompañar",bpm:80,meter:4,seq:"E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 G4 G4:2",seqL:"C3+E3+G3:4 C3+E3+G3:4 D3+G3+B3:4 C3+E3+G3:4",
    tip:"«María tenía un corderito» con acordes en la izquierda. Si es mucho, toca primero solo la nota de abajo de cada acorde.",hands:[{l:"Acorde de Do",f:"C3:5 E3:3 G3:1",chord:true,lh:true},{l:"Acorde de Sol",f:"D3:5 G3:2 B3:1",chord:true,lh:true},RH_C]}
  ]]);
-EXTRA_LESSONS.push(["Bajo de vals",[{"id": "H7", "title": "Posición de Fa grave", "skill": "Mover la mano", "bpm": 80, "meter": 4, "seqL": "F3 G3 A3 Bb3 C4:4 C4 Bb3 A3 G3 F3:4", "tip": "La mano izquierda sube: el meñique va al Fa y el pulgar llega al Do central. El dedo 2 toca el Si♭.", "hands": [{"l": "Posición de Fa", "f": "F3:5 G3:4 A3:3 Bb3:2 C4:1", "lh": true}], "w": 11, "seq": ""}, {"id": "H8", "title": "Notas largas zurdas", "skill": "Blancas y redondas", "bpm": 76, "meter": 4, "seqL": "C3:2 E3:2 G3:4 G3:2 E3:2 C3:4", "tip": "Mantén cada nota hasta el final mientras cuentas. Un bajo largo y parejo sostiene toda la canción.", "hands": [{"l": "Posición de Do grave", "f": "C3:5 D3:4 E3:3 F3:2 G3:1", "lh": true}], "w": 11, "seq": ""}, {"id": "H9", "title": "Corcheas con la izquierda", "skill": "Notas rápidas", "bpm": 76, "meter": 4, "seqL": "C3:0.5 D3:0.5 E3:0.5 F3:0.5 G3:2 G3:0.5 F3:0.5 E3:0.5 D3:0.5 C3:2 C3:0.5 E3:0.5 G3:0.5 E3:0.5 C3:2 C3:4", "tip": "La izquierda también puede correr. Di «ti-ti» en cada tiempo y mantén los dedos cerca de las teclas.", "hands": [{"l": "Posición de Do grave", "f": "C3:5 D3:4 E3:3 F3:2 G3:1", "lh": true}], "w": 11, "seq": ""}, {"id": "H10", "title": "Estrellita con la izquierda", "skill": "Melodía zurda", "bpm": 84, "meter": 4, "seqL": "C3 C3 G3 G3 A3 A3 G3:2 F3 F3 E3 E3 D3 D3 C3:2", "tip": "Una melodía conocida con la mano izquierda. Del Sol al La estira el pulgar un poquito.", "hands": [{"l": "Posición de Do grave", "f": "C3:5 D3:4 E3:3 F3:2 G3:1", "lh": true}], "w": 11, "seq": ""}, {"id": "H11", "title": "Bajo Alberti", "skill": "Acorde quebrado", "bpm": 76, "meter": 4, "seqL": "C3:0.5 G3:0.5 E3:0.5 G3:0.5 C3:0.5 G3:0.5 E3:0.5 G3:0.5 C3:0.5 A3:0.5 F3:0.5 A3:0.5 C3:0.5 A3:0.5 F3:0.5 A3:0.5 D3:0.5 B3:0.5 G3:0.5 B3:0.5 D3:0.5 B3:0.5 G3:0.5 B3:0.5 C3:4", "tip": "Abajo, arriba, medio, arriba: el acompañamiento favorito de Mozart. El meñique toca el bajo y el pulgar la nota de arriba.", "hands": [{"l": "Do", "f": "C3:5 E3:3 G3:1", "lh": true}, {"l": "Fa", "f": "C3:5 F3:2 A3:1", "lh": true}, {"l": "Sol", "f": "D3:5 G3:2 B3:1", "lh": true}], "w": 11, "seq": ""}, {"id": "H12", "title": "Acordes en blancas", "skill": "Cambiar a tiempo", "bpm": 76, "meter": 4, "seqL": "C3+E3+G3:2 C3+E3+G3:2 C3+F3+A3:2 C3+F3+A3:2 D3+G3+B3:2 D3+G3+B3:2 C3+E3+G3:4", "tip": "Dos acordes por compás. Prepara la forma del siguiente acorde mientras suena el anterior.", "hands": [{"l": "Do", "f": "C3:5 E3:3 G3:1", "chord": true, "lh": true}, {"l": "Fa", "f": "C3:5 F3:2 A3:1", "chord": true, "lh": true}, {"l": "Sol", "f": "D3:5 G3:2 B3:1", "chord": true, "lh": true}], "w": 11, "seq": ""}, {"id": "H13", "title": "Escala de Sol con la izquierda", "skill": "Fa sostenido", "bpm": 80, "meter": 4, "seqL": "G3 A3 B3 C4 D4 E4 F#4 G4 F#4 E4 D4 C4 B3 A3 G3:2", "tip": "Igual que la escala de Do, pero desde Sol y con Fa♯. Subiendo: 5-4-3-2-1 y el 3 cruza al Mi.", "hands": [{"l": "Primero 5, 4, 3, 2, 1", "f": "G3:5 A3:4 B3:3 C4:2 D4:1", "lh": true}, {"l": "El 3 cruza al Mi", "f": "E4:3 F#4:2 G4:1", "lh": true}], "w": 11, "seq": ""}, {"id": "H14", "title": "Bajo que camina", "skill": "Arpegios zurdos", "bpm": 84, "meter": 4, "seqL": "C3 E3 G3 A3 F3 A3 C4 A3 G3 B3 D4 B3 C3 E3 G3:2", "tip": "El bajo va caminando por las notas de cada acorde: Do, Fa, Sol y de vuelta a Do.", "hands": [{"l": "Do", "f": "C3:5 E3:3 G3:2 A3:1", "lh": true}, {"l": "Fa", "f": "F3:5 A3:3 C4:1", "lh": true}, {"l": "Sol", "f": "G3:5 B3:3 D4:1", "lh": true}], "w": 11, "seq": ""}]],["Melodía con acordes",[{"id": "B6", "title": "Escala a dos manos", "skill": "Juntas", "bpm": 72, "meter": 4, "seq": "C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4:2", "seqL": "C3 D3 E3 F3 G3 A3 B3 C4 B3 A3 G3 F3 E3 D3 C3:2", "tip": "La escala de Do con las dos manos. Los pulgares pasan en momentos distintos: la derecha después del Mi y la izquierda después del Sol.", "hands": [{"l": "Posición de Do grave", "f": "C3:5 D3:4 E3:3 F3:2 G3:1", "lh": true}, {"l": "Derecha: el pulgar pasa a Fa", "f": "C4:1 D4:2 E4:3 F4:1 G4:2 A4:3 B4:4 C5:5"}], "w": 12}, {"id": "B7", "title": "Movimiento contrario", "skill": "Espejo", "bpm": 72, "meter": 4, "seq": "E4 F4 G4 A4 B4:4 B4 A4 G4 F4 E4:4", "seqL": "C4 B3 A3 G3 F3:4 F3 G3 A3 B3 C4:4", "tip": "Las manos se alejan y vuelven, como en un espejo. Los dos pulgares empiezan juntos al centro.", "hands": [{"l": "Izquierda desde el Do central", "f": "F3:5 G3:4 A3:3 B3:2 C4:1", "lh": true}, {"l": "Derecha desde Mi", "f": "E4:1 F4:2 G4:3 A4:4 B4:5"}], "w": 12}, {"id": "B8", "title": "Oda completa con bajo", "skill": "Melodía y bajo", "bpm": 84, "meter": 4, "seq": "E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:0.5 D4:2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:0.5 C4:2", "seqL": "C3:4 G3:4 C3:4 G3:4 C3:4 G3:4 C3:4 G3:2 C3:2", "tip": "Las dos frases de la Oda a la alegría. En la segunda, el bajo cambia más rápido al final: Sol y luego Do.", "hands": [{"l": "Do y Sol", "f": "C3:5 G3:1", "lh": true}, {"l": "Derecha: posición de Do", "f": "C4:1 D4:2 E4:3 F4:4 G4:5"}], "w": 12}, {"id": "B9", "title": "Panecillos a dos manos", "skill": "Bajo fijo", "bpm": 84, "meter": 4, "seq": "E4 D4 C4:2 E4 D4 C4:2 C4:0.5 C4:0.5 C4:0.5 C4:0.5 D4:0.5 D4:0.5 D4:0.5 D4:0.5 E4 D4 C4:2", "seqL": "C3:4 C3:4 C3:2 G3:2 C3:4", "tip": "La izquierda casi no se mueve: Do largo, y un Sol cuando la melodía repite las notas.", "hands": [{"l": "Do y Sol", "f": "C3:5 G3:1", "lh": true}, {"l": "Derecha: posición de Do", "f": "C4:1 D4:2 E4:3 F4:4 G4:5"}], "w": 12}, {"id": "B10", "title": "Vals a dos manos", "skill": "Compás de 3", "bpm": 96, "meter": 3, "seq": "E4:3 F4:3 G4:3 E4:3 D4:3 F4:3 E4:3 C4:3", "seqL": "C3 G3 G3 F3 A3 A3 C3 G3 G3 C3 G3 G3 G3 B3 B3 G3 B3 B3 C3 G3 G3 C3:3", "tip": "La derecha toca notas largas y la izquierda hace el «um-pa-pa» del vals.", "hands": [{"l": "Do", "f": "C3:5 G3:1", "lh": true}, {"l": "Fa", "f": "F3:3 A3:1", "lh": true}, {"l": "Sol", "f": "G3:3 B3:1", "lh": true}, {"l": "Derecha: posición de Do", "f": "C4:1 D4:2 E4:3 F4:4 G4:5"}], "w": 12}, {"id": "B11", "title": "Estrellita con acordes", "skill": "Acompañar", "bpm": 80, "meter": 4, "seq": "G4 G4 F4 F4 E4 E4 D4:2 G4 G4 F4 F4 E4 E4 D4:2", "seqL": "C3+E3+G3:2 C3+F3+A3:2 C3+E3+G3:2 D3+G3+B3:2 C3+E3+G3:2 C3+F3+A3:2 C3+E3+G3:2 D3+G3+B3:2", "tip": "La parte del medio de Estrellita con un acorde cada dos tiempos en la izquierda.", "hands": [{"l": "Do", "f": "C3:5 E3:3 G3:1", "chord": true, "lh": true}, {"l": "Fa", "f": "C3:5 F3:2 A3:1", "chord": true, "lh": true}, {"l": "Sol", "f": "D3:5 G3:2 B3:1", "chord": true, "lh": true}, {"l": "Derecha: posición de Do", "f": "C4:1 D4:2 E4:3 F4:4 G4:5"}], "w": 12}, {"id": "B12", "title": "Jingle Bells a dos manos", "skill": "Estribillo", "bpm": 104, "meter": 4, "seq": "E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:0.5 E4:4 F4 F4 F4:1.5 F4:0.5 F4 E4 E4 E4:0.5 E4:0.5 E4 D4 D4 E4 D4:2 G4:2", "seqL": "C3+E3+G3:4 C3+E3+G3:4 C3+E3+G3:4 C3+E3+G3:4 C3+F3+A3:4 C3+E3+G3:4 D3+G3+B3:4 D3+G3+B3:4", "tip": "El estribillo navideño con acordes largos en la izquierda: Do, Fa y Sol.", "hands": [{"l": "Do", "f": "C3:5 E3:3 G3:1", "chord": true, "lh": true}, {"l": "Fa", "f": "C3:5 F3:2 A3:1", "chord": true, "lh": true}, {"l": "Sol", "f": "D3:5 G3:2 B3:1", "chord": true, "lh": true}, {"l": "Derecha: posición de Do", "f": "C4:1 D4:2 E4:3 F4:4 G4:5"}], "w": 12}, {"id": "B13", "title": "La vuelta de cuatro acordes a dos manos", "skill": "Bajo y acordes", "bpm": 76, "meter": 4, "seq": "C4+E4+G4:4 C4+E4+A4:4 C4+F4+A4:4 D4+G4+B4:4 C4+E4+G4:4 C4+E4+A4:4 C4+F4+A4:4 D4+G4+B4:2 C4+E4+G4:2", "seqL": "C3:4 A3:4 F3:4 G3:4 C3:4 A3:4 F3:4 G3:2 C3:2", "tip": "Acordes en la derecha y la nota del bajo en la izquierda. Así suena casi cualquier balada.", "hands": [{"l": "Bajos", "f": "C3:5 F3:3 G3:2 A3:1", "lh": true}, {"l": "Do", "f": "C4:1 E4:3 G4:5", "chord": true}, {"l": "La menor", "f": "C4:1 E4:2 A4:5", "chord": true}, {"l": "Fa", "f": "C4:1 F4:3 A4:5", "chord": true}, {"l": "Sol", "f": "D4:1 G4:3 B4:5", "chord": true}], "w": 12}, {"id": "B14", "w": 12, "title": "Hallelujah (acordes)", "skill": "Progresión de acordes", "bpm": 72, "meter": 3, "seq": "C4 E4 G4 C4 E4 A4 C4 E4 G4 C4 E4 A4 C4 F4 A4 D4 G4 B4 C4 E4 G4 D4 G4 B4 C4 E4 G4 C4 F4 A4 D4 G4 B4 C4 E4 A4 C4 F4 A4 D4 G4 B4 E4 G#4 B4 C4 E4 A4 C4 F4 A4 C4 E4 A4 C4 F4 A4 C4 E4 G4 D4 G4 B4 C4 E4 G4", "seqL": "C3:3 A3:3 C3:3 A3:3 F3:3 G3:3 C3:3 G3:3 C3:3 F3:3 G3:3 A3:3 F3:3 G3:3 E3:3 A3:3 F3:3 A3:3 F3:3 C3:3 G3:3 C3:3", "tip": "Los acordes de «Hallelujah» de Leonard Cohen: verso (Do, La menor, Fa, Sol, Mi) y estribillo. La melodía no viene incluida porque la canción tiene derechos de autor, pero puedes cantarla encima. La izquierda toca el bajo y la derecha el acorde nota por nota.", "hands": [{"l": "Do", "f": "C4:1 E4:2 G4:4"}, {"l": "La menor", "f": "C4:1 E4:2 A4:5"}, {"l": "Fa", "f": "C4:1 F4:3 A4:5"}, {"l": "Sol", "f": "D4:1 G4:3 B4:5"}, {"l": "Mi", "f": "E4:1 G#4:3 B4:5"}, {"l": "Bajos", "f": "C3:5 E3:4 F3:3 G3:2 A3:1", "lh": true}]}]]);
+EXTRA_LESSONS.push(["Bajo de vals",[{"id": "H7", "title": "Posición de Fa grave", "skill": "Mover la mano", "bpm": 80, "meter": 4, "seqL": "F3 G3 A3 Bb3 C4:4 C4 Bb3 A3 G3 F3:4", "tip": "La mano izquierda sube: el meñique va al Fa y el pulgar llega al Do central. El dedo 2 toca el Si♭.", "hands": [{"l": "Posición de Fa", "f": "F3:5 G3:4 A3:3 Bb3:2 C4:1", "lh": true}], "w": 11, "seq": ""}, {"id": "H8", "title": "Notas largas zurdas", "skill": "Blancas y redondas", "bpm": 76, "meter": 4, "seqL": "C3:2 E3:2 G3:4 G3:2 E3:2 C3:4", "tip": "Mantén cada nota hasta el final mientras cuentas. Un bajo largo y parejo sostiene toda la canción.", "hands": [{"l": "Posición de Do grave", "f": "C3:5 D3:4 E3:3 F3:2 G3:1", "lh": true}], "w": 11, "seq": ""}, {"id": "H9", "title": "Corcheas con la izquierda", "skill": "Notas rápidas", "bpm": 76, "meter": 4, "seqL": "C3:0.5 D3:0.5 E3:0.5 F3:0.5 G3:2 G3:0.5 F3:0.5 E3:0.5 D3:0.5 C3:2 C3:0.5 E3:0.5 G3:0.5 E3:0.5 C3:2 C3:4", "tip": "La izquierda también puede correr. Di «ti-ti» en cada tiempo y mantén los dedos cerca de las teclas.", "hands": [{"l": "Posición de Do grave", "f": "C3:5 D3:4 E3:3 F3:2 G3:1", "lh": true}], "w": 11, "seq": ""}, {"id": "H10", "title": "Estrellita con la izquierda", "skill": "Melodía zurda", "bpm": 84, "meter": 4, "seqL": "C3 C3 G3 G3 A3 A3 G3:2 F3 F3 E3 E3 D3 D3 C3:2", "tip": "Una melodía conocida con la mano izquierda. Del Sol al La estira el pulgar un poquito.", "hands": [{"l": "Posición de Do grave", "f": "C3:5 D3:4 E3:3 F3:2 G3:1", "lh": true}], "w": 11, "seq": ""}, {"id": "H11", "title": "Bajo Alberti", "skill": "Acorde quebrado", "bpm": 76, "meter": 4, "seqL": "C3:0.5 G3:0.5 E3:0.5 G3:0.5 C3:0.5 G3:0.5 E3:0.5 G3:0.5 C3:0.5 A3:0.5 F3:0.5 A3:0.5 C3:0.5 A3:0.5 F3:0.5 A3:0.5 D3:0.5 B3:0.5 G3:0.5 B3:0.5 D3:0.5 B3:0.5 G3:0.5 B3:0.5 C3:4", "tip": "Abajo, arriba, medio, arriba: el acompañamiento favorito de Mozart. El meñique toca el bajo y el pulgar la nota de arriba.", "hands": [{"l": "Do", "f": "C3:5 E3:3 G3:1", "lh": true}, {"l": "Fa", "f": "C3:5 F3:2 A3:1", "lh": true}, {"l": "Sol", "f": "D3:5 G3:2 B3:1", "lh": true}], "w": 11, "seq": ""}, {"id": "H12", "title": "Acordes en blancas", "skill": "Cambiar a tiempo", "bpm": 76, "meter": 4, "seqL": "C3+E3+G3:2 C3+E3+G3:2 C3+F3+A3:2 C3+F3+A3:2 D3+G3+B3:2 D3+G3+B3:2 C3+E3+G3:4", "tip": "Dos acordes por compás. Prepara la forma del siguiente acorde mientras suena el anterior.", "hands": [{"l": "Do", "f": "C3:5 E3:3 G3:1", "chord": true, "lh": true}, {"l": "Fa", "f": "C3:5 F3:2 A3:1", "chord": true, "lh": true}, {"l": "Sol", "f": "D3:5 G3:2 B3:1", "chord": true, "lh": true}], "w": 11, "seq": ""}, {"id": "H13", "title": "Escala de Sol con la izquierda", "skill": "Fa sostenido", "bpm": 80, "meter": 4, "seqL": "G3 A3 B3 C4 D4 E4 F#4 G4 F#4 E4 D4 C4 B3 A3 G3:2", "tip": "Igual que la escala de Do, pero desde Sol y con Fa♯. Subiendo: 5-4-3-2-1 y el 3 cruza al Mi.", "hands": [{"l": "Primero 5, 4, 3, 2, 1", "f": "G3:5 A3:4 B3:3 C4:2 D4:1", "lh": true}, {"l": "El 3 cruza al Mi", "f": "E4:3 F#4:2 G4:1", "lh": true}], "w": 11, "seq": ""}, {"id": "H14", "title": "Bajo que camina", "skill": "Arpegios zurdos", "bpm": 84, "meter": 4, "seqL": "C3 E3 G3 A3 F3 A3 C4 A3 G3 B3 D4 B3 C3 E3 G3:2", "tip": "El bajo va caminando por las notas de cada acorde: Do, Fa, Sol y de vuelta a Do.", "hands": [{"l": "Do", "f": "C3:5 E3:3 G3:2 A3:1", "lh": true}, {"l": "Fa", "f": "F3:5 A3:3 C4:1", "lh": true}, {"l": "Sol", "f": "G3:5 B3:3 D4:1", "lh": true}], "w": 11, "seq": ""}]],["Melodía con acordes",[{"id": "B6", "title": "Escala a dos manos", "skill": "Juntas", "bpm": 72, "meter": 4, "seq": "C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4:2", "seqL": "C3 D3 E3 F3 G3 A3 B3 C4 B3 A3 G3 F3 E3 D3 C3:2", "tip": "La escala de Do con las dos manos. Los pulgares pasan en momentos distintos: la derecha después del Mi y la izquierda después del Sol.", "hands": [{"l": "Posición de Do grave", "f": "C3:5 D3:4 E3:3 F3:2 G3:1", "lh": true}, {"l": "Derecha: el pulgar pasa a Fa", "f": "C4:1 D4:2 E4:3 F4:1 G4:2 A4:3 B4:4 C5:5"}], "w": 12}, {"id": "B7", "title": "Movimiento contrario", "skill": "Espejo", "bpm": 72, "meter": 4, "seq": "E4 F4 G4 A4 B4:4 B4 A4 G4 F4 E4:4", "seqL": "C4 B3 A3 G3 F3:4 F3 G3 A3 B3 C4:4", "tip": "Las manos se alejan y vuelven, como en un espejo. Los dos pulgares empiezan juntos al centro.", "hands": [{"l": "Izquierda desde el Do central", "f": "F3:5 G3:4 A3:3 B3:2 C4:1", "lh": true}, {"l": "Derecha desde Mi", "f": "E4:1 F4:2 G4:3 A4:4 B4:5"}], "w": 12}, {"id": "B8", "title": "Oda completa con bajo", "skill": "Melodía y bajo", "bpm": 84, "meter": 4, "seq": "E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:0.5 D4:2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:0.5 C4:2", "seqL": "C3:4 G3:4 C3:4 G3:4 C3:4 G3:4 C3:4 G3:2 C3:2", "tip": "Las dos frases de la Oda a la alegría. En la segunda, el bajo cambia más rápido al final: Sol y luego Do.", "hands": [{"l": "Do y Sol", "f": "C3:5 G3:1", "lh": true}, {"l": "Derecha: posición de Do", "f": "C4:1 D4:2 E4:3 F4:4 G4:5"}], "w": 12}, {"id": "B9", "title": "Panecillos a dos manos", "skill": "Bajo fijo", "bpm": 84, "meter": 4, "seq": "E4 D4 C4:2 E4 D4 C4:2 C4:0.5 C4:0.5 C4:0.5 C4:0.5 D4:0.5 D4:0.5 D4:0.5 D4:0.5 E4 D4 C4:2", "seqL": "C3:4 C3:4 C3:2 G3:2 C3:4", "tip": "La izquierda casi no se mueve: Do largo, y un Sol cuando la melodía repite las notas.", "hands": [{"l": "Do y Sol", "f": "C3:5 G3:1", "lh": true}, {"l": "Derecha: posición de Do", "f": "C4:1 D4:2 E4:3 F4:4 G4:5"}], "w": 12}, {"id": "B10", "title": "Vals a dos manos", "skill": "Compás de 3", "bpm": 96, "meter": 3, "seq": "E4:3 F4:3 G4:3 E4:3 D4:3 F4:3 E4:3 C4:3", "seqL": "C3 G3 G3 F3 A3 A3 C3 G3 G3 C3 G3 G3 G3 B3 B3 G3 B3 B3 C3 G3 G3 C3:3", "tip": "La derecha toca notas largas y la izquierda hace el «um-pa-pa» del vals.", "hands": [{"l": "Do", "f": "C3:5 G3:1", "lh": true}, {"l": "Fa", "f": "F3:3 A3:1", "lh": true}, {"l": "Sol", "f": "G3:3 B3:1", "lh": true}, {"l": "Derecha: posición de Do", "f": "C4:1 D4:2 E4:3 F4:4 G4:5"}], "w": 12}, {"id": "B11", "title": "Estrellita con acordes", "skill": "Acompañar", "bpm": 80, "meter": 4, "seq": "G4 G4 F4 F4 E4 E4 D4:2 G4 G4 F4 F4 E4 E4 D4:2", "seqL": "C3+E3+G3:2 C3+F3+A3:2 C3+E3+G3:2 D3+G3+B3:2 C3+E3+G3:2 C3+F3+A3:2 C3+E3+G3:2 D3+G3+B3:2", "tip": "La parte del medio de Estrellita con un acorde cada dos tiempos en la izquierda.", "hands": [{"l": "Do", "f": "C3:5 E3:3 G3:1", "chord": true, "lh": true}, {"l": "Fa", "f": "C3:5 F3:2 A3:1", "chord": true, "lh": true}, {"l": "Sol", "f": "D3:5 G3:2 B3:1", "chord": true, "lh": true}, {"l": "Derecha: posición de Do", "f": "C4:1 D4:2 E4:3 F4:4 G4:5"}], "w": 12}, {"id": "B12", "title": "Jingle Bells a dos manos", "skill": "Estribillo", "bpm": 104, "meter": 4, "seq": "E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:0.5 E4:4 F4 F4 F4:1.5 F4:0.5 F4 E4 E4 E4:0.5 E4:0.5 E4 D4 D4 E4 D4:2 G4:2", "seqL": "C3+E3+G3:4 C3+E3+G3:4 C3+E3+G3:4 C3+E3+G3:4 C3+F3+A3:4 C3+E3+G3:4 D3+G3+B3:4 D3+G3+B3:4", "tip": "El estribillo navideño con acordes largos en la izquierda: Do, Fa y Sol.", "hands": [{"l": "Do", "f": "C3:5 E3:3 G3:1", "chord": true, "lh": true}, {"l": "Fa", "f": "C3:5 F3:2 A3:1", "chord": true, "lh": true}, {"l": "Sol", "f": "D3:5 G3:2 B3:1", "chord": true, "lh": true}, {"l": "Derecha: posición de Do", "f": "C4:1 D4:2 E4:3 F4:4 G4:5"}], "w": 12}, {"id": "B13", "title": "La vuelta de cuatro acordes a dos manos", "skill": "Bajo y acordes", "bpm": 76, "meter": 4, "seq": "C4+E4+G4:4 C4+E4+A4:4 C4+F4+A4:4 D4+G4+B4:4 C4+E4+G4:4 C4+E4+A4:4 C4+F4+A4:4 D4+G4+B4:2 C4+E4+G4:2", "seqL": "C3:4 A3:4 F3:4 G3:4 C3:4 A3:4 F3:4 G3:2 C3:2", "tip": "Acordes en la derecha y la nota del bajo en la izquierda. Así suena casi cualquier balada.", "hands": [{"l": "Bajos", "f": "C3:5 F3:3 G3:2 A3:1", "lh": true}, {"l": "Do", "f": "C4:1 E4:3 G4:5", "chord": true}, {"l": "La menor", "f": "C4:1 E4:2 A4:5", "chord": true}, {"l": "Fa", "f": "C4:1 F4:3 A4:5", "chord": true}, {"l": "Sol", "f": "D4:1 G4:3 B4:5", "chord": true}], "w": 12}, {"id": "B14", "w": 12, "title": "Hallelujah (acordes)", "skill": "Progresión de acordes", "bpm": 72, "meter": 3, "seq": "C4 E4 G4 C4 E4 A4 C4 E4 G4 C4 E4 A4 C4 F4 A4 D4 G4 B4 C4 E4 G4 D4 G4 B4 C4 E4 G4 C4 F4 A4 D4 G4 B4 C4 E4 A4 C4 F4 A4 D4 G4 B4 E4 G#4 B4 C4 E4 A4 C4 F4 A4 C4 E4 A4 C4 F4 A4 C4 E4 G4 D4 G4 B4 C4 E4 G4", "seqL": "C3:3 A3:3 C3:3 A3:3 F3:3 G3:3 C3:3 G3:3 C3:3 F3:3 G3:3 A3:3 F3:3 G3:3 E3:3 A3:3 F3:3 A3:3 F3:3 C3:3 G3:3 C3:3", "tip": "Los acordes de «Hallelujah» de Leonard Cohen: verso (Do, La menor, Fa, Sol, Mi) y estribillo. La melodía no viene incluida porque la canción tiene derechos de autor, pero puedes cantarla encima. La izquierda toca el bajo y la derecha el acorde nota por nota.", "hands": [{"l": "Do", "f": "C4:1 E4:2 G4:4"}, {"l": "La menor", "f": "C4:1 E4:2 A4:5"}, {"l": "Fa", "f": "C4:1 F4:3 A4:5"}, {"l": "Sol", "f": "D4:1 G4:3 B4:5"}, {"l": "Mi", "f": "E4:1 G#4:3 B4:5"}, {"l": "Bajos", "f": "C3:5 E3:4 F3:3 G3:2 A3:1", "lh": true}]}, {"id": "B15", "w": 12, "title": "Wind (acordes)", "skill": "Progresión de acordes", "bpm": 76, "meter": 4, "seq": "C4 Eb4 G4:2 D4 G4 Bb4:2 C4 Eb4 Ab4:2 Eb4 G4 Bb4:2 C4 Eb4 G4:2 D4 G4 Bb4:2 C4 Eb4 Ab4:2 Eb4 G4 Bb4:2 C4+Eb4+G4:4 D4+G4+Bb4:4 C4+Eb4+Ab4:4 Eb4+G4+Bb4:4 C4+Eb4+G4:4 D4+G4+Bb4:4 C4+Eb4+Ab4:4 Eb4+G4+Bb4:4", "seqL": "C3:4 G3:4 Ab3:4 Eb3:4 C3:4 G3:4 Ab3:4 Eb3:4 C3:4 G3:4 Ab3:4 Eb3:4 C3:4 G3:4 Ab3:4 Eb3:4", "tip": "Los acordes de «Wind» de Akeboshi, en su tono original: Do menor, Sol menor, La♭ y Mi♭, una y otra vez. Dos vueltas con el acorde nota por nota y dos con el acorde completo. La melodía no viene incluida porque la canción tiene derechos de autor, pero puedes tocar esto encima de la grabación. Los dedos casi no se mueven: busca la nota que se repite entre un acorde y el siguiente.", "hands": [{"l": "Do menor", "f": "C4:1 Eb4:2 G4:4"}, {"l": "Sol menor", "f": "D4:1 G4:3 Bb4:5"}, {"l": "La♭", "f": "C4:1 Eb4:2 Ab4:5"}, {"l": "Mi♭", "f": "Eb4:1 G4:3 Bb4:5"}, {"l": "Bajos", "f": "C3:5 Eb3:4 G3:2 Ab3:1", "lh": true}]}]]);
 /* Canciones conocidas, segunda tanda */
 EXTRA_LESSONS.push(["La cucaracha",[{"id": "S12", "w": 7, "title": "Los pollitos dicen", "skill": "Cinco dedos y uno más", "bpm": 100, "meter": 4, "seq": "C4 D4 E4 F4 G4:2 G4:2 A4 A4 A4 A4 G4:4 F4 F4 F4 F4 E4:2 E4:2 D4 D4 D4 D4 C4:4", "tip": "Canción infantil tradicional. Mano en Do; para el La estira un poco el meñique y vuelve a Sol.", "hands": [{"l": "Posición de Do; el meñique se estira al La", "f": "C4:1 D4:2 E4:3 F4:4 G4:5"}]}, {"id": "S13", "w": 7, "title": "Rema, rema tu bote", "skill": "Ritmo de barca", "bpm": 96, "meter": 3, "seq": "C4:1.5 C4:1.5 C4 D4:0.5 E4:1.5 E4 D4:0.5 E4 F4:0.5 G4:3 C5:0.5 C5:0.5 C5:0.5 G4:0.5 G4:0.5 G4:0.5 E4:0.5 E4:0.5 E4:0.5 C4:0.5 C4:0.5 C4:0.5 G4 F4:0.5 E4 D4:0.5 C4:3", "tip": "Canción tradicional en inglés («Row, row, row your boat»). Se mece en grupos de tres: las notas rápidas del medio bajan del Do agudo al Do central.", "hands": [{"l": "Posición de Do", "f": "C4:1 D4:2 E4:3 F4:4 G4:5"}, {"l": "Notas rápidas: abre la mano hasta el Do agudo", "f": "C4:1 E4:2 G4:3 C5:5"}]}, {"id": "S14", "w": 7, "title": "Clementina", "skill": "Si bemol", "bpm": 96, "meter": 3, "pickup": 1, "seq": "F4:0.75 F4:0.25 F4 C4 A4:0.75 A4:0.25 A4 F4 F4:0.75 A4:0.25 C5:1.5 C5:0.5 Bb4:0.75 A4:0.25 G4:2 G4:0.75 A4:0.25 Bb4 Bb4 A4:0.75 G4:0.25 A4 F4 F4:0.75 A4:0.25 G4:1.5 C4:0.5 E4:0.75 G4:0.25 F4:3", "tip": "Canción popular estadounidense del siglo XIX («Oh My Darling, Clementine»). Está en Fa: el Si es bemol, la tecla negra justo a la izquierda del Si.", "hands": [{"l": "Posición de Fa", "f": "F4:1 G4:2 A4:3 Bb4:4 C5:5"}, {"l": "Abajo: el pulgar baja a Do", "f": "C4:1 E4:2 F4:3 G4:4"}]}]]);
 EXTRA_LESSONS.push(["Sinfonía del Nuevo Mundo",[{"id": "S15", "w": 8, "title": "Venid, fieles todos", "skill": "Villancico", "bpm": 92, "meter": 4, "pickup": 1, "seq": "G4 G4:2 D4 G4 A4:2 D4:2 B4 A4 B4 C5 B4:2 A4 G4 G4:2 F#4 E4 F#4 G4 A4 B4 F#4:2 E4:1.5 D4:0.5 D4:4", "tip": "Villancico del siglo XVIII («Adeste fideles»). Está en Sol: el Fa siempre es sostenido.", "hands": [{"l": "Posición de Re", "f": "D4:1 E4:2 F#4:3 G4:4 A4:5"}, {"l": "Arriba: desde Sol", "f": "G4:1 A4:2 B4:3 C5:4"}]}, {"id": "S16", "w": 8, "title": "Adornen los salones", "skill": "Puntillos alegres", "bpm": 112, "meter": 4, "seq": "C5:1.5 Bb4:0.5 A4 G4 F4 G4 A4 F4 G4:0.5 A4:0.5 Bb4:0.5 G4:0.5 A4:1.5 G4:0.5 F4 E4 F4:2 C5:1.5 Bb4:0.5 A4 G4 F4 G4 A4 F4 G4:0.5 A4:0.5 Bb4:0.5 G4:0.5 A4:1.5 G4:0.5 F4 E4 F4:2 G4:1.5 A4:0.5 Bb4 G4 A4:1.5 Bb4:0.5 C5 G4 A4:0.5 B4:0.5 C5 D5:0.5 E5:0.5 F5 E5 D5 C5:2 C5:1.5 Bb4:0.5 A4 G4 F4 G4 A4 F4 D5:0.5 D5:0.5 D5:0.5 D5:0.5 C5:1.5 Bb4:0.5 A4 G4 F4:2", "tip": "Villancico galés tradicional («Deck the Halls»), el del «fa-la-la-la-la». En el puente aparece el Si natural, ojo con la tecla.", "hands": [{"l": "Posición de Fa", "f": "F4:1 G4:2 A4:3 Bb4:4 C5:5"}, {"l": "Puente: sube hasta el Fa agudo", "f": "A4:1 B4:2 C5:3 D5:1 E5:2 F5:3"}]}, {"id": "S17", "w": 8, "title": "Al mundo paz", "skill": "Escala que baja", "bpm": 96, "meter": 2, "seq": "C5 B4:0.75 A4:0.25 G4:1.5 F4:0.5 E4 D4 C4:1.5 G4:0.5 A4:2 A4:1.5 B4:0.5 B4:2 B4:1.5 C5:0.5 C5:1.5 C5:0.5 C5:0.5 B4:0.5 A4:0.5 G4:0.5 G4:0.75 F4:0.25 E4:0.5 C5:0.5 C5:0.5 B4:0.5 A4:0.5 G4:0.5 G4:0.75 F4:0.25 E4:0.5 E4:0.5 E4:0.5 E4:0.5 E4:0.5 E4:0.25 F4:0.25 G4:1.5 F4:0.25 E4:0.25 D4:0.5 D4:0.5 D4:0.5 D4:0.25 E4:0.25 F4:1.5 E4:0.25 D4:0.25 C4:0.5 C5 A4:0.5 G4:0.75 F4:0.25 E4:0.5 F4:0.5 E4 D4 C4:2", "tip": "Villancico con música atribuida a Händel («Joy to the World», 1839). Empieza bajando la escala de Do completa, del Do agudo al central.", "hands": [{"l": "Escala que baja: 5 4 3 2 1 y el 3 cruza sobre el pulgar", "f": "C5:5 B4:4 A4:3 G4:2 F4:1 E4:3 D4:2 C4:1"}, {"l": "Parte del medio: posición de Do", "f": "C4:1 D4:2 E4:3 F4:4 G4:5"}]}, {"id": "S18", "w": 8, "title": "Canción de la despedida", "skill": "Saltos amplios", "bpm": 84, "meter": 4, "pickup": 1, "seq": "G4 C5:1.5 C5:0.5 C5 E5 D5:1.5 C5:0.5 D5 E5:0.5 D5:0.5 C5:1.5 C5:0.5 E5 G5 A5:3 A5 G5:1.5 E5:0.5 E5 C5 D5:1.5 C5:0.5 D5 E5:0.5 D5:0.5 C5:1.5 A4:0.5 A4 G4 C5:4", "tip": "Melodía escocesa tradicional («Auld Lang Syne»), la que se canta para despedir el año. La mano sube hasta el La agudo: muévela, no estires.", "hands": [{"l": "Posición de Do aguda", "f": "C5:1 D5:2 E5:3 G5:4 A5:5"}, {"l": "Final: baja hasta Sol", "f": "G4:1 A4:2 C5:4"}]}]]);
@@ -665,12 +738,219 @@ let save={progress:{},view:"fall",staffNames:true,names:"es",anyOct:false,unlock
 try{ const raw=localStorage.getItem(STORE); if(raw) save=Object.assign(save,JSON.parse(raw)); }catch(e){}
 function persist(){ try{ localStorage.setItem(STORE,JSON.stringify(save)); }catch(e){} }
 const starsOf=l=>(save.progress[l.id]?.stars)||0;
-const SONG_WORLDS=new Set([6,7,8,9]);
+const SONG_WORLDS=new Set([6,7,8,9,13]);
+const MINE=13;
 // Las lecciones agregadas después (id E…) no bloquean el camino de quien ya avanzó: basta con haber superado el nivel anterior o el anterior del camino original.
 const prevCore=l=>{ for(let i=l.idx-1;i>=0;i--) if(!/^[EHB]\d/.test(LEVELS[i].id)) return LEVELS[i]; return null; };
 const unlocked=l=>{ if(save.unlockAll||l.idx===0||SONG_WORLDS.has(l.w)||starsOf(l)>=1) return true;
   if(l.req) return starsOf(LEVELS.find(x=>x.id===l.req))>=1;
   const pc=prevCore(l); return starsOf(LEVELS[l.idx-1])>=1 || (!!pc && starsOf(pc)>=1); };
+const CORE=LEVELS.length;
+const coreLevels=()=>LEVELS.slice(0,CORE);
+
+/* ================= Mis canciones ================= */
+if(!Array.isArray(save.songs)) save.songs=[];
+const ES_IN={do:"C",re:"D",mi:"E",fa:"F",sol:"G",la:"A",si:"B"};
+// Convierte el texto escrito (Do4, Sib3, C#4, r:2, Do4+Mi4) al formato interno (C4, Bb3...).
+function normSeq(txt){
+  const out=[];
+  for(const raw of String(txt||"").replace(/[,;]/g," ").trim().split(/\s+/)){
+    if(!raw||raw==="|") continue;
+    const [p,d]=raw.split(":");
+    if(d!==undefined && !(parseFloat(d)>0)) throw new Error(`Duración inválida en «${raw}»`);
+    const dur=d!==undefined?":"+parseFloat(d):"";
+    if(/^(r|-|_|s|sil|silencio)$/i.test(p)){ out.push("r"+dur); continue; }
+    const ps=p.split("+").map(n=>{
+      const m=/^(do|re|mi|fa|sol|la|si|[a-g])([#♯b♭]?)(\d)?$/i.exec(n);
+      if(!m) throw new Error(`No entiendo la nota «${n}»`);
+      const L=m[1].length>1||/^(re|mi|fa|la|si|do)$/i.test(m[1])?ES_IN[m[1].toLowerCase()]:m[1].toUpperCase();
+      const acc=m[2]==="#"||m[2]==="♯"?"#":m[2]?"b":"";
+      const oct=m[3]===undefined?4:+m[3];
+      const midi=parsePitch(L+acc+oct).midi;
+      if(midi<48||midi>84) throw new Error(`«${n}» está fuera del teclado de la app (Do3 a Do6)`);
+      return L+acc+oct;
+    });
+    out.push(ps.join("+")+dur);
+  }
+  return out.join(" ");
+}
+function songToLevel(sg,i){
+  const meter=sg.meter===6?3:sg.meter;
+  const l={id:sg.id,w:MINE,title:sg.title,skill:"Tu canción",bpm:sg.bpm,meter,custom:true,song:sg,hands:[],
+    tip:sg.imgs?"Toca «Ver partitura» para mirar tus fotos. También puedes abrirlas durante el juego.":"Tu canción. Si algo suena raro, toca «Editar» para corregir las notas."};
+  l.seq=normSeq(sg.rh); l.seqL=normSeq(sg.lh);
+  const p=parseSeq(l.seq||""); l.notes=p.notes; l.rests=p.rests; l.length=p.length;
+  if(l.seqL){ const q=parseSeq(l.seqL); q.notes.forEach(n=>n.hand="L"); l.notes=[...p.notes,...q.notes].sort((a,b)=>a.beat-b.beat||a.midi-b.midi); l.restsL=q.rests; l.length=Math.max(p.length,q.length); } else l.seqL=undefined;
+  if(!l.notes.length) throw new Error("La canción no tiene notas");
+  l.pickup=0; return l;
+}
+function buildMine(){
+  LEVELS.length=CORE;
+  for(const sg of save.songs){ try{ LEVELS.push(songToLevel(sg)); }catch(e){ console.warn("Canción omitida",sg.title,e); } }
+  let k=0; LEVELS.forEach((l,i)=>{ l.idx=i; if(l.custom) l.num=++k; });
+}
+buildMine();
+
+/* Fotos de partituras: en IndexedDB, porque pueden pesar más que el resto. */
+const imgDB=(()=>{ let dbp=null;
+  const open=()=>dbp||(dbp=new Promise((res,rej)=>{ const r=indexedDB.open("tecla-a-tecla",1); r.onupgradeneeded=()=>r.result.createObjectStore("scores"); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }));
+  const tx=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{ const t=db.transaction("scores",mode); const st=t.objectStore("scores"); const r=fn(st); t.oncomplete=()=>res(r&&r.result); t.onerror=()=>rej(t.error); }));
+  return { get:id=>tx("readonly",st=>st.get(id)).then(v=>v||[]), set:(id,v)=>tx("readwrite",st=>st.put(v,id)), del:id=>tx("readwrite",st=>st.delete(id)) };
+})();
+function shrinkImage(file){
+  return new Promise((res,rej)=>{ const url=URL.createObjectURL(file); const im=new Image();
+    im.onload=()=>{ const k=Math.min(1,1800/Math.max(im.width,im.height)); const c=document.createElement("canvas"); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k);
+      const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg",0.85)); };
+    im.onerror=()=>{ URL.revokeObjectURL(url); rej(new Error("No pude abrir la imagen "+file.name)); }; im.src=url; });
+}
+
+/* PDF: cada página se convierte en imagen con PDF.js (se descarga solo la primera vez que se usa). */
+let pdfjsP=null;
+function loadPdfjs(){ return pdfjsP||(pdfjsP=import("./lib/pdfjs/pdf.min.mjs").then(m=>{ m.GlobalWorkerOptions.workerSrc=new URL("./lib/pdfjs/pdf.worker.min.mjs",location.href).href; return m; }).catch(e=>{ pdfjsP=null; throw new Error("No pude cargar el lector de PDF. Abre la app desde su página web (con internet la primera vez) e inténtalo de nuevo."); })); }
+async function pdfToImages(file,onPage){
+  const pdfjs=await loadPdfjs();
+  const doc=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+  const n=Math.min(doc.numPages,30), out=[];
+  for(let i=1;i<=n;i++){ const pg=await doc.getPage(i); const v1=pg.getViewport({scale:1}); const k=Math.min(3,1800/Math.max(v1.width,v1.height));
+    const vp=pg.getViewport({scale:k}); const c=document.createElement("canvas"); c.width=Math.round(vp.width); c.height=Math.round(vp.height);
+    const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height);
+    await pg.render({canvasContext:x,viewport:vp}).promise; out.push(c.toDataURL("image/jpeg",0.85)); onPage&&onPage(i,n); }
+  doc.destroy(); return {pages:out,total:doc.numPages};
+}
+const isPdf=f=>/\.pdf$/i.test(f.name)||f.type==="application/pdf";
+const isImg=f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|heic)$/i.test(f.name);
+
+/* Importar MIDI y MusicXML. Ambos terminan como listas {b: pulso de inicio, d: duración, m: midi, name?} por mano. */
+function parseMidiFile(buf){
+  const d=new DataView(buf); let p=0;
+  const str=n=>{ let s=""; for(let i=0;i<n;i++) s+=String.fromCharCode(d.getUint8(p+i)); p+=n; return s; };
+  if(str(4)!=="MThd") throw new Error("No es un archivo MIDI válido");
+  const hl=d.getUint32(p); p+=4; const ntr=d.getUint16(p+2), div=d.getUint16(p+4); p+=hl;
+  if(div&0x8000) throw new Error("Este MIDI usa un formato de tiempo que la app no lee");
+  let bpm=null, meter=null; const tracks=[];
+  for(let t=0;t<ntr && p+8<=buf.byteLength;t++){
+    const id=str(4), len=d.getUint32(p); p+=4; const end=Math.min(p+len,buf.byteLength);
+    if(id!=="MTrk"){ p=end; continue; }
+    let tick=0, run=0; const on=new Map(), notes=[];
+    const vlq=()=>{ let v=0,b; do{ b=d.getUint8(p++); v=v*128+(b&0x7f); }while(b&0x80); return v; };
+    while(p<end){
+      tick+=vlq(); let st=d.getUint8(p);
+      if(st&0x80){ p++; if(st<0xf0) run=st; } else st=run;
+      if(st===0xff){ const type=d.getUint8(p++), l=vlq();
+        if(type===0x51&&bpm===null) bpm=60000000/((d.getUint8(p)<<16)|(d.getUint8(p+1)<<8)|d.getUint8(p+2));
+        if(type===0x58&&meter===null) meter=[d.getUint8(p),2**d.getUint8(p+1)];
+        p+=l; }
+      else if(st===0xf0||st===0xf7){ p+=vlq(); }
+      else { const hi=st&0xf0, ch=st&15, a=d.getUint8(p++), b=(hi===0xc0||hi===0xd0)?0:d.getUint8(p++);
+        if(ch===9) continue;
+        const k=ch*128+a;
+        if(hi===0x90&&b>0){ if(!on.has(k)) on.set(k,[]); on.get(k).push(tick); }
+        else if(hi===0x80||(hi===0x90&&b===0)){ const s=on.get(k); if(s&&s.length){ const t0=s.shift(); notes.push({b:t0/div,d:Math.max(1,tick-t0)/div,m:a}); } }
+      }
+    }
+    p=end; if(notes.length) tracks.push(notes);
+  }
+  if(!tracks.length) throw new Error("El MIDI no tiene notas");
+  let rh=[], lh=[];
+  if(tracks.length===1){ for(const n of tracks[0]) (n.m<60?lh:rh).push(n); }
+  else { const avg=t=>t.reduce((s,n)=>s+n.m,0)/t.length; const ts=[...tracks].sort((a,b)=>avg(b)-avg(a));
+    rh=ts[0]; lh=ts[ts.length-1]; for(const t of ts.slice(1,-1)) for(const n of t) (n.m<60?lh:rh).push(n); }
+  return {rh,lh,bpm,meter:meter?meter[0]*4/meter[1]:null,meterRaw:meter};
+}
+function parseMusicXML(text){
+  const doc=new DOMParser().parseFromString(text,"application/xml");
+  if(doc.getElementsByTagName("parsererror").length) throw new Error("El archivo MusicXML está dañado");
+  if(doc.documentElement.tagName==="score-timewise") throw new Error("Este MusicXML está en formato «timewise»; expórtalo de nuevo como MusicXML normal");
+  const parts=[...doc.documentElement.children].filter(e=>e.tagName==="part");
+  if(!parts.length) throw new Error("El archivo no tiene partes con notas");
+  let bpm=null, meterRaw=null; const byPart=[];
+  const num=(el,sel)=>{ const x=el.getElementsByTagName(sel)[0]; return x?parseFloat(x.textContent):NaN; };
+  const STEP={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+  for(const part of parts){
+    let div=1, t=0, last=0; const notes=[], ties=new Map();
+    for(const meas of part.children){ if(meas.tagName!=="measure") continue;
+      for(const el of meas.children){
+        const tag=el.tagName;
+        if(tag==="attributes"){ const dv=num(el,"divisions"); if(dv>0) div=dv; const tm=el.getElementsByTagName("time")[0];
+          if(tm&&!meterRaw){ const b=num(tm,"beats"), bt=num(tm,"beat-type"); if(b>0&&bt>0) meterRaw=[b,bt]; } }
+        else if(tag==="direction"||tag==="sound"){ const sn=tag==="sound"?el:el.getElementsByTagName("sound")[0]; if(sn&&sn.getAttribute("tempo")&&bpm===null) bpm=parseFloat(sn.getAttribute("tempo")); }
+        else if(tag==="backup"){ t-=num(el,"duration")/div; }
+        else if(tag==="forward"){ t+=num(el,"duration")/div; }
+        else if(tag==="note"){
+          if(el.getElementsByTagName("grace").length) continue;
+          const dur=(num(el,"duration")||0)/div, chord=el.getElementsByTagName("chord").length>0;
+          const start=chord?last:t; if(!chord){ last=t; t+=dur; }
+          const pe=el.getElementsByTagName("pitch")[0]; if(!pe) continue;
+          const step=pe.getElementsByTagName("step")[0].textContent.trim(), alter=Math.round(num(pe,"alter")||0), oct=num(pe,"octave");
+          const m=12*(oct+1)+STEP[step]+alter, staff=num(el,"staff")||1;
+          const tt=[...el.getElementsByTagName("tie")].map(x=>x.getAttribute("type")), key=staff+":"+m;
+          if(tt.includes("stop")&&ties.has(key)){ const n=ties.get(key); n.d=start+dur-n.b; if(!tt.includes("start")) ties.delete(key); continue; }
+          const n={b:start,d:dur,m,staff,name:(Math.abs(alter)<=1?step+(alter>0?"#":alter<0?"b":""):null)};
+          notes.push(n); if(tt.includes("start")) ties.set(key,n);
+        }
+      }
+    }
+    if(notes.length) byPart.push(notes);
+  }
+  if(!byPart.length) throw new Error("El archivo no tiene notas");
+  let rh, lh=[];
+  const two=byPart.find(ns=>ns.some(n=>n.staff>=2));
+  if(two){ rh=two.filter(n=>n.staff===1); lh=two.filter(n=>n.staff>=2); }
+  else { rh=byPart[0]; lh=byPart[1]||[]; }
+  return {rh,lh,bpm,meter:meterRaw?meterRaw[0]*4/meterRaw[1]:null,meterRaw};
+}
+async function unzipMusicXML(buf){
+  const d=new DataView(buf); let e=buf.byteLength-22;
+  while(e>=0&&d.getUint32(e,true)!==0x06054b50) e--;
+  if(e<0) throw new Error("El archivo .mxl está dañado");
+  const n=d.getUint16(e+10,true); let p=d.getUint32(e+16,true); const files={}; const dec=new TextDecoder();
+  for(let i=0;i<n;i++){ const method=d.getUint16(p+10,true), csize=d.getUint32(p+20,true), nl=d.getUint16(p+28,true), xl=d.getUint16(p+30,true), cl=d.getUint16(p+32,true), lho=d.getUint32(p+42,true);
+    files[dec.decode(new Uint8Array(buf,p+46,nl))]={method,csize,lho}; p+=46+nl+xl+cl; }
+  const read=async name=>{ const f=files[name]; if(!f) throw new Error("Falta "+name);
+    const off=f.lho+30+d.getUint16(f.lho+26,true)+d.getUint16(f.lho+28,true), data=new Uint8Array(buf,off,f.csize);
+    if(f.method===0) return dec.decode(data);
+    if(f.method===8){ if(typeof DecompressionStream==="undefined") throw new Error("Este navegador no abre archivos .mxl; exporta como .musicxml");
+      return await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text(); }
+    throw new Error("El archivo .mxl usa una compresión que la app no lee"); };
+  let root=null;
+  if(files["META-INF/container.xml"]){ const c=new DOMParser().parseFromString(await read("META-INF/container.xml"),"application/xml"); const rf=c.getElementsByTagName("rootfile")[0]; if(rf) root=rf.getAttribute("full-path"); }
+  if(!root) root=Object.keys(files).find(k=>!k.startsWith("META-INF")&&/\.(xml|musicxml)$/i.test(k));
+  if(!root) throw new Error("No encontré la partitura dentro del .mxl");
+  return read(root);
+}
+// Pasa una lista de notas a texto editable: cuantiza a semicorcheas, une acordes y lleva todo al rango Do3–Do6.
+function notesToText(list,start,lowHand){
+  const q=x=>Math.round(x*4)/4, ES_OUT={C:"Do",D:"Re",E:"Mi",F:"Fa",G:"Sol",A:"La",B:"Si"}, es=save.names!=="en";
+  const lo=lowHand?48:55, hi=84;
+  const ns=list.map(n=>{ let m=n.m, sh=0; while(m<lo){ m+=12; sh++; } while(m>hi){ m-=12; sh--; }
+    let nm=n.name&&sh===0?n.name:null; let oct=Math.floor(m/12)-1;
+    if(nm){ oct=Math.floor((n.m-({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[nm[0]]+(nm[1]==="#"?1:nm[1]==="b"?-1:0)))/12)-1; }
+    else nm=SHARP_SPELL[m%12];
+    return {b:q(n.b-start),d:Math.max(0.25,q(n.d)),m,txt:(es?ES_OUT[nm[0]]:nm[0])+nm.slice(1)+oct}; })
+    .filter(n=>n.b>=0).sort((a,b)=>a.b-b.b||a.m-b.m);
+  const onsets=[...new Set(ns.map(n=>n.b))];
+  const fmt=x=>x===1?"":":"+(+x.toFixed(3)); const out=[]; let cur=0;
+  onsets.forEach((b,i)=>{
+    if(b>cur+1e-6) out.push("r"+fmt(b-cur));
+    const g=ns.filter(n=>n.b===b); const seen=new Set(); const names=g.filter(n=>!seen.has(n.m)&&seen.add(n.m)).map(n=>n.txt);
+    const next=i+1<onsets.length?onsets[i+1]:Infinity; const dur=Math.min(Math.max(...g.map(n=>n.d)),next-b);
+    out.push(names.join("+")+fmt(dur)); cur=b+dur;
+  });
+  return out.join(" ");
+}
+async function importScoreFile(file){
+  const name=file.name.toLowerCase(), buf=await file.arrayBuffer();
+  let r;
+  if(/\.midi?$/.test(name)) r=parseMidiFile(buf);
+  else if(/\.mxl$/.test(name)) r=parseMusicXML(await unzipMusicXML(buf));
+  else if(/\.(musicxml|xml)$/.test(name)) r=parseMusicXML(new TextDecoder().decode(buf));
+  else throw new Error("Formato no reconocido. Usa .musicxml, .mxl o .mid");
+  const all=[...r.rh,...r.lh]; if(!all.length) throw new Error("El archivo no tiene notas");
+  const meter=r.meter&&r.meter>0?r.meter:4;
+  const first=Math.min(...all.map(n=>n.b)); const start=Math.floor(first/meter+1e-6)*meter;
+  return {rh:notesToText(r.rh,start,false),lh:notesToText(r.lh,start,true),bpm:r.bpm?Math.round(r.bpm):null,
+    meterSel:r.meterRaw&&r.meterRaw[0]===6&&r.meterRaw[1]===8?6:[2,3,4].includes(meter)?meter:4,count:all.length};
+}
 
 /* ================= Audio ================= */
 let ac=null, master=null; const voices=new Map();
@@ -1204,19 +1484,19 @@ function drawStaff(dt){
 /* ================= Pantallas ================= */
 const home=document.getElementById("home"), gameEl=document.getElementById("game"), sheet=document.getElementById("sheet");
 function lockIcon(){ return `<svg class="lock" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="1.5" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`; }
-function nextLevel(){ for(const l of LEVELS){ if(unlocked(l) && starsOf(l)<1) return l; } return LEVELS.find(l=>starsOf(l)<3)||LEVELS[LEVELS.length-1]; }
+function nextLevel(){ const C=coreLevels(); for(const l of C){ if(unlocked(l) && starsOf(l)<1) return l; } return C.find(l=>starsOf(l)<3)||C[C.length-1]; }
 function renderHome(){
-  const total=LEVELS.reduce((s,l)=>s+starsOf(l),0), done=LEVELS.filter(l=>starsOf(l)>=1).length;
+  const C=coreLevels(), total=C.reduce((s,l)=>s+starsOf(l),0), done=C.filter(l=>starsOf(l)>=1).length;
   document.getElementById("starCount").textContent=total;
-  document.getElementById("starTotal").textContent=`de ${LEVELS.length*3} estrellas`;
-  document.getElementById("doneCount").textContent=`${done}/${LEVELS.length}`;
+  document.getElementById("starTotal").textContent=`de ${C.length*3} estrellas`;
+  document.getElementById("doneCount").textContent=`${done}/${C.length}`;
   const nx=nextLevel();
   document.getElementById("continueBtn").textContent=`Continuar: ${nx.title}`;
   const wrap=document.getElementById("worlds"); wrap.innerHTML="";
   if(!WORLDS.some(w=>w.id===save.tab)) save.tab=nx.w;
   const tabs=document.getElementById("wtabs");
   tabs.innerHTML=WORLDS.map((w,i)=>{ const ls=LEVELS.filter(l=>l.w===w.id), got=ls.reduce((s,l)=>s+starsOf(l),0), max=ls.length*3;
-    return `<button class="wtab${got===max?" done":""}" role="tab" aria-selected="${w.id===save.tab}" data-w="${w.id}"><span class="wn">${i+1}</span>${w.name}<small>${got}/${max} ★</small></button>`; }).join("");
+    return `<button class="wtab${got===max&&max>0?" done":""}" role="tab" aria-selected="${w.id===save.tab}" data-w="${w.id}"><span class="wn">${i+1}</span>${w.name}<small>${got}/${max} ★</small></button>`; }).join("");
   const selTab=tabs.querySelector('[aria-selected="true"]'); if(selTab) tabs.scrollLeft=selTab.offsetLeft-tabs.clientWidth/2+selTab.offsetWidth/2;
   const wi=WORLDS.findIndex(w=>w.id===save.tab), pw=WORLDS[wi-1], fw=WORLDS[wi+1];
   document.getElementById("wnav").innerHTML=(pw?`<button class="btn small ghost" data-w="${pw.id}">Mundo anterior: ${pw.name}</button>`:"<span></span>")+(fw?`<button class="btn small" data-w="${fw.id}">Siguiente mundo: ${fw.name}</button>`:"");
@@ -1239,10 +1519,17 @@ function renderHome(){
         : `<span class="${l===nx?"here":""}">${l===nx&&s===0?"Te toca":l.skill}</span><span class="stars" aria-hidden="true">${[0,1,2].map(i=>`<span class="${i<s?"on":""}">★</span>`).join("")}</span>`;
       b.innerHTML=`<span class="n">${l.num}</span><span class="t">${l.title}</span><span class="meta">${meta}</span>`;
       b.setAttribute("aria-label",`Nivel ${l.num}: ${l.title}. ${ok?s+" de 3 estrellas":"bloqueado"}`);
-      const pitch=60+12*Math.floor(l.idx/7)+[0,2,4,5,7,9,11][l.idx%7];
+      const pitch=60+12*(Math.floor(l.idx/7)%3)+[0,2,4,5,7,9,11][l.idx%7];
       b.addEventListener("click",()=>{ playNote(pitch); setTimeout(()=>releaseNote(pitch,0.5),350); openSheet(l); });
       li.appendChild(b); list.appendChild(li);
     });
+    if(w.id===MINE){
+      const box=document.createElement("div");
+      if(!ls.length){ box.className="mine-empty"; box.innerHTML=`<p>Todavía no tienes canciones. Sube una partitura en MusicXML o MIDI, o escribe las notas a mano.</p><button class="btn primary" data-add>Agregar canción</button>`; }
+      else { box.className="mine-add"; box.innerHTML=`<button class="btn primary" data-add>Agregar canción</button>`; }
+      box.querySelector("[data-add]").addEventListener("click",()=>openEditor(null));
+      sec.appendChild(box);
+    }
     wrap.appendChild(sec);
   }
 }
@@ -1273,10 +1560,14 @@ function handsHTML(l,small){
   const ps=l.hands||[];
   return ps.map(p=>`<div class="hpos">${handSVG(p,{small})}<span class="hl">${p.lh?"Izquierda: ":""}${p.l}${p.chord?" (juntas)":""}</span></div>`).join("");
 }
-let sheetLevel=null;
+let sheetLevel=null, delArmed=0;
 function openSheet(l){
   sheetLevel=l;
-  document.getElementById("sEyebrow").textContent=`Mundo ${WORLDS.findIndex(w=>w.id===l.w)+1}, nivel ${l.num}. ${l.bpm} pulsos por minuto.`;
+  document.getElementById("sEyebrow").textContent=l.custom?`Mis canciones, canción ${l.num}. ${l.bpm} pulsos por minuto.`:`Mundo ${WORLDS.findIndex(w=>w.id===l.w)+1}, nivel ${l.num}. ${l.bpm} pulsos por minuto.`;
+  document.getElementById("sMine").hidden=!l.custom;
+  document.getElementById("sPhotos").hidden=!(l.custom&&l.song.imgs);
+  document.getElementById("sDel").textContent="Borrar"; delArmed=0;
+  document.getElementById("sHandsBox").hidden=!(l.hands&&l.hands.length);
   document.getElementById("sTitle").textContent=l.title;
   document.getElementById("sTip").textContent=l.tip;
   document.getElementById("sHands").innerHTML=handsHTML(l,false);
@@ -1356,6 +1647,100 @@ function staffHands(){ if(save.view==="staff"&&!gHands.hidden){ gHands.classList
 game.start=function(level){ _gameStart2.apply(this,arguments); viewBtn.style.visibility=level?"visible":"hidden"; syncView(); staffHands(); };
 viewBtn.addEventListener("click",staffHands);
 
-window.__tecla={G,game,LEVELS,noteOn,noteOff};
+/* ================= Editor de Mis canciones ================= */
+const ed=document.getElementById("songEd"); let edSong=null, edImgs=[];
+const $=id=>document.getElementById(id);
+function setMeterSel(v){ $("edMeter").value=String([2,3,4,6].includes(v)?v:4); }
+function drawThumbs(){ $("edImgs").innerHTML=edImgs.map((u,i)=>`<figure><img src="${u}" alt="Página ${i+1}"><button type="button" data-i="${i}" aria-label="Quitar página ${i+1}">×</button></figure>`).join(""); }
+async function openEditor(sg){
+  edSong=sg; $("edTitle").textContent=sg?"Editar canción":"Nueva canción";
+  $("edName").value=sg?sg.title:""; $("edRH").value=sg?sg.rh:""; $("edLH").value=sg?sg.lh||"":"";
+  $("edBpm").value=sg?sg.bpm:80; setMeterSel(sg?sg.meter:4); $("edErr").textContent=""; $("edFileMsg").textContent=""; $("edFile").value=""; $("edImgFile").value="";
+  edImgs=[]; drawThumbs(); ed.hidden=false; $("edName").focus();
+  if(sg&&sg.imgs){ try{ edImgs=await imgDB.get(sg.id); drawThumbs(); }catch(e){} }
+}
+function closeEditor(){ ed.hidden=true; }
+$("edCancel").addEventListener("click",closeEditor);
+ed.addEventListener("click",e=>{ if(e.target===ed) closeEditor(); });
+$("edFile").addEventListener("change",async e=>{
+  const f=e.target.files[0]; if(!f) return; $("edErr").textContent=""; $("edFileMsg").textContent="Leyendo "+f.name+"…";
+  if(isPdf(f)||isImg(f)){ e.target.value="";
+    const n=await addScorePages([f],$("edFileMsg"));
+    if(!$("edName").value.trim()) $("edName").value=f.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").slice(0,60);
+    if(n) $("edFileMsg").textContent=`Partitura guardada (${n} ${n===1?"página":"páginas"}). Ahora escribe las notas abajo mirándola: toca una miniatura para verla en grande.`;
+    else $("edFileMsg").textContent="";
+    return; }
+  try{ const r=await importScoreFile(f);
+    $("edRH").value=r.rh; $("edLH").value=r.lh; if(r.bpm) $("edBpm").value=Math.max(30,Math.min(240,r.bpm)); setMeterSel(r.meterSel);
+    if(!$("edName").value.trim()) $("edName").value=f.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").slice(0,60);
+    $("edFileMsg").textContent=`Listo: ${r.count} notas leídas de ${f.name}. Revisa abajo y guarda.`;
+  }catch(err){ $("edFileMsg").textContent=""; $("edErr").textContent=err.message; }
+  e.target.value="";
+});
+async function addScorePages(fs,msgEl){
+  let added=0; $("edSave").disabled=true;
+  try{
+    for(const f of fs){
+      try{
+        if(isPdf(f)){ msgEl.textContent="Abriendo el PDF…";
+          const r=await pdfToImages(f,(i,n)=>{ msgEl.textContent=`Convirtiendo página ${i} de ${n}…`; });
+          edImgs.push(...r.pages); added+=r.pages.length;
+          if(r.total>r.pages.length) $("edErr").textContent=`El PDF tiene ${r.total} páginas; guardé las primeras ${r.pages.length}.`; }
+        else if(isImg(f)){ edImgs.push(await shrinkImage(f)); added++; }
+        else $("edErr").textContent=`«${f.name}» no es PDF ni imagen.`;
+      }catch(err){ $("edErr").textContent=err.message||String(err); }
+      drawThumbs();
+    }
+  } finally { $("edSave").disabled=false; }
+  return added;
+}
+$("edImgFile").addEventListener("change",async e=>{
+  const fs=[...e.target.files]; e.target.value=""; $("edErr").textContent="";
+  const n=await addScorePages(fs,$("edImgMsg")); $("edImgMsg").textContent=n?`${n} ${n===1?"página agregada":"páginas agregadas"}.`:"";
+});
+$("edImgs").addEventListener("click",e=>{ const b=e.target.closest("button[data-i]"); if(b){ edImgs.splice(+b.dataset.i,1); drawThumbs(); return; }
+  const im=e.target.closest("img"); if(im){ const i=[...$("edImgs").querySelectorAll("img")].indexOf(im); showPages($("edName").value.trim()||"Partitura",edImgs,i); } });
+$("edSave").addEventListener("click",async ()=>{
+  const title=$("edName").value.trim(), rh=$("edRH").value.trim(), lh=$("edLH").value.trim();
+  const bpm=Math.round(+$("edBpm").value), meter=+$("edMeter").value;
+  const errs=[];
+  if(!title) errs.push("Ponle un nombre a la canción.");
+  if(!(bpm>=30&&bpm<=240)) errs.push("Los pulsos por minuto van de 30 a 240.");
+  if(!rh&&!lh) errs.push("Escribe las notas de al menos una mano, o sube un archivo.");
+  try{ normSeq(rh); }catch(err){ errs.push("Mano derecha: "+err.message+"."); }
+  try{ normSeq(lh); }catch(err){ errs.push("Mano izquierda: "+err.message+"."); }
+  if(errs.length){ $("edErr").textContent=errs.join("\n"); return; }
+  const sg=edSong||{id:"U"+Date.now().toString(36)};
+  Object.assign(sg,{title,rh,lh,bpm,meter,imgs:edImgs.length});
+  try{ if(edImgs.length) await imgDB.set(sg.id,edImgs); else await imgDB.del(sg.id); }
+  catch(err){ $("edErr").textContent="No pude guardar las fotos en este dispositivo: "+err.message; return; }
+  if(!edSong) save.songs.push(sg);
+  if(edSong&&save.progress[sg.id]) delete save.progress[sg.id];
+  persist(); buildMine(); save.tab=MINE; persist(); closeEditor(); renderHome();
+  const l=LEVELS.find(x=>x.id===sg.id); if(l) openSheet(l);
+});
+$("sEdit").addEventListener("click",()=>{ const l=sheetLevel; closeSheet(); openEditor(l.song); });
+$("sDel").addEventListener("click",async ()=>{
+  const b=$("sDel");
+  if(Date.now()-delArmed>4000){ delArmed=Date.now(); b.textContent="¿Seguro? Toca otra vez"; return; }
+  const id=sheetLevel.id; save.songs=save.songs.filter(s=>s.id!==id); delete save.progress[id]; persist();
+  try{ await imgDB.del(id); }catch(e){}
+  buildMine(); closeSheet(); renderHome();
+});
+/* Visor de fotos */
+const sv=$("scoreView"); let svFromGame=false;
+function showPages(title,imgs,at){ $("svTitle").textContent=title; sv.hidden=false;
+  $("svPages").innerHTML=imgs.length?imgs.map((u,i)=>`<img src="${u}" alt="Página ${i+1} de la partitura">`).join(""):`<p class="hint" style="color:#e9ecf5">No hay partitura guardada.</p>`;
+  $("svClose").focus(); if(at>0){ const im=$("svPages").querySelectorAll("img")[at]; if(im) im.scrollIntoView(); } else $("svPages").scrollTop=0; }
+async function openScore(l){ $("svPages").innerHTML=""; let imgs=[]; try{ imgs=await imgDB.get(l.id); }catch(e){} showPages(l.title,imgs,0); }
+$("svClose").addEventListener("click",()=>{ sv.hidden=true; });
+$("sPhotos").addEventListener("click",()=>openScore(sheetLevel));
+const photoBtn=$("photoBtn");
+photoBtn.addEventListener("click",()=>{ if(G.running&&!G.ended) game.togglePause(true); openScore(G.level); photoBtn.blur(); });
+window.addEventListener("keydown",e=>{ if(e.code!=="Escape") return; if(!sv.hidden){ sv.hidden=true; e.stopImmediatePropagation(); } else if(!ed.hidden){ closeEditor(); e.stopImmediatePropagation(); } },true);
+const _gameStart3=game.start;
+game.start=function(level){ _gameStart3.apply(this,arguments); photoBtn.hidden=!(level&&level.custom&&level.song.imgs); };
+
+window.__tecla={G,game,LEVELS,noteOn,noteOff,save,buildMine,importScoreFile,normSeq};
 })();
 </script>
