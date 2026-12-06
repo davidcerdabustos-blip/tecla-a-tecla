@@ -201,6 +201,11 @@ details.hint ul{margin:6px 0 0;padding-left:18px}
 .thumbs button{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;line-height:1;padding:0}
 .err{color:#b3172f;font-weight:700;margin:0;white-space:pre-line}
 .err:empty{display:none}
+.ai-box{border:1.5px solid var(--line);background:var(--surface-2);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.ai-box h3{margin:0;font-size:16px}
+.ai-box a{color:var(--accent)}
+.ai-key{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ai-key input{flex:1 1 220px;font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
 .mine-empty{border:1.5px dashed var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;margin-top:8px}
 .mine-empty p{margin:0;color:var(--muted)}
 .mine-add{margin-top:14px}
@@ -424,7 +429,7 @@ details.hint ul{margin:6px 0 0;padding-left:18px}
     <h2 id="edTitle">Nueva canción</h2>
     <label class="field"><span>Nombre</span><input id="edName" maxlength="60" placeholder="Por ejemplo: Mi canción favorita" autocomplete="off"></label>
     <div class="field"><span>Subir partitura</span>
-      <p class="hint"><b>PDF o foto:</b> se guarda para mirarla mientras tocas, y las notas las escribes abajo. <b>MusicXML</b> (<code>.musicxml</code>, <code>.mxl</code>) <b>o MIDI</b> (<code>.mid</code>): la app lee las notas sola. MuseScore y casi todos los programas de partituras exportan esos formatos.</p>
+      <p class="hint"><b>PDF o foto:</b> se guarda para mirarla mientras tocas. Las notas las escribes abajo o las lee la IA (Gemini, gratis). <b>MusicXML</b> (<code>.musicxml</code>, <code>.mxl</code>) <b>o MIDI</b> (<code>.mid</code>): la app lee las notas sola. MuseScore y casi todos los programas de partituras exportan esos formatos.</p>
       <div class="filerow"><label class="btn small filebtn">Elegir archivo<input type="file" id="edFile" accept=".pdf,application/pdf,image/*,.mid,.midi,.musicxml,.xml,.mxl"></label><span class="hint" id="edFileMsg"></span></div>
     </div>
     <label class="field"><span>Mano derecha</span><textarea id="edRH" rows="4" spellcheck="false" placeholder="Mi4 Mi4 Fa4 Sol4 Sol4 Fa4 Mi4 Re4 Do4:2"></textarea></label>
@@ -444,6 +449,16 @@ details.hint ul{margin:6px 0 0;padding-left:18px}
       <p class="hint">Se muestra con «Ver partitura» y durante el juego con «Mi partitura». Se guarda solo en este dispositivo.</p>
       <div class="filerow"><label class="btn small filebtn">Agregar PDF o fotos<input type="file" id="edImgFile" accept=".pdf,application/pdf,image/*" multiple></label><span class="hint" id="edImgMsg"></span></div>
       <div class="thumbs" id="edImgs"></div>
+    </div>
+    <div class="ai-box" id="edAI" hidden>
+      <h3>Leer las notas con IA</h3>
+      <p class="hint">Gemini de Google mira tu partitura y escribe las notas arriba. Revísalas antes de guardar: con partituras complejas puede equivocarse. Si ya hay notas escritas, se reemplazan.</p>
+      <div class="ai-key" id="edAIKeyRow">
+        <input type="password" id="edAIKey" placeholder="Pega aquí tu clave de Gemini" autocomplete="off" spellcheck="false">
+        <button class="btn small" type="button" id="edAIKeySave">Guardar clave</button>
+      </div>
+      <p class="hint" id="edAIKeyHelp">La clave es gratis: entra a <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> con tu cuenta de Google y toca «Create API key». Se guarda solo en este dispositivo.</p>
+      <div class="filerow"><button class="btn small primary" type="button" id="edAIRun">Leer notas con IA</button><button class="btn small ghost" type="button" id="edAIForget" hidden>Cambiar clave</button><span class="hint" id="edAIMsg"></span></div>
     </div>
     <p class="err" id="edErr" role="alert"></p>
     <div class="actions">
@@ -1668,7 +1683,7 @@ viewBtn.addEventListener("click",staffHands);
 const ed=document.getElementById("songEd"); let edSong=null, edImgs=[];
 const $=id=>document.getElementById(id);
 function setMeterSel(v){ $("edMeter").value=String([2,3,4,6].includes(v)?v:4); }
-function drawThumbs(){ $("edImgs").innerHTML=edImgs.map((u,i)=>`<figure><img src="${u}" alt="Página ${i+1}"><button type="button" data-i="${i}" aria-label="Quitar página ${i+1}">×</button></figure>`).join(""); }
+function drawThumbs(){ syncAI(); $("edImgs").innerHTML=edImgs.map((u,i)=>`<figure><img src="${u}" alt="Página ${i+1}"><button type="button" data-i="${i}" aria-label="Quitar página ${i+1}">×</button></figure>`).join(""); }
 async function openEditor(sg){
   edSong=sg; $("edTitle").textContent=sg?"Editar canción":"Nueva canción";
   $("edName").value=sg?sg.title:""; $("edRH").value=sg?sg.rh:""; $("edLH").value=sg?sg.lh||"":"";
@@ -1684,7 +1699,7 @@ $("edFile").addEventListener("change",async e=>{
   if(isPdf(f)||isImg(f)){ e.target.value="";
     const n=await addScorePages([f],$("edFileMsg"));
     if(!$("edName").value.trim()) $("edName").value=f.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").slice(0,60);
-    if(n) $("edFileMsg").textContent=`Partitura guardada (${n} ${n===1?"página":"páginas"}). Ahora escribe las notas abajo mirándola: toca una miniatura para verla en grande.`;
+    if(n) $("edFileMsg").textContent=`Partitura guardada (${n} ${n===1?"página":"páginas"}). ${save.geminiKey?"Toca «Leer notas con IA» o escríbelas abajo.":"Escribe las notas abajo, o usa «Leer notas con IA» más abajo."}`;
     else $("edFileMsg").textContent="";
     return; }
   try{ const r=await importScoreFile(f);
@@ -1717,6 +1732,87 @@ $("edImgFile").addEventListener("change",async e=>{
 });
 $("edImgs").addEventListener("click",e=>{ const b=e.target.closest("button[data-i]"); if(b){ edImgs.splice(+b.dataset.i,1); drawThumbs(); return; }
   const im=e.target.closest("img"); if(im){ const i=[...$("edImgs").querySelectorAll("img")].indexOf(im); showPages($("edName").value.trim()||"Partitura",edImgs,i); } });
+/* ---- Leer notas con Gemini (plan gratis de Google AI Studio) ---- */
+function syncAI(){
+  const has=edImgs.length>0, key=!!save.geminiKey;
+  $("edAI").hidden=!has; $("edAIKeyRow").hidden=key; $("edAIKeyHelp").hidden=key; $("edAIForget").hidden=!key; $("edAIRun").disabled=!key;
+}
+$("edAIKeySave").addEventListener("click",()=>{ const k=$("edAIKey").value.trim(); if(!k){ $("edAIMsg").textContent="Pega la clave primero."; return; }
+  save.geminiKey=k; persist(); $("edAIKey").value=""; $("edAIMsg").textContent="Clave guardada."; syncAI(); });
+$("edAIForget").addEventListener("click",()=>{ delete save.geminiKey; persist(); $("edAIMsg").textContent=""; syncAI(); $("edAIKey").focus(); });
+const GEMINI_MODELS=["gemini-3.8-flash","gemini-3.6-flash","gemini-2.5-flash"];
+const AI_PROMPT=`You are an expert music engraver. Transcribe the piano sheet music in these page images (in page order) into a compact text format for a piano-learning app.
+
+Format rules (follow exactly):
+- Notes: English letter + optional accidental (# or b) + octave number. Middle C is C4. Examples: C4, F#4, Bb3, E5.
+- Duration in quarter-note beats after a colon; omit for 1 beat. Half = :2, whole = :4, eighth = :0.5, sixteenth = :0.25, dotted quarter = :1.5, dotted half = :3, eighth triplet = :0.333.
+- Rest: r (with duration, e.g. r:2).
+- Chord (notes struck together, same duration): join with +, e.g. C4+E4+G4:2.
+- Tokens separated by single spaces. You may put | between measures.
+- "rh" = treble staff (right hand), "lh" = bass staff (left hand). Each hand is a single sequence; if a staff has several voices, merge them into chords using the shortest duration at each onset.
+- Both hands start at the same moment and each hand's total duration must match measure by measure (fill silent parts with rests).
+- Write every accidental explicitly, applying the key signature and any accidentals within the measure.
+- Play straight through in written order; ignore repeat signs, ornaments, dynamics, fingering and lyrics. A pickup measure counts only its real length.
+- Keep notes between C3 and C6 when possible.
+Return JSON: {"title": string (empty if not shown), "bpm": number (tempo marking, or a reasonable value for the style), "meterTop": number, "meterBottom": number, "rh": string, "lh": string}.`;
+async function callGemini(imgs){
+  const parts=[{text:AI_PROMPT},...imgs.map(u=>({inline_data:{mime_type:"image/jpeg",data:u.split(",")[1]}}))];
+  const body=JSON.stringify({contents:[{role:"user",parts}],generationConfig:{temperature:0,responseMimeType:"application/json"}});
+  let lastErr=null;
+  for(const model of GEMINI_MODELS){
+    let r;
+    try{ r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":save.geminiKey},body}); }
+    catch(e){ throw new Error("No hay conexión con Gemini. Revisa tu internet."); }
+    if(r.status===404){ lastErr=new Error("Modelo no disponible"); continue; }
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){
+      const msg=(j.error&&j.error.message)||("Error "+r.status);
+      if(r.status===400&&/api key/i.test(msg)||r.status===401||r.status===403) throw new Error("Gemini rechazó la clave. Toca «Cambiar clave» y pega una nueva.");
+      if(r.status===429) throw new Error("Llegaste al límite gratis de Gemini por ahora. Espera un rato (o hasta mañana) e inténtalo otra vez.");
+      if(r.status>=500||r.status===503){ lastErr=new Error("Gemini está saturado. Inténtalo en un momento."); continue; }
+      throw new Error("Gemini respondió: "+msg);
+    }
+    const txt=(j.candidates?.[0]?.content?.parts||[]).map(x=>x.text||"").join("");
+    if(!txt) throw new Error("Gemini no devolvió notas. Prueba con una foto más nítida.");
+    const m=/\{[\s\S]*\}/.exec(txt); if(!m) throw new Error("No entendí la respuesta de Gemini.");
+    return JSON.parse(m[0]);
+  }
+  throw lastErr||new Error("No pude usar Gemini.");
+}
+// Ajusta notas fuera del teclado por octavas y las pasa a Do Re Mi si corresponde.
+function aiToText(seq,lowHand){
+  const es=save.names!=="en", ES_OUT={C:"Do",D:"Re",E:"Mi",F:"Fa",G:"Sol",A:"La",B:"Si"}, out=[];
+  for(const tok of String(seq||"").replace(/\|/g," ").trim().split(/\s+/)){
+    if(!tok) continue; const [p,d]=tok.split(":"); const dur=d!==undefined&&parseFloat(d)>0?":"+(+parseFloat(d).toFixed(3)):"";
+    if(/^r$/i.test(p)){ out.push("r"+dur); continue; }
+    const ns=p.split("+").map(n=>{ const m=/^([A-Ga-g])([#b]?)(-?\d)$/.exec(n); if(!m) return null;
+      const L=m[1].toUpperCase(); let oct=+m[3]; const midi=()=>parsePitch(L+m[2]+Math.max(0,Math.min(9,oct))).midi;
+      while(oct<9&&midi()<(lowHand?48:55)) oct++; while(oct>0&&midi()>84) oct--;
+      if(midi()<48||midi()>84) return null;
+      return (es?ES_OUT[L]:L)+m[2]+oct; }).filter(Boolean);
+    out.push(ns.length?ns.join("+")+dur:"r"+dur);
+  }
+  return out.join(" ");
+}
+$("edAIRun").addEventListener("click",async ()=>{
+  if(!edImgs.length||!save.geminiKey) return;
+  const btn=$("edAIRun"); btn.disabled=true; $("edSave").disabled=true; $("edErr").textContent="";
+  const pages=edImgs.slice(0,10);
+  $("edAIMsg").textContent=`Leyendo ${pages.length} ${pages.length===1?"página":"páginas"}… puede tardar hasta un minuto.`;
+  try{
+    const r=await callGemini(pages);
+    const rh=aiToText(r.rh,false), lh=aiToText(r.lh,true);
+    if(!rh.replace(/r(:\S+)?/g,"").trim()&&!lh.replace(/r(:\S+)?/g,"").trim()) throw new Error("Gemini no encontró notas en la partitura.");
+    normSeq(rh); normSeq(lh);
+    $("edRH").value=rh; $("edLH").value=lh;
+    if(r.bpm>=30&&r.bpm<=240) $("edBpm").value=Math.round(r.bpm);
+    if(r.meterTop===6&&r.meterBottom===8) setMeterSel(6); else if([2,3,4].includes(r.meterTop)&&r.meterBottom===4) setMeterSel(r.meterTop);
+    if(!$("edName").value.trim()&&r.title) $("edName").value=String(r.title).slice(0,60);
+    $("edAIMsg").textContent=`Listo. Revisa las notas arriba y toca «Guardar canción».${edImgs.length>10?" Solo se leyeron las primeras 10 páginas.":""}`;
+    $("edRH").scrollIntoView({block:"center",behavior:"smooth"});
+  }catch(err){ $("edAIMsg").textContent=""; $("edErr").textContent=err.message||String(err); }
+  finally{ btn.disabled=false; $("edSave").disabled=false; syncAI(); }
+});
 $("edSave").addEventListener("click",async ()=>{
   const title=$("edName").value.trim(), rh=$("edRH").value.trim(), lh=$("edLH").value.trim();
   const bpm=Math.round(+$("edBpm").value), meter=+$("edMeter").value;
