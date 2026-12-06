@@ -444,6 +444,7 @@ details.hint ul{margin:6px 0 0;padding-left:18px}
       <li>Sostenidos y bemoles: <code>Fa#4</code>, <code>Sib3</code>.</li>
       <li>Duración en pulsos después de dos puntos: sin nada es una negra, <code>:2</code> blanca, <code>:4</code> redonda, <code>:0.5</code> corchea, <code>:1.5</code> negra con puntillo.</li>
       <li>Silencio: <code>r</code> o <code>r:2</code>. Acorde: notas unidas con <code>+</code>, por ejemplo <code>Do4+Mi4+Sol4:2</code>.</li>
+      <li>Nota que sigue sonando mientras empiezan otras: <code>~</code> y cuántos pulsos dura. <code>Do3~3+Mi4 Sol4 Do5</code> deja el Do3 sonando 3 pulsos.</li>
       <li>La mano izquierda y la derecha empiezan juntas. Puedes separar compases con <code>|</code>.</li>
       <li>El teclado de la app va del Do3 al Do6.</li></ul></details>
     <div class="row2">
@@ -758,7 +759,7 @@ function parseSeq(str){
   for(const tok of str.trim().split(/\s+/)){
     if(tok==="|"||!tok)continue;
     const [p,d]=tok.split(":"); const dur=d?parseFloat(d):1;
-    if(p!=="r") for(const ps of p.split("+")) notes.push({beat,dur,...parsePitch(ps)});
+    if(p!=="r") for(const ps of p.split("+")){ const [pp,h]=ps.split("~"); const hold=h?parseFloat(h):0; notes.push({beat,dur:hold>dur?hold:dur,step:dur,...parsePitch(pp)}); }
     else rests.push({beat,dur});
     beat+=dur;
   }
@@ -803,7 +804,9 @@ function normSeq(txt){
     if(d!==undefined && !(parseFloat(d)>0)) throw new Error(`Duración inválida en «${raw}»`);
     const dur=d!==undefined?":"+parseFloat(d):"";
     if(/^(r|-|_|s|sil|silencio)$/i.test(p)){ out.push("r"+dur); continue; }
-    const ps=p.split("+").map(n=>{
+    const ps=p.split("+").map(nh=>{
+      const [n,h]=nh.split("~"); let hold="";
+      if(h!==undefined){ if(!(parseFloat(h)>0)) throw new Error(`Duración inválida en «${nh}»`); hold="~"+parseFloat(h); }
       const m=/^(do|re|mi|fa|sol|la|si|[a-g])([#♯b♭]?)(\d)?$/i.exec(n);
       if(!m) throw new Error(`No entiendo la nota «${n}»`);
       const L=m[1].length>1||/^(re|mi|fa|la|si|do)$/i.test(m[1])?ES_IN[m[1].toLowerCase()]:m[1].toUpperCase();
@@ -811,7 +814,7 @@ function normSeq(txt){
       const oct=m[3]===undefined?4:+m[3];
       const midi=parsePitch(L+acc+oct).midi;
       if(midi<48||midi>84) throw new Error(`«${n}» está fuera del teclado de la app (Do3 a Do6)`);
-      return L+acc+oct;
+      return L+acc+oct+hold;
     });
     out.push(ps.join("+")+dur);
   }
@@ -975,8 +978,10 @@ function notesToText(list,start,lowHand){
   const fmt=x=>x===1?"":":"+(+x.toFixed(3)); const out=[]; let cur=0;
   onsets.forEach((b,i)=>{
     if(b>cur+1e-6) out.push("r"+fmt(b-cur));
-    const g=ns.filter(n=>n.b===b); const seen=new Set(); const names=g.filter(n=>!seen.has(n.m)&&seen.add(n.m)).map(n=>n.txt);
+    const g=ns.filter(n=>n.b===b); const best=new Map(); for(const n of g){ const o=best.get(n.m); if(!o||n.d>o.d) best.set(n.m,n); }
     const next=i+1<onsets.length?onsets[i+1]:Infinity; const dur=Math.min(Math.max(...g.map(n=>n.d)),next-b);
+    // Si una nota sigue sonando después de que empieza la siguiente, se anota con ~ cuánto dura de verdad.
+    const names=[...best.values()].map(n=>n.txt+(n.d>dur+1e-6?"~"+(+n.d.toFixed(3)):""));
     out.push(names.join("+")+fmt(dur)); cur=b+dur;
   });
   return out.join(" ");
@@ -990,7 +995,10 @@ async function importScoreFile(file){
   else throw new Error("Formato no reconocido. Usa .musicxml, .mxl o .mid");
   const all=[...r.rh,...r.lh]; if(!all.length) throw new Error("El archivo no tiene notas");
   const meter=r.meter&&r.meter>0?r.meter:4;
-  const first=Math.min(...all.map(n=>n.b)); const start=Math.floor(first/meter+1e-6)*meter;
+  // Algunos MIDI vienen corridos un poco respecto del pulso: si la mayoría de las notas cae fuera del tiempo, se alinea al desfase más común.
+  const ph=[0,0,0,0]; for(const n of all) ph[Math.round(((n.b%1)+1)%1*4)%4]++;
+  const phase=ph.indexOf(Math.max(...ph))/4;
+  const first=Math.min(...all.map(n=>n.b)); const start=Math.floor((first-phase)/meter+1e-6)*meter+phase;
   return {rh:notesToText(r.rh,start,false),lh:notesToText(r.lh,start,true),bpm:r.bpm?Math.round(r.bpm):null,
     meterSel:r.meterRaw&&r.meterRaw[0]===6&&r.meterRaw[1]===8?6:[2,3,4].includes(meter)?meter:4,count:all.length};
 }
@@ -1217,7 +1225,7 @@ const game={
     readTheme(); resize();
     const spb=60/(level?level.bpm*speed:100);
     Object.assign(G,{level,mode,speed,spb,running:true,paused:false,ended:false,
-      notes: level? level.notes.map(n=>({hand:n.hand||"R",time:n.beat*spb,dur:n.dur*spb,midi:n.midi,letter:n.letter,acc:n.acc,hit:false,missed:false,hitT:0})) : [],
+      notes: level? level.notes.map(n=>({hand:n.hand||"R",time:n.beat*spb,dur:n.dur*spb,step:(n.step||n.dur)*spb,midi:n.midi,letter:n.letter,acc:n.acc,hit:false,missed:false,hitT:0})) : [],
       perfect:0,good:0,miss:0,wrong:0,combo:0,maxCombo:0,score:0,fx:[],pops:[],lastBeat:-999,
       endTime: level? level.length*spb : Infinity, targetKey:null});
     demoOff();
@@ -1442,7 +1450,7 @@ const stepOf=n=>(Math.floor((n.midi-(n.acc==="b"?-1:n.acc==="#"?1:0))/12)-1)*7+S
 const MUSIC_FONT="'Noto Music','Segoe UI Symbol','Apple Symbols',serif";
 function staffGroups(){
   if(G._groupsFor===G.notes) return G._groups;
-  const out=[]; for(const n of G.notes){ const h=n.hand||"R"; const g=out.find(g=>g.hand===h&&Math.abs(g.time-n.time)<1e-6); if(g) g.notes.push(n); else out.push({time:n.time,hand:h,beats:n.dur/G.spb,notes:[n]}); }
+  const out=[]; for(const n of G.notes){ const h=n.hand||"R"; const g=out.find(g=>g.hand===h&&Math.abs(g.time-n.time)<1e-6); if(g) g.notes.push(n); else out.push({time:n.time,hand:h,beats:(n.step||n.dur)/G.spb,notes:[n]}); }
   out.sort((a,b)=>a.time-b.time);
   G._groups=out; G._groupsFor=G.notes; return out;
 }
@@ -1742,7 +1750,7 @@ $("edFile").addEventListener("change",async e=>{
   try{ const r=await importScoreFile(f);
     $("edRH").value=r.rh; $("edLH").value=r.lh; if(r.bpm) $("edBpm").value=Math.max(30,Math.min(240,r.bpm)); setMeterSel(r.meterSel);
     if(!$("edName").value.trim()) $("edName").value=f.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").slice(0,60);
-    $("edFileMsg").textContent=`Listo: ${r.count} notas leídas de ${f.name}. Revisa abajo y guarda.`;
+    $("edFileMsg").textContent=`Listo: ${r.count} notas leídas de ${f.name}${r.bpm?`, a ${r.bpm} pulsos por minuto según el archivo (si te suena rápido, bájalo abajo)`:""}. Revisa y guarda.`;
   }catch(err){ $("edFileMsg").textContent=""; $("edErr").textContent=err.message; }
   e.target.value="";
 });
