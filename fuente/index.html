@@ -209,6 +209,10 @@ details.hint ul{margin:6px 0 0;padding-left:18px}
 /* ---------- Game ---------- */
 #game{height:100%;display:flex;flex-direction:column;background:var(--stage);color:var(--stage-ink);position:relative;overflow:hidden}
 .gbar{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;padding-block:10px 8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.gspeed{display:inline-flex;align-items:center;gap:2px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);border-radius:999px;padding:2px}
+.gspeed button{border:0;background:transparent;color:var(--stage-ink);font-weight:800;font-size:18px;line-height:1;width:32px;height:30px;border-radius:999px}
+.gspeed button:disabled{opacity:.35}
+.gspeed span{min-width:46px;text-align:center;font-weight:700;font-size:14px;color:var(--stage-ink)}
 .gbtn{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:var(--stage-ink);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px}
 .gbtn:hover{background:rgba(255,255,255,.12)}
 .gbtn[aria-pressed="true"]{background:#f2c14e;border-color:#f2c14e;color:#15161c}
@@ -338,6 +342,7 @@ details.hint ul{margin:6px 0 0;padding-left:18px}
       <span class="mult" id="gMult">x1</span>
     </div>
     <button id="viewBtn" class="gbtn" aria-pressed="false" title="Cambiar entre partitura y notas que caen">Partitura</button>
+    <div class="gspeed" id="gSpeed" role="group" aria-label="Velocidad" hidden><button id="spDown" aria-label="Más lento">−</button><span id="spVal">100%</span><button id="spUp" aria-label="Más rápido">+</button></div>
     <button id="photoBtn" class="gbtn" hidden>Mi partitura</button>
     <button id="pauseBtn" class="gbtn">Pausa</button>
   </div>
@@ -820,6 +825,34 @@ function normSeq(txt){
   }
   return out.join(" ");
 }
+/* Posición de las manos para canciones propias: agrupa notas seguidas que caben en una mano (hasta 5 teclas distintas y una octava) y reparte los dedos. */
+function fingerSet(ms,lh){
+  const lo=ms[0], span=ms[ms.length-1]-lo, n=ms.length;
+  const f=ms.map(m=>1+Math.round((m-lo)*4/Math.max(7,span)));
+  for(let i=1;i<n;i++) f[i]=Math.max(f[i],f[i-1]+1);
+  for(let i=n-1;i>=0;i--) f[i]=Math.min(f[i],5-(n-1-i));
+  return ms.map((m,i)=>SHARP_SPELL[m%12]+(Math.floor(m/12)-1)+":"+(lh?6-f[i]:f[i])).join(" ");
+}
+function autoHands(notes){
+  const segs=[];
+  for(const hand of ["R","L"]){
+    const hs=notes.filter(n=>(n.hand||"R")===hand); if(!hs.length) continue;
+    const onsets=[...new Set(hs.map(n=>n.beat))].sort((a,b)=>a-b);
+    let cur=null; const list=[];
+    for(const b of onsets){
+      let ps=hs.filter(n=>n.beat===b).map(n=>n.midi);
+      // Si las notas de un mismo golpe no caben en una mano, la derecha toma las de arriba y la izquierda las de abajo.
+      if(hand==="R"){ const top=Math.max(...ps); ps=ps.filter(m=>top-m<=12); } else { const bot=Math.min(...ps); ps=ps.filter(m=>m-bot<=12); }
+      if(cur){ const all=new Set([...cur.set,...ps]); const arr=[...all]; if(all.size<=5&&Math.max(...arr)-Math.min(...arr)<=12){ cur.set=all; continue; } }
+      cur={beat:b,set:new Set(ps)}; list.push(cur);
+    }
+    let last=null;
+    for(const c of list){ const f=fingerSet([...c.set].sort((a,b)=>a-b).slice(0,5),hand==="L");
+      if(last&&last.f===f) continue; last={beat:c.beat,f,lh:hand==="L"}; segs.push(last); }
+  }
+  return segs;
+}
+function firstHands(segs){ const out=[]; for(const lh of [false,true]){ const sg=segs.find(x=>x.lh===lh); if(sg) out.push({l:lh?"al comienzo":"Derecha: al comienzo",f:sg.f,lh}); } return out; }
 function songToLevel(sg,i){
   const meter=sg.meter===6?3:sg.meter;
   const l={id:sg.id,w:MINE,title:sg.title,skill:"Tu canción",bpm:sg.bpm,meter,custom:true,song:sg,hands:[],
@@ -828,6 +861,7 @@ function songToLevel(sg,i){
   const p=parseSeq(l.seq||""); l.notes=p.notes; l.rests=p.rests; l.length=p.length;
   if(l.seqL){ const q=parseSeq(l.seqL); q.notes.forEach(n=>n.hand="L"); l.notes=[...p.notes,...q.notes].sort((a,b)=>a.beat-b.beat||a.midi-b.midi); l.restsL=q.rests; l.length=Math.max(p.length,q.length); } else l.seqL=undefined;
   if(!l.notes.length) throw new Error("La canción no tiene notas");
+  l.handSegs=autoHands(l.notes); l.hands=firstHands(l.handSegs);
   l.pickup=0; return l;
 }
 function buildMine(){
@@ -1220,6 +1254,8 @@ function readTheme(){ const cs=getComputedStyle(document.documentElement); THEME
 const LOOK=2.6, WIN_GOOD=0.19, WIN_PERF=0.075, EARLY_WAIT=0.35;
 const matches=(n,m)=> n.midi===m || ((save.anyOct||MIC.on) && n.midi%12===m%12);
 
+function gWorldText(){ const level=G.level, mode=G.mode, speed=G.speed;
+  document.getElementById("gWorld").textContent= level? `${level.custom?"Mis canciones":"Nivel "+level.num}, ${mode==="wait"?"práctica":mode==="demo"?"escuchando":"desafío"}${speed!==1?" al "+Math.round(speed*100)+"%":""}` : "Sin partitura"; }
 const game={
   start(level,mode,speed){
     readTheme(); resize();
@@ -1232,7 +1268,7 @@ const game={
     G.ptr=0;
     const lead = mode==="rhythm" ? (level?.meter||4)*spb : mode==="demo" ? 2 : 1.6;
     G.t=level? -lead : 0; G.last=performance.now();
-    document.getElementById("gWorld").textContent= level? `${level.custom?"Mis canciones":"Nivel "+level.num}, ${mode==="wait"?"práctica":mode==="demo"?"escuchando":"desafío"}${speed!==1?" al "+Math.round(speed*100)+"%":""}` : "Sin partitura";
+    G.minSpeed=speed; gWorldText();
     document.getElementById("gName").textContent= level? level.title : "Tocar libre";
     document.getElementById("gStats").style.visibility= level&&mode!=="demo"?"visible":"hidden";
     document.getElementById("pauseBtn").style.visibility= level?"visible":"hidden";
@@ -1302,8 +1338,9 @@ const game={
     let acc = G.mode==="wait" ? N/(N+G.wrong) : (G.perfect+0.6*G.good)/(N+0.3*G.wrong);
     acc=Math.max(0,Math.min(1,acc));
     let stars = acc>=0.95?3:acc>=0.8?2:acc>=0.6?1:0;
-    const capped = (G.mode==="wait"||G.speed<1) && stars===3;
-    if(G.mode==="wait"||G.speed<1) stars=Math.min(2,stars);
+    const slow=Math.min(G.speed,G.minSpeed??G.speed)<1;
+    const capped = (G.mode==="wait"||slow) && stars===3;
+    if(G.mode==="wait"||slow) stars=Math.min(2,stars);
     const prev=save.progress[L.id]||{stars:0,best:0,acc:0};
     const wasLocked = L.idx+1<LEVELS.length && !unlocked(LEVELS[L.idx+1]);
     save.progress[L.id]={stars:Math.max(prev.stars,stars),best:Math.max(prev.best,G.score),acc:Math.max(prev.acc,acc)};
@@ -1937,6 +1974,35 @@ function askDelete(btn,id,after){
 }
 $("sDel").addEventListener("click",()=>askDelete($("sDel"),sheetLevel.id,closeSheet));
 $("edDel").addEventListener("click",()=>{ if(edSong) askDelete($("edDel"),edSong.id,closeEditor); });
+/* Durante el juego, en canciones propias la posición de la mano cambia según la parte que viene. */
+let handsKey="";
+function liveHands(){
+  if(!G.running||!G.level||!G.level.handSegs||gHands.hidden){ return; }
+  const beat=G.t/G.spb+1; const cur=[];
+  for(const lh of [false,true]){ let pick=null; for(const sg of G.level.handSegs){ if(sg.lh!==lh) continue; if(sg.beat<=beat) pick=sg; else if(!pick){ pick=sg; break; } else break; }
+    if(pick) cur.push({l:lh?"ahora":"Derecha: ahora",f:pick.f,lh}); }
+  const key=cur.map(x=>x.f).join("|");
+  if(key!==handsKey){ handsKey=key; document.getElementById("gHandsRow").innerHTML=handsHTML({hands:cur},true); }
+}
+(function handsLoop(){ try{ liveHands(); }catch(e){} requestAnimationFrame(handsLoop); })();
+/* Velocidad durante el juego: reescala los tiempos sin reiniciar. */
+const SPEEDS=[0.25,0.4,0.5,0.6,0.75,0.9,1,1.1,1.25,1.5];
+function syncSpeedCtl(){ $("spVal").textContent=Math.round(G.speed*100)+"%";
+  $("spDown").disabled=G.speed<=SPEEDS[0]; $("spUp").disabled=G.speed>=SPEEDS[SPEEDS.length-1]; }
+function changeSpeed(dir){
+  if(!G.level) return;
+  const ns=dir<0?[...SPEEDS].reverse().find(v=>v<G.speed-1e-9):SPEEDS.find(v=>v>G.speed+1e-9); if(ns===undefined) return;
+  const k=G.speed/ns;
+  G.t*=k; G.spb*=k; G.endTime*=k;
+  for(const n of G.notes){ n.time*=k; n.dur*=k; if(n.step!==undefined) n.step*=k; n.hitT*=k; }
+  for(const [m,off] of demoKeys) demoKeys.set(m,off*k);
+  G.minSpeed=Math.min(G.minSpeed??G.speed,ns); G.speed=ns; save.speed=ns; persist();
+  syncSpeedCtl(); gWorldText();
+}
+$("spDown").addEventListener("click",e=>{ changeSpeed(-1); e.currentTarget.blur(); });
+$("spUp").addEventListener("click",e=>{ changeSpeed(1); e.currentTarget.blur(); });
+const _gameStart4=game.start;
+game.start=function(level){ _gameStart4.apply(this,arguments); handsKey=""; $("gSpeed").hidden=!level; if(level) syncSpeedCtl(); };
 /* Visor de fotos */
 const sv=$("scoreView"); let svFromGame=false;
 function showPages(title,imgs,at){ $("svTitle").textContent=title; sv.hidden=false;
