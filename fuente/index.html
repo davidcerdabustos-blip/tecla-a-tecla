@@ -434,7 +434,7 @@ details.hint ul{margin:6px 0 0;padding-left:18px}
     <h2 id="edTitle">Nueva canción</h2>
     <label class="field"><span>Nombre</span><input id="edName" maxlength="60" placeholder="Por ejemplo: Mi canción favorita" autocomplete="off"></label>
     <div class="field"><span>Subir partitura</span>
-      <p class="hint"><b>PDF o foto:</b> se guarda para mirarla mientras tocas. Las notas las escribes abajo o las lee la IA (Gemini, gratis). <b>MusicXML</b> (<code>.musicxml</code>, <code>.mxl</code>) <b>o MIDI</b> (<code>.mid</code>): la app lee las notas sola. MuseScore y casi todos los programas de partituras exportan esos formatos.</p>
+      <p class="hint"><b>PDF o foto:</b> se guarda para mirarla mientras tocas. Las notas las escribes abajo o las lee la IA. <b>MusicXML</b> (<code>.musicxml</code>, <code>.mxl</code>) <b>o MIDI</b> (<code>.mid</code>): la app lee las notas sola. MuseScore y casi todos los programas de partituras exportan esos formatos.</p>
       <div class="filerow"><label class="btn small filebtn">Elegir archivo<input type="file" id="edFile" accept=".pdf,application/pdf,image/*,.mid,.midi,.musicxml,.xml,.mxl"></label><span class="hint" id="edFileMsg"></span></div>
     </div>
     <label class="field"><span>Mano derecha</span><textarea id="edRH" rows="4" spellcheck="false" placeholder="Mi4 Mi4 Fa4 Sol4 Sol4 Fa4 Mi4 Re4 Do4:2"></textarea></label>
@@ -457,12 +457,17 @@ details.hint ul{margin:6px 0 0;padding-left:18px}
     </div>
     <div class="ai-box" id="edAI" hidden>
       <h3>Leer las notas con IA</h3>
-      <p class="hint">Gemini de Google mira tu partitura y escribe las notas arriba. Revísalas antes de guardar: con partituras complejas puede equivocarse. Si ya hay notas escritas, se reemplazan.</p>
+      <p class="hint">La IA mira tu partitura y escribe las notas arriba. Revísalas antes de guardar: con partituras complejas puede equivocarse. Si ya hay notas escritas, se reemplazan.</p>
+      <label class="field"><span>IA que lee la partitura</span><select id="edAIProv">
+        <option value="gemini">Gemini de Google (gratis)</option>
+        <option value="openrouter">OpenRouter (gratis)</option>
+        <option value="anthropic">Claude de Anthropic (de pago, lee mejor)</option>
+      </select></label>
       <div class="ai-key" id="edAIKeyRow">
-        <input type="password" id="edAIKey" placeholder="Pega aquí tu clave de Gemini" autocomplete="off" spellcheck="false">
+        <input type="password" id="edAIKey" placeholder="Pega aquí tu clave" autocomplete="off" spellcheck="false">
         <button class="btn small" type="button" id="edAIKeySave">Guardar clave</button>
       </div>
-      <p class="hint" id="edAIKeyHelp">La clave es gratis: entra a <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> con tu cuenta de Google y toca «Create API key». Se guarda solo en este dispositivo.</p>
+      <p class="hint" id="edAIKeyHelp"></p>
       <div class="filerow"><button class="btn small primary" type="button" id="edAIRun">Leer notas con IA</button><button class="btn small ghost" type="button" id="edAIForget" hidden>Cambiar clave</button><span class="hint" id="edAIMsg"></span></div>
     </div>
     <p class="err" id="edErr" role="alert"></p>
@@ -1731,7 +1736,7 @@ $("edFile").addEventListener("change",async e=>{
   if(isPdf(f)||isImg(f)){ e.target.value="";
     const n=await addScorePages([f],$("edFileMsg"));
     if(!$("edName").value.trim()) $("edName").value=f.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").slice(0,60);
-    if(n) $("edFileMsg").textContent=`Partitura guardada (${n} ${n===1?"página":"páginas"}). ${save.geminiKey?"Toca «Leer notas con IA» o escríbelas abajo.":"Escribe las notas abajo, o usa «Leer notas con IA» más abajo."}`;
+    if(n) $("edFileMsg").textContent=`Partitura guardada (${n} ${n===1?"página":"páginas"}). ${save.aiKeys[aiProv()]?"Toca «Leer notas con IA» o escríbelas abajo.":"Escribe las notas abajo, o usa «Leer notas con IA» más abajo."}`;
     else $("edFileMsg").textContent="";
     return; }
   try{ const r=await importScoreFile(f);
@@ -1764,15 +1769,26 @@ $("edImgFile").addEventListener("change",async e=>{
 });
 $("edImgs").addEventListener("click",e=>{ const b=e.target.closest("button[data-i]"); if(b){ edImgs.splice(+b.dataset.i,1); drawThumbs(); return; }
   const im=e.target.closest("img"); if(im){ const i=[...$("edImgs").querySelectorAll("img")].indexOf(im); showPages($("edName").value.trim()||"Partitura",edImgs,i); } });
-/* ---- Leer notas con Gemini (plan gratis de Google AI Studio) ---- */
+/* ---- Leer notas con IA: Gemini u OpenRouter (gratis) o Claude (de pago). Cada clave queda solo en este dispositivo. ---- */
+if(save.geminiKey){ save.aiKeys=Object.assign({gemini:save.geminiKey},save.aiKeys||{}); delete save.geminiKey; persist(); }
+if(!save.aiKeys) save.aiKeys={};
+const AI_PROV={
+  gemini:{name:"Gemini",help:'Clave gratis: entra a <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> con tu cuenta de Google y toca «Create API key».'},
+  openrouter:{name:"OpenRouter",help:'Clave gratis: crea una cuenta en <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a> y toca «Create API Key». Usa modelos gratis al azar, así que la calidad varía; si una lectura sale mal, prueba otra vez.'},
+  anthropic:{name:"Claude",help:'De pago por uso (centavos de dólar por página): crea una clave en <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> y carga saldo en «Billing».'}
+};
+const aiProv=()=>AI_PROV[save.aiProvider]?save.aiProvider:"gemini";
 function syncAI(){
-  const has=edImgs.length>0, key=!!save.geminiKey;
-  $("edAI").hidden=!has; $("edAIKeyRow").hidden=key; $("edAIKeyHelp").hidden=key; $("edAIForget").hidden=!key; $("edAIRun").disabled=!key;
+  const has=edImgs.length>0, pv=aiProv(), key=!!save.aiKeys[pv];
+  $("edAI").hidden=!has; $("edAIProv").value=pv;
+  $("edAIKeyRow").hidden=key; $("edAIKeyHelp").hidden=key; $("edAIKeyHelp").innerHTML=AI_PROV[pv].help+" Se guarda solo en este dispositivo.";
+  $("edAIKey").placeholder=`Pega aquí tu clave de ${AI_PROV[pv].name}`;
+  $("edAIForget").hidden=!key; $("edAIRun").disabled=!key;
 }
+$("edAIProv").addEventListener("change",e=>{ save.aiProvider=e.target.value; persist(); $("edAIMsg").textContent=""; $("edErr").textContent=""; syncAI(); });
 $("edAIKeySave").addEventListener("click",()=>{ const k=$("edAIKey").value.trim(); if(!k){ $("edAIMsg").textContent="Pega la clave primero."; return; }
-  save.geminiKey=k; persist(); $("edAIKey").value=""; $("edAIMsg").textContent="Clave guardada."; syncAI(); });
-$("edAIForget").addEventListener("click",()=>{ delete save.geminiKey; persist(); $("edAIMsg").textContent=""; syncAI(); $("edAIKey").focus(); });
-const GEMINI_MODELS=["gemini-3.8-flash","gemini-3.6-flash","gemini-2.5-flash"];
+  save.aiKeys[aiProv()]=k; persist(); $("edAIKey").value=""; $("edAIMsg").textContent="Clave guardada."; syncAI(); });
+$("edAIForget").addEventListener("click",()=>{ delete save.aiKeys[aiProv()]; persist(); $("edAIMsg").textContent=""; syncAI(); $("edAIKey").focus(); });
 const AI_PROMPT=`You are an expert music engraver. Transcribe the piano sheet music in these page images (in page order) into a compact text format for a piano-learning app.
 
 Format rules (follow exactly):
@@ -1787,30 +1803,65 @@ Format rules (follow exactly):
 - Play straight through in written order; ignore repeat signs, ornaments, dynamics, fingering and lyrics. A pickup measure counts only its real length.
 - Keep notes between C3 and C6 when possible.
 Return JSON: {"title": string (empty if not shown), "bpm": number (tempo marking, or a reasonable value for the style), "meterTop": number, "meterBottom": number, "rh": string, "lh": string}.`;
-async function callGemini(imgs){
+function parseAIJson(txt,who){
+  if(!txt) throw new Error(`${who} no devolvió notas. Prueba con una foto más nítida.`);
+  const m=/\{[\s\S]*\}/.exec(txt); if(!m) throw new Error(`No entendí la respuesta de ${who}. Inténtalo otra vez.`);
+  try{ return JSON.parse(m[0]); }catch(e){ throw new Error(`La respuesta de ${who} vino incompleta. Inténtalo otra vez.`); }
+}
+async function aiFetch(who,url,opts){
+  let r; try{ r=await fetch(url,opts); }catch(e){ throw new Error(`No pude conectar con ${who}. Revisa tu internet; si sigue fallando, ${who} puede estar saturado: prueba en un rato o elige otra IA.`); }
+  const j=await r.json().catch(()=>({}));
+  return {r,j,msg:(j.error&&(j.error.message||j.error))||("error "+r.status)};
+}
+function aiHttpError(who,r,msg){
+  if(r.status===401||(r.status===400&&/api.?key|x-api-key|authenticat/i.test(msg))) return new Error(`${who} rechazó la clave. Toca «Cambiar clave» y pega una nueva. (${msg})`);
+  if(r.status===403) return new Error(`${who} no dio permiso (${msg}). Si la clave es nueva, revisa tu cuenta o elige otra IA.`);
+  if(r.status===402||/credit|balance|billing/i.test(msg)) return new Error(`${who} dice que no hay saldo en la cuenta. (${msg})`);
+  if(r.status===429) return new Error(`Llegaste al límite de ${who} por ahora. Espera un rato (o hasta mañana) o elige otra IA.`);
+  return new Error(`${who} respondió: ${msg}`);
+}
+let geminiModels=null;
+async function geminiPickModels(key){
+  if(geminiModels) return geminiModels;
+  const pref=["gemini-3.8-flash","gemini-3.6-flash","gemini-3-flash-preview","gemini-2.5-flash"];
+  try{ const {r,j}=await aiFetch("Gemini","https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",{headers:{"x-goog-api-key":key}});
+    if(r.ok&&j.models){ const ok=j.models.filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")).map(m=>m.name.replace(/^models\//,""))
+        .filter(n=>/^gemini-[\d.]+-(flash|pro)/.test(n)&&!/(tts|live|image|audio|embedding|thinking-exp)/.test(n));
+      const list=[...pref.filter(n=>ok.includes(n)),...ok.filter(n=>/flash/.test(n)&&!/lite/.test(n)&&!pref.includes(n)),...ok.filter(n=>/flash-lite/.test(n))];
+      if(list.length) return geminiModels=list.slice(0,4); } }catch(e){}
+  return pref;
+}
+async function callGemini(imgs,key){
   const parts=[{text:AI_PROMPT},...imgs.map(u=>({inline_data:{mime_type:"image/jpeg",data:u.split(",")[1]}}))];
   const body=JSON.stringify({contents:[{role:"user",parts}],generationConfig:{temperature:0,responseMimeType:"application/json"}});
   let lastErr=null;
-  for(const model of GEMINI_MODELS){
-    let r;
-    try{ r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":save.geminiKey},body}); }
-    catch(e){ throw new Error("No hay conexión con Gemini. Revisa tu internet."); }
-    if(r.status===404){ lastErr=new Error("Modelo no disponible"); continue; }
-    const j=await r.json().catch(()=>({}));
-    if(!r.ok){
-      const msg=(j.error&&j.error.message)||("Error "+r.status);
-      if(r.status===400&&/api key/i.test(msg)||r.status===401||r.status===403) throw new Error("Gemini rechazó la clave. Toca «Cambiar clave» y pega una nueva.");
-      if(r.status===429) throw new Error("Llegaste al límite gratis de Gemini por ahora. Espera un rato (o hasta mañana) e inténtalo otra vez.");
-      if(r.status>=500||r.status===503){ lastErr=new Error("Gemini está saturado. Inténtalo en un momento."); continue; }
-      throw new Error("Gemini respondió: "+msg);
-    }
-    const txt=(j.candidates?.[0]?.content?.parts||[]).map(x=>x.text||"").join("");
-    if(!txt) throw new Error("Gemini no devolvió notas. Prueba con una foto más nítida.");
-    const m=/\{[\s\S]*\}/.exec(txt); if(!m) throw new Error("No entendí la respuesta de Gemini.");
-    return JSON.parse(m[0]);
+  for(const model of await geminiPickModels(key)){
+    const {r,j,msg}=await aiFetch("Gemini",`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body});
+    if(r.status===404||(r.status>=500)){ lastErr=r.status===404?new Error("Gemini no tiene disponible el modelo "+model):new Error("Gemini está saturado. Inténtalo en un momento o elige otra IA."); continue; }
+    if(!r.ok) throw aiHttpError("Gemini",r,msg);
+    return parseAIJson((j.candidates?.[0]?.content?.parts||[]).map(x=>x.text||"").join(""),"Gemini");
   }
   throw lastErr||new Error("No pude usar Gemini.");
 }
+async function callOpenRouter(imgs,key){
+  const content=[{type:"text",text:AI_PROMPT},...imgs.map(u=>({type:"image_url",image_url:{url:u}}))];
+  const {r,j,msg}=await aiFetch("OpenRouter","https://openrouter.ai/api/v1/chat/completions",{method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+key,"X-Title":"Tecla a Tecla"},
+    body:JSON.stringify({model:"openrouter/free",temperature:0,messages:[{role:"user",content}]})});
+  if(!r.ok) throw aiHttpError("OpenRouter",r,msg);
+  const c=j.choices?.[0]?.message?.content; const txt=Array.isArray(c)?c.map(x=>x.text||"").join(""):(c||"");
+  return parseAIJson(txt,"OpenRouter");
+}
+async function callClaude(imgs,key){
+  const content=[...imgs.map(u=>({type:"image",source:{type:"base64",media_type:"image/jpeg",data:u.split(",")[1]}})),{type:"text",text:AI_PROMPT+"\nReply with the JSON object only."}];
+  const {r,j,msg}=await aiFetch("Claude","https://api.anthropic.com/v1/messages",{method:"POST",
+    headers:{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+    body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:16000,messages:[{role:"user",content}]})});
+  if(!r.ok) throw aiHttpError("Claude",r,msg);
+  return parseAIJson((j.content||[]).filter(x=>x.type==="text").map(x=>x.text).join(""),"Claude");
+}
+function callAI(imgs){ const pv=aiProv(), key=save.aiKeys[pv];
+  return pv==="openrouter"?callOpenRouter(imgs,key):pv==="anthropic"?callClaude(imgs,key):callGemini(imgs,key); }
 // Ajusta notas fuera del teclado por octavas y las pasa a Do Re Mi si corresponde.
 function aiToText(seq,lowHand){
   const es=save.names!=="en", ES_OUT={C:"Do",D:"Re",E:"Mi",F:"Fa",G:"Sol",A:"La",B:"Si"}, out=[];
@@ -1827,12 +1878,12 @@ function aiToText(seq,lowHand){
   return out.join(" ");
 }
 $("edAIRun").addEventListener("click",async ()=>{
-  if(!edImgs.length||!save.geminiKey) return;
+  if(!edImgs.length||!save.aiKeys[aiProv()]) return;
   const btn=$("edAIRun"); btn.disabled=true; $("edSave").disabled=true; $("edErr").textContent="";
   const pages=edImgs.slice(0,10);
   $("edAIMsg").textContent=`Leyendo ${pages.length} ${pages.length===1?"página":"páginas"}… puede tardar hasta un minuto.`;
   try{
-    const r=await callGemini(pages);
+    const r=await callAI(pages);
     const rh=aiToText(r.rh,false), lh=aiToText(r.lh,true);
     if(!rh.replace(/r(:\S+)?/g,"").trim()&&!lh.replace(/r(:\S+)?/g,"").trim()) throw new Error("Gemini no encontró notas en la partitura.");
     normSeq(rh); normSeq(lh);
