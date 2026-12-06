@@ -208,7 +208,14 @@ details.hint ul{margin:6px 0 0;padding-left:18px}
 .ai-key input{flex:1 1 220px;font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
 .mine-empty{border:1.5px dashed var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;margin-top:8px}
 .mine-empty p{margin:0;color:var(--muted)}
-.mine-add{margin-top:14px}
+.mine-add{margin-top:14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.mine-list{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;width:100%}
+.mine-list li{display:flex;align-items:center;gap:8px;justify-content:space-between;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:6px 6px 6px 12px}
+.mine-list .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.mine-list .bt{display:flex;gap:6px;flex:none}
+.btn.danger{color:#b3172f;border-color:#e3a3ae}
+.btn.danger.armed{background:#b3172f;color:#fff;border-color:#b3172f}
+.actions .left{margin-right:auto}
 .mine-tools{display:flex;gap:8px;flex-wrap:wrap}
 #scoreView{z-index:60;background:rgba(10,11,16,.92);align-items:stretch;justify-content:center;flex-direction:column;padding:0}
 #scoreView .sv-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px max(14px,env(safe-area-inset-right,0px)) 10px max(14px,env(safe-area-inset-left,0px));color:#e9ecf5}
@@ -406,7 +413,7 @@ details.hint ul{margin:6px 0 0;padding-left:18px}
     <p class="eyebrow" id="sEyebrow">Mundo 1 · Nivel 1</p>
     <h2 id="sTitle">Nivel</h2>
     <p class="tip" id="sTip"></p>
-    <div class="mine-tools" id="sMine" hidden><button class="btn small" id="sPhotos">Ver partitura</button><button class="btn small ghost" id="sEdit">Editar</button><button class="btn small ghost" id="sDel">Borrar</button></div>
+    <div class="mine-tools" id="sMine" hidden><button class="btn small" id="sPhotos">Ver partitura</button><button class="btn small ghost" id="sEdit">Editar</button><button class="btn small danger" id="sDel">Eliminar</button></div>
     <div class="hands" id="sHandsBox"><span class="note-tag">Cómo va la mano derecha</span><div class="hands-row" id="sHands"></div><p class="hands-legend">Los números son los dedos: 1 pulgar, 2 índice, 3 medio, 4 anular y 5 meñique.</p></div>
     <div><span class="note-tag">Notas de este nivel</span><div class="chips" id="sNotes" style="margin-top:6px"></div></div>
     <div class="modes" id="sModes">
@@ -477,6 +484,7 @@ details.hint ul{margin:6px 0 0;padding-left:18px}
     </div>
     <p class="err" id="edErr" role="alert"></p>
     <div class="actions">
+      <button class="btn small danger left" id="edDel" hidden>Eliminar canción</button>
       <button class="btn ghost" id="edCancel">Cancelar</button>
       <button class="btn primary" id="edSave">Guardar canción</button>
     </div>
@@ -1581,7 +1589,7 @@ function renderHome(){
       b.disabled=!ok;
       const meta = !ok ? `${lockIcon()}<span>${l.skill}</span>`
         : `<span class="${l===nx?"here":""}">${l===nx&&s===0?"Te toca":l.skill}</span><span class="stars" aria-hidden="true">${[0,1,2].map(i=>`<span class="${i<s?"on":""}">★</span>`).join("")}</span>`;
-      b.innerHTML=`<span class="n">${l.num}</span><span class="t">${l.title}</span><span class="meta">${meta}</span>`;
+      b.innerHTML=`<span class="n">${l.num}</span><span class="t">${l.custom?l.title.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])):l.title}</span><span class="meta">${meta}</span>`;
       b.setAttribute("aria-label",`Nivel ${l.num}: ${l.title}. ${ok?s+" de 3 estrellas":"bloqueado"}`);
       const pitch=60+12*(Math.floor(l.idx/7)%3)+[0,2,4,5,7,9,11][l.idx%7];
       b.addEventListener("click",()=>{ playNote(pitch); setTimeout(()=>releaseNote(pitch,0.5),350); openSheet(l); });
@@ -1590,7 +1598,10 @@ function renderHome(){
     if(w.id===MINE){
       const box=document.createElement("div");
       if(!ls.length){ box.className="mine-empty"; box.innerHTML=`<p>Todavía no tienes canciones. Sube una partitura en MusicXML o MIDI, o escribe las notas a mano.</p><button class="btn primary" data-add>Agregar canción</button>`; }
-      else { box.className="mine-add"; box.innerHTML=`<button class="btn primary" data-add>Agregar canción</button>`; }
+      else { box.className="mine-add"; box.innerHTML=`<button class="btn primary" data-add>Agregar canción</button><span class="note-tag">Tus canciones</span><ul class="mine-list">${ls.map(l=>`<li><span class="nm">${l.title.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}</span><span class="bt"><button class="btn small ghost" data-edit="${l.id}">Editar</button><button class="btn small danger" data-del="${l.id}">Eliminar</button></span></li>`).join("")}</ul>`;
+        box.addEventListener("click",e=>{ const ed_=e.target.closest("[data-edit]"), del=e.target.closest("[data-del]");
+          if(ed_){ const sg=save.songs.find(x=>x.id===ed_.dataset.edit); if(sg) openEditor(sg); }
+          if(del) askDelete(del,del.dataset.del); }); }
       box.querySelector("[data-add]").addEventListener("click",()=>openEditor(null));
       sec.appendChild(box);
     }
@@ -1630,7 +1641,7 @@ function openSheet(l){
   document.getElementById("sEyebrow").textContent=l.custom?`Mis canciones, canción ${l.num}. ${l.bpm} pulsos por minuto.`:`Mundo ${WORLDS.findIndex(w=>w.id===l.w)+1}, nivel ${l.num}. ${l.bpm} pulsos por minuto.`;
   document.getElementById("sMine").hidden=!l.custom;
   document.getElementById("sPhotos").hidden=!(l.custom&&l.song.imgs);
-  document.getElementById("sDel").textContent="Borrar"; delArmed=0;
+  { const d=document.getElementById("sDel"); d.textContent="Eliminar"; d.classList.remove("armed"); delete d.dataset.armed; }
   document.getElementById("sHandsBox").hidden=!(l.hands&&l.hands.length);
   document.getElementById("sTitle").textContent=l.title;
   document.getElementById("sTip").textContent=l.tip;
@@ -1723,6 +1734,7 @@ function setMeterSel(v){ $("edMeter").value=String([2,3,4,6].includes(v)?v:4); }
 function drawThumbs(){ syncAI(); $("edImgs").innerHTML=edImgs.map((u,i)=>`<figure><img src="${u}" alt="Página ${i+1}"><button type="button" data-i="${i}" aria-label="Quitar página ${i+1}">×</button></figure>`).join(""); }
 async function openEditor(sg){
   edSong=sg; $("edTitle").textContent=sg?"Editar canción":"Nueva canción";
+  { const d=$("edDel"); d.hidden=!sg; d.textContent="Eliminar canción"; d.classList.remove("armed"); delete d.dataset.armed; }
   $("edName").value=sg?sg.title:""; $("edRH").value=sg?sg.rh:""; $("edLH").value=sg?sg.lh||"":"";
   $("edBpm").value=sg?sg.bpm:80; setMeterSel(sg?sg.meter:4); $("edErr").textContent=""; $("edFileMsg").textContent=""; $("edFile").value=""; $("edImgFile").value="";
   edImgs=[]; drawThumbs(); ed.hidden=false; $("edName").focus();
@@ -1870,13 +1882,19 @@ $("edSave").addEventListener("click",async ()=>{
   const l=LEVELS.find(x=>x.id===sg.id); if(l) openSheet(l);
 });
 $("sEdit").addEventListener("click",()=>{ const l=sheetLevel; closeSheet(); openEditor(l.song); });
-$("sDel").addEventListener("click",async ()=>{
-  const b=$("sDel");
-  if(Date.now()-delArmed>4000){ delArmed=Date.now(); b.textContent="¿Seguro? Toca otra vez"; return; }
-  const id=sheetLevel.id; save.songs=save.songs.filter(s=>s.id!==id); delete save.progress[id]; persist();
+// Eliminar pide un segundo toque en el mismo botón (4 segundos) para no borrar por accidente.
+async function deleteSong(id){
+  save.songs=save.songs.filter(s=>s.id!==id); delete save.progress[id]; persist();
   try{ await imgDB.del(id); }catch(e){}
-  buildMine(); closeSheet(); renderHome();
-});
+  buildMine(); renderHome();
+}
+function askDelete(btn,id,after){
+  if(btn.dataset.armed&&Date.now()-btn.dataset.armed<4000){ after&&after(); deleteSong(id); return; }
+  const label=btn.textContent; btn.dataset.armed=Date.now(); btn.classList.add("armed"); btn.textContent="¿Seguro? Toca otra vez";
+  setTimeout(()=>{ if(btn.isConnected&&btn.dataset.armed&&Date.now()-btn.dataset.armed>=3900){ delete btn.dataset.armed; btn.classList.remove("armed"); btn.textContent=label; } },4000);
+}
+$("sDel").addEventListener("click",()=>askDelete($("sDel"),sheetLevel.id,closeSheet));
+$("edDel").addEventListener("click",()=>{ if(edSong) askDelete($("edDel"),edSong.id,closeEditor); });
 /* Visor de fotos */
 const sv=$("scoreView"); let svFromGame=false;
 function showPages(title,imgs,at){ $("svTitle").textContent=title; sv.hidden=false;
