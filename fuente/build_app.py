@@ -45,6 +45,9 @@ body{overscroll-behavior:none}
   .gbtn{padding:4px 12px}
   .stage{min-height:90px}
   .kb{height:40vh}
+  /* En partitura el pentagrama necesita más alto: teclado más bajo y sin la línea de ayuda */
+  #game.staffview .kb{height:27vh}
+  #game.staffview .ghint{display:none}
   .ghint{min-height:0;padding-block:3px;font-size:12px}
   .gmsg{font-size:56px;top:18%}
   .gover .panel{max-height:92vh}
