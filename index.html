@@ -371,6 +371,19 @@ details.hint ul{margin:6px 0 0;padding-left:18px}
     </div>
   </div>
 
+  <div class="gover" id="demoOv" hidden>
+    <div class="panel">
+      <p class="eyebrow" id="dEyebrow">Así suena</p>
+      <h2>¿Lo intentas tú?</h2>
+      <p class="tip">Ya escuchaste y viste cómo va. Ahora tócala tú, a tu ritmo en Práctica o a tempo en Desafío.</p>
+      <div class="actions" style="justify-content:center">
+        <button class="btn ghost" id="dMap">Mapa</button>
+        <button class="btn" id="dAgain">Escuchar otra vez</button>
+        <button class="btn primary" id="dPlay">Tocar ahora</button>
+      </div>
+    </div>
+  </div>
+
   <div class="gover" id="resOv" hidden>
     <div class="panel">
       <p class="eyebrow" id="rEyebrow">Resultado</p>
@@ -380,6 +393,7 @@ details.hint ul{margin:6px 0 0;padding-left:18px}
       <p class="tip" id="rTip"></p>
       <div class="actions" style="justify-content:center">
         <button class="btn ghost" id="rMap">Mapa</button>
+        <button class="btn ghost" id="rListen">Escuchar cómo suena</button>
         <button class="btn" id="rRetry">Repetir</button>
         <button class="btn primary" id="rNext">Siguiente nivel</button>
       </div>
@@ -418,6 +432,7 @@ details.hint ul{margin:6px 0 0;padding-left:18px}
     <label class="switch"><input type="checkbox" id="sMetro"> Metrónomo durante el Desafío</label>
     <div class="actions">
       <button class="btn ghost" id="sCancel">Cancelar</button>
+      <button class="btn" id="sListen" title="La app toca la canción sola para que escuches y veas cómo va">Escuchar cómo suena</button>
       <button class="btn primary" id="sStart">Empezar</button>
     </div>
   </div>
@@ -1209,24 +1224,26 @@ const game={
       notes: level? level.notes.map(n=>({hand:n.hand||"R",time:n.beat*spb,dur:n.dur*spb,midi:n.midi,letter:n.letter,acc:n.acc,hit:false,missed:false,hitT:0})) : [],
       perfect:0,good:0,miss:0,wrong:0,combo:0,maxCombo:0,score:0,fx:[],pops:[],lastBeat:-999,
       endTime: level? level.length*spb : Infinity, targetKey:null});
+    demoOff();
     G.ptr=0;
-    const lead = mode==="rhythm" ? (level?.meter||4)*spb : 1.6;
+    const lead = mode==="rhythm" ? (level?.meter||4)*spb : mode==="demo" ? 2 : 1.6;
     G.t=level? -lead : 0; G.last=performance.now();
-    document.getElementById("gWorld").textContent= level? `Nivel ${level.num}, ${mode==="wait"?"práctica":"desafío"}${speed!==1?" al "+Math.round(speed*100)+"%":""}` : "Sin partitura";
+    document.getElementById("gWorld").textContent= level? `${level.custom?"Mis canciones":"Nivel "+level.num}, ${mode==="wait"?"práctica":mode==="demo"?"escuchando":"desafío"}${speed!==1?" al "+Math.round(speed*100)+"%":""}` : "Sin partitura";
     document.getElementById("gName").textContent= level? level.title : "Tocar libre";
-    document.getElementById("gStats").style.visibility= level?"visible":"hidden";
+    document.getElementById("gStats").style.visibility= level&&mode!=="demo"?"visible":"hidden";
     document.getElementById("pauseBtn").style.visibility= level?"visible":"hidden";
-    document.getElementById("pauseOv").hidden=true; document.getElementById("resOv").hidden=true;
+    document.getElementById("pauseOv").hidden=true; document.getElementById("resOv").hidden=true; document.getElementById("demoOv").hidden=true;
     gMsg.innerHTML= level? "" : "Toca lo que quieras<small>Usa el mouse, la pantalla, tu teclado o un teclado MIDI</small>";
-    gHint.innerHTML= level? (mode==="wait"?"Modo práctica: la música espera la nota correcta.":"Desafío: toca cuando la nota llegue a la línea roja.") : "Las notas se iluminan con su color.";
+    gHint.innerHTML= level? (mode==="demo"?"Escucha y mira: la app toca la canción sola. Las teclas se iluminan cuando suena cada nota.":mode==="wait"?"Modo práctica: la música espera la nota correcta.":"Desafío: toca cuando la nota llegue a la línea roja.") : "Las notas se iluminan con su color.";
     this.updateHud(); setTargets([]);
     cancelAnimationFrame(G.raf); G.raf=requestAnimationFrame(loop);
   },
-  stop(){ G.running=false; cancelAnimationFrame(G.raf); for(const m of [...held.keys()]){ held.delete(m); releaseNote(m); keyEls[m]?.classList.remove("on"); } setTargets([]); },
+  stop(){ G.running=false; cancelAnimationFrame(G.raf); demoOff(); for(const m of [...held.keys()]){ held.delete(m); releaseNote(m); keyEls[m]?.classList.remove("on"); } setTargets([]); },
   togglePause(force){
     if(!G.running||!G.level||G.ended) return;
     G.paused = force!==undefined?force:!G.paused;
     document.getElementById("pauseOv").hidden=!G.paused;
+    if(G.paused) demoOff();
     if(!G.paused) G.last=performance.now();
   },
   pendingGroup(){
@@ -1238,7 +1255,7 @@ const game={
   },
   onPress(m,src){
     if(!G.level){ const r=keyRect(m,CW); burst(r.x+r.w/2,CH-4,colorOf(spelled(m).letter),8); const sp=spelled(m); gHint.innerHTML=`<b>${noteName(sp.letter,sp.acc,m,save.names==="pc"?"es":save.names)}</b>`; return; }
-    if(G.paused||G.ended) return;
+    if(G.paused||G.ended||G.mode==="demo") return;
     const t=G.t-(src==="mic"?MIC_LAT:0);
     if(G.mode==="wait"){
       let best=null;
@@ -1276,6 +1293,7 @@ const game={
   },
   finish(){
     G.ended=true; setTargets([]);
+    if(G.mode==="demo"){ demoOff(); document.getElementById("dEyebrow").textContent=`Así suena ${G.level.title}`; document.getElementById("demoOv").hidden=false; setTimeout(()=>document.getElementById("dPlay").focus(),50); return; }
     const L=G.level, N=G.notes.length;
     let acc = G.mode==="wait" ? N/(N+G.wrong) : (G.perfect+0.6*G.good)/(N+0.3*G.wrong);
     acc=Math.max(0,Math.min(1,acc));
@@ -1308,6 +1326,18 @@ const game={
   }
 };
 
+/* Modo "Escuchar cómo suena": la app toca sola cada nota en su momento. */
+const demoKeys=new Map(); // midi -> segundo en que se suelta
+function demoOff(){ for(const m of demoKeys.keys()){ releaseNote(m); if(!held.has(m)) keyEls[m]?.classList.remove("on"); } demoKeys.clear(); }
+function demoTick(){
+  for(const [m,off] of demoKeys){ if(G.t>=off){ demoKeys.delete(m); releaseNote(m,0.3); if(!held.has(m)) keyEls[m]?.classList.remove("on"); } }
+  let any=false;
+  for(let i=G.ptr;i<G.notes.length;i++){ const n=G.notes[i]; if(n.time>G.t) break; if(n.hit) continue;
+    n.hit=true; n.hitT=n.time; any=true; playNote(n.midi); keyEls[n.midi]?.classList.add("on");
+    demoKeys.set(n.midi,n.time+Math.max(0.12,n.dur*0.92));
+    const r=keyRect(n.midi,CW); burst(r.x+r.w/2,CH-4,colorOf(n.letter),6); }
+  if(any){ game.pendingGroup(); game.updateHud(); }
+}
 function setTargets(list){
   const key=list.map(n=>n.midi).join(",");
   if(key===G.targetKey) return; G.targetKey=key;
@@ -1344,13 +1374,14 @@ function loop(now){
       else if(G.mode==="wait" && G.t<0) gMsg.innerHTML = "¡Prepárate!";
       else if(gMsg.innerHTML) gMsg.innerHTML="";
     }
+    if(G.mode==="demo") demoTick();
     if(G.mode==="rhythm"){
       let changed=false;
       for(let i=G.ptr;i<G.notes.length;i++){ const n=G.notes[i]; if(n.time>G.t-WIN_GOOD) break; if(!n.hit&&!n.missed){ n.missed=true; G.miss++; G.combo=0; changed=true; const r=keyRect(n.midi,CW); pop("Fallo",r.x+r.w/2,CH-40,"#ff8a9a"); } }
       if(changed) game.updateHud();
       game.pendingGroup();
     }
-    if(G.ptr>=G.notes.length && G.t>=G.endTime+0.4){ game.finish(); }
+    if(G.ptr>=G.notes.length && G.t>=G.endTime+(G.mode==="demo"?1:0.4)){ game.finish(); }
   }
   draw(dt);
   G.raf=requestAnimationFrame(loop);
@@ -1378,7 +1409,8 @@ function draw(dt){
       const yb=hitY-(n.time-G.t)*pps; if(yb<-4) break;
       const len=Math.max(n.dur*pps-5,18), yt=yb-len; if(yt>CH) continue;
       let alpha=1;
-      if(n.hit){ const age=G.t-n.hitT; if(G.mode==="wait") { if(age>0.35) continue; alpha=1-age/0.35; } else { if(age>0.25) continue; alpha=1-age/0.25; } }
+      if(n.hit&&G.mode==="demo"){ if(G.t>n.time+n.dur) continue; }
+      else if(n.hit){ const age=G.t-n.hitT; if(G.mode==="wait") { if(age>0.35) continue; alpha=1-age/0.35; } else { if(age>0.25) continue; alpha=1-age/0.25; } }
       const r=keyRect(n.midi,CW); const pad=r.black?1.5:3; const x=r.x+pad, w=r.w-pad*2;
       ctx.globalAlpha=alpha;
       const c=n.missed?"#5a6078":colorOf(n.letter);
@@ -1394,7 +1426,7 @@ function draw(dt){
     }
   }
   // brillo en teclas presionadas
-  for(const m of held.keys()){ if(m<LOW||m>HIGH) continue; const r=keyRect(m,CW); const c=colorOf(spelled(m).letter);
+  for(const m of new Set([...held.keys(),...demoKeys.keys()])){ if(m<LOW||m>HIGH) continue; const r=keyRect(m,CW); const c=colorOf(spelled(m).letter);
     const gr=ctx.createLinearGradient(0,CH,0,CH-90); gr.addColorStop(0,c+"aa"); gr.addColorStop(1,c+"00"); ctx.fillStyle=gr; ctx.fillRect(r.x,CH-90,r.w,90); }
   // línea de golpe
   ctx.fillStyle="#d6334d"; ctx.fillRect(0,hitY-1,CW,3);
@@ -1619,8 +1651,9 @@ document.getElementById("sMetro").addEventListener("change",e=>{ save.metro=e.ta
 document.getElementById("sCancel").addEventListener("click",closeSheet);
 sheet.addEventListener("click",e=>{ if(e.target===sheet) closeSheet(); });
 document.getElementById("sStart").addEventListener("click",()=>{ closeSheet(); play(sheetLevel); });
+document.getElementById("sListen").addEventListener("click",()=>{ closeSheet(); play(sheetLevel,"demo"); });
 
-function play(level){ audio(); home.hidden=true; gameEl.hidden=false; requestAnimationFrame(()=>game.start(level,save.mode,save.speed)); }
+function play(level,mode){ audio(); home.hidden=true; gameEl.hidden=false; requestAnimationFrame(()=>game.start(level,mode||save.mode,save.speed)); }
 function toHome(){ game.stop(); gameEl.hidden=true; home.hidden=false; renderHome(); }
 document.getElementById("continueBtn").addEventListener("click",()=>{ const l=nextLevel(); if(save.tab!==l.w){ save.tab=l.w; persist(); renderHome(); } openSheet(l); });
 const pickWorld=e=>{ const b=e.target.closest("[data-w]"); if(!b) return; save.tab=+b.dataset.w; persist(); renderHome(); if(e.currentTarget.id==="wnav") document.getElementById("wtabs").scrollIntoView({block:"start",behavior:"smooth"}); };
@@ -1633,6 +1666,10 @@ document.getElementById("pResume").addEventListener("click",()=>game.togglePause
 document.getElementById("pRestart").addEventListener("click",()=>game.start(G.level,G.mode,G.speed));
 document.getElementById("pExit").addEventListener("click",toHome);
 document.getElementById("rMap").addEventListener("click",toHome);
+document.getElementById("rListen").addEventListener("click",()=>game.start(G.level,"demo",G.speed));
+document.getElementById("dAgain").addEventListener("click",()=>game.start(G.level,"demo",G.speed));
+document.getElementById("dPlay").addEventListener("click",()=>game.start(G.level,save.mode,G.speed));
+document.getElementById("dMap").addEventListener("click",toHome);
 document.getElementById("rRetry").addEventListener("click",()=>game.start(G.level,G.mode,G.speed));
 document.getElementById("rNext").addEventListener("click",()=>{ const n=LEVELS[G.level.idx+1]; game.stop(); gameEl.hidden=true; home.hidden=false; renderHome(); openSheet(n); });
 document.addEventListener("visibilitychange",()=>{ if(document.hidden && G.running && G.level && !G.ended) game.togglePause(true); });
