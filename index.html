@@ -1502,10 +1502,12 @@ function draw(dt){
 const STEP_OF={C:0,D:1,E:2,F:3,G:4,A:5,B:6};
 const stepOf=n=>(Math.floor((n.midi-(n.acc==="b"?-1:n.acc==="#"?1:0))/12)-1)*7+STEP_OF[n.letter];
 const MUSIC_FONT="'Noto Music','Segoe UI Symbol','Apple Symbols',serif";
+/* Los grupos guardan el pulso (beat) y no los segundos: al cambiar la velocidad durante el juego
+   los segundos de cada nota se reescalan, y una copia en segundos dejaba las notas corridas respecto de la línea roja. */
 function staffGroups(){
   if(G._groupsFor===G.notes) return G._groups;
-  const out=[]; for(const n of G.notes){ const h=n.hand||"R"; const g=out.find(g=>g.hand===h&&Math.abs(g.time-n.time)<1e-6); if(g) g.notes.push(n); else out.push({time:n.time,hand:h,beats:(n.step||n.dur)/G.spb,notes:[n]}); }
-  out.sort((a,b)=>a.time-b.time);
+  const out=[]; for(const n of G.notes){ const h=n.hand||"R", beat=n.time/G.spb; const g=out.find(g=>g.hand===h&&Math.abs(g.beat-beat)<1e-6); if(g) g.notes.push(n); else out.push({beat,hand:h,beats:(n.step||n.dur)/G.spb,notes:[n]}); }
+  out.sort((a,b)=>a.beat-b.beat);
   G._groups=out; G._groupsFor=G.notes; return out;
 }
 function drawStaff(dt){
@@ -1557,12 +1559,12 @@ function drawStaff(dt){
   ctx.globalAlpha=1;
   const rx=sp*0.64, ry=sp*0.46, showNames=save.staffNames!==false && save.names!=="pc";
   for(const g of staffGroups()){
-    const x=xOfT(g.time); if(x<startX-sp*3) continue; if(x>CW+sp*3) break;
+    const x=xOfT(g.beat*spb); if(x<startX-sp*3) continue; if(x>CW+sp*3) break;
     const S=(g.hand==="L"&&grand)?staves[1]:staves[0], yOf=S.y;
     const steps=g.notes.map(stepOf), lo=Math.min(...steps), hi=Math.max(...steps);
     const up=(lo+hi)/2<S.mid, beats=g.beats, hollow=beats>=2, stem=beats<4, flags=beats<=0.375?2:beats<=0.75?1:0, dotted=[0.75,1.5,3].includes(+beats.toFixed(3));
     const allHit=g.notes.every(n=>n.hit), anyMiss=g.notes.some(n=>n.missed);
-    const now=!allHit&&!anyMiss&&Math.abs(g.time-G.t)<0.002&&G.mode==="wait";
+    const now=!allHit&&!anyMiss&&Math.abs(g.beat*spb-G.t)<0.002&&G.mode==="wait";
     ctx.globalAlpha= allHit?0.35: 1;
     ctx.fillStyle=INK;
     for(let k=S.ledLo;k>=lo;k-=2) ctx.fillRect(x-rx*1.6,Math.round(yOf(k))-0.6,rx*3.2,1.2);
