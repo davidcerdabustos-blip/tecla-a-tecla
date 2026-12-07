@@ -424,6 +424,7 @@ details.hint ul{margin:6px 0 0;padding-left:18px}
       </div>
     </div>
     <label class="switch" id="sStaffNamesRow"><input type="checkbox" id="sStaffNames"> Escribir el nombre bajo cada nota de la partitura</label>
+    <label class="switch"><input type="checkbox" id="sFingers"> Mostrar el número de dedo arriba de cada nota</label>
     <label class="switch"><input type="checkbox" id="sMetro"> Metrónomo durante el Desafío</label>
     <div class="actions">
       <button class="btn ghost" id="sCancel">Cancelar</button>
@@ -783,7 +784,7 @@ function colorOf(letter){ return PC_COLORS[letter]; }
 
 /* ================= Estado guardado ================= */
 const STORE="tecla-a-tecla.v1";
-let save={progress:{},view:"fall",staffNames:true,names:"es",anyOct:false,unlockAll:false,metro:false,speed:1,mode:"wait",midiSound:true,midiOk:false};
+let save={progress:{},view:"fall",staffNames:true,fingers:true,names:"es",anyOct:false,unlockAll:false,metro:false,speed:1,mode:"wait",midiSound:true,midiOk:false};
 try{ const raw=localStorage.getItem(STORE); if(raw) save=Object.assign(save,JSON.parse(raw)); }catch(e){}
 function persist(){ try{ localStorage.setItem(STORE,JSON.stringify(save)); }catch(e){} }
 const starsOf=l=>(save.progress[l.id]?.stars)||0;
@@ -870,6 +871,58 @@ function buildMine(){
   let k=0; LEVELS.forEach((l,i)=>{ l.idx=i; if(l.custom) l.num=++k; });
 }
 buildMine();
+
+/* ================= Digitación ================= */
+/* Número de dedo (1 pulgar ... 5 meñique) para cada nota. Parte de los esquemas de mano del nivel (l.hands y, en canciones propias, l.handSegs)
+   y, para las notas que no aparecen ahí, elige la digitación más cómoda con programación dinámica (Viterbi) por mano.
+   Distancias cómodas entre dedos en semitonos, del dedo a al b (a<b) en la mano derecha: [mín práctico, mín cómodo, mín relajado, máx relajado, máx cómodo, máx práctico]. */
+const FSPAN={"1-2":[-5,-3,1,5,8,10],"1-3":[-4,-2,3,7,10,12],"1-4":[-3,-1,5,9,12,14],"1-5":[-1,1,7,10,13,15],"2-3":[1,1,1,2,3,5],"2-4":[1,1,3,4,5,7],"2-5":[2,2,5,6,8,10],"3-4":[1,1,1,2,2,4],"3-5":[1,1,3,4,5,7],"4-5":[1,1,1,2,3,5]};
+const isBlackKey=m=>[1,3,6,8,10].includes(m%12);
+// Costo de tocar la altura p2 con el dedo f2 después de p1 con f1. En la mano izquierda p = -midi, así la tabla sirve igual.
+function stretchCost(p1,f1,p2,f2){
+  if(f1===f2) return p1===p2?0:5;
+  if(p1===p2) return 1.5;
+  const a=Math.min(f1,f2), b=Math.max(f1,f2), d=f1<f2?p2-p1:p1-p2;
+  const [mnP,mnC,mnR,mxR,mxC,mxP]=FSPAN[a+"-"+b]; let c=0;
+  if(d<mnR) c+=mnR-d; if(d>mxR) c+=d-mxR;
+  if(d<mnC) c+=(mnC-d)*2; if(d>mxC) c+=(d-mxC)*2;
+  if(d<mnP||d>mxP) c=Math.min(c,4)+8; // la mano tiene que saltar
+  if(a===1&&d<0) c+=1; // el pulgar pasa por debajo
+  return c;
+}
+function combos(k){ const out=[]; const rec=(s,acc)=>{ if(acc.length===k){ out.push(acc); return; } for(let f=s;f<=5;f++) rec(f+1,[...acc,f]); }; rec(1,[]); return out; }
+function fingerLevel(l){
+  if(!l||l._fingered===l.notes) return; l._fingered=l.notes;
+  const hints={R:new Map(),L:new Map()}, chords={R:new Map(),L:new Map()};
+  for(const h of [...(l.hands||[]),...(l.handSegs||[])]){ if(!h||!h.f) continue; const H=hints[h.lh?"L":"R"], ch=[];
+    for(const t of h.f.trim().split(/\s+/)){ const [p,f]=t.split(":"); try{ const m=parsePitch(p).midi; if(!H.has(m)) H.set(m,new Set()); H.get(m).add(+f); ch.push([m,+f]); }catch(e){} }
+    // un esquema de acorde con exactamente las mismas notas fija su digitación
+    if(h.chord){ ch.sort((a,b)=>a[0]-b[0]); chords[h.lh?"L":"R"].set(ch.map(c=>c[0]).join(","),ch.map(c=>c[1]).join(",")); } }
+  for(const hand of ["R","L"]){
+    const sgn=hand==="L"?-1:1, H=hints[hand], CH=chords[hand];
+    const evs=[]; for(const n of l.notes){ if((n.hand||"R")!==hand) continue; const e=evs[evs.length-1];
+      if(e&&Math.abs(e.beat-n.beat)<1e-6) e.notes.push(n); else evs.push({beat:n.beat,notes:[n]}); }
+    if(!evs.length) continue;
+    for(const e of evs){ e.notes.sort((a,b)=>sgn*(a.midi-b.midi)); e.notes=e.notes.slice(0,5); e.end=Math.max(...e.notes.map(n=>n.beat+(n.step||n.dur))); }
+    const unary=(n,f)=>{ let c=isBlackKey(n.midi)?(f===1?1:f===5?0.5:0):0; const s=H.get(n.midi); if(s) c+=s.has(f)?-2:3; return c; };
+    const ext=(e,fs)=>e.notes.length===1?[[sgn*e.notes[0].midi,fs[0]]]:[[sgn*e.notes[0].midi,fs[0]],[sgn*e.notes[e.notes.length-1].midi,fs[fs.length-1]]];
+    let prev=null;
+    for(const e of evs){
+      e.cand=combos(e.notes.length).map(fs=>{ let c=0; fs.forEach((f,i)=>{ c+=unary(e.notes[i],f); if(i) c+=stretchCost(sgn*e.notes[i-1].midi,fs[i-1],sgn*e.notes[i].midi,f); });
+        if(fs.length>1){ const sorted=e.notes.map((n,i)=>[n.midi,fs[i]]).sort((a,b)=>a[0]-b[0]), want=CH.get(sorted.map(x=>x[0]).join(","));
+          if(want) c+=want===sorted.map(x=>x[1]).join(",")?-4:2; }
+        return {fs,c,tot:c,from:-1}; });
+      if(prev){ const rest=e.beat-prev.end>1e-6?0.4:1, xs=e.cand.map(c=>ext(e,c.fs));
+        prev.cand.forEach(pc=>{ const px=ext(prev,pc.fs);
+          e.cand.forEach((c,j)=>{ let t=0,k=0; for(const [p1,f1] of px) for(const [p2,f2] of xs[j]){ t+=stretchCost(p1,f1,p2,f2); k++; }
+            const v=pc.tot+c.c+rest*t/k; if(c.from<0||v<c.best){ c.best=v; c.from=pc; } }); });
+        e.cand.forEach(c=>c.tot=c.best); }
+      prev=e;
+    }
+    let cur=evs[evs.length-1].cand.reduce((a,b)=>b.tot<a.tot?b:a);
+    for(let i=evs.length-1;i>=0;i--){ evs[i].notes.forEach((n,j)=>n.finger=cur.fs[j]); cur=cur.from; }
+  }
+}
 
 /* Fotos de partituras: en IndexedDB, porque pueden pesar más que el resto. */
 const imgDB=(()=>{ let dbp=null;
@@ -1269,8 +1322,9 @@ const game={
   start(level,mode,speed){
     readTheme(); resize();
     const spb=60/(level?level.bpm*speed:100);
+    if(level) fingerLevel(level);
     Object.assign(G,{level,mode,speed,spb,running:true,paused:false,ended:false,
-      notes: level? level.notes.map(n=>({hand:n.hand||"R",time:n.beat*spb,dur:n.dur*spb,step:(n.step||n.dur)*spb,midi:n.midi,letter:n.letter,acc:n.acc,hit:false,missed:false,hitT:0})) : [],
+      notes: level? level.notes.map(n=>({hand:n.hand||"R",time:n.beat*spb,dur:n.dur*spb,step:(n.step||n.dur)*spb,midi:n.midi,letter:n.letter,acc:n.acc,finger:n.finger,hit:false,missed:false,hitT:0})) : [],
       perfect:0,good:0,miss:0,wrong:0,combo:0,maxCombo:0,score:0,fx:[],pops:[],lastBeat:-999,
       endTime: level? level.length*spb : Infinity, targetKey:null});
     demoOff();
@@ -1455,7 +1509,7 @@ function draw(dt){
     for(let b=b0;b<=b1;b++){ const y=hitY-(b*spb-G.t)*pps; const meter=G.level.meter; const bar=(((b-G.level.pickup)%meter)+meter)%meter===0;
       ctx.fillStyle= bar?THEME.bar:THEME.line; ctx.fillRect(0,Math.round(y),CW,bar?2:1); }
     // notas
-    const mode=save.names;
+    const mode=save.names, showFing=save.fingers!==false;
     ctx.textAlign="center"; ctx.textBaseline="alphabetic";
     for(const n of G.notes){
       const yb=hitY-(n.time-G.t)*pps; if(yb<-4) break;
@@ -1474,6 +1528,10 @@ function draw(dt){
       if(label){ const fs=w<22?9:w<34?11:13; ctx.font=`700 ${fs}px 'Atkinson Hyperlegible', system-ui, sans-serif`;
         ctx.fillStyle=n.missed?"#c7cbd8":(LIGHT_TEXT.has(n.letter)?"#ffffff":"#141826");
         ctx.fillText(label,x+w/2,yb-6,w-2); }
+      // Número de dedo arriba de la nota: dentro de la barra si cabe junto al nombre, si no justo encima.
+      if(showFing&&n.finger){ const fr=Math.max(6,Math.min(9,w*0.36)), fy=(len>=(label?40:2*fr+4))?yt+fr+3:yt-fr-2;
+        ctx.beginPath(); ctx.arc(x+w/2,fy,fr,0,7); ctx.fillStyle=n.missed?"#3a3f52":"#141826"; ctx.fill(); ctx.lineWidth=1.5; ctx.strokeStyle="rgba(255,255,255,.85)"; ctx.stroke();
+        ctx.fillStyle="#ffffff"; ctx.font=`700 ${Math.round(fr*1.35)}px 'Atkinson Hyperlegible', system-ui, sans-serif`; ctx.textBaseline="middle"; ctx.fillText(String(n.finger),x+w/2,fy+0.5); ctx.textBaseline="alphabetic"; }
       ctx.globalAlpha=1;
     }
   }
@@ -1551,7 +1609,7 @@ function drawStaff(dt){
       ctx.fillText(g,x,y+(r.dur>=2?sp*0.15:0));
       if([3,1.5,0.75].includes(r.dur)){ ctx.beginPath(); ctx.arc(x+sp*1.1,S.y(m+1),sp*0.18,0,7); ctx.fill(); } } }
   ctx.globalAlpha=1;
-  const rx=sp*0.64, ry=sp*0.46, showNames=save.staffNames!==false && save.names!=="pc";
+  const rx=sp*0.64, ry=sp*0.46, showNames=save.staffNames!==false && save.names!=="pc", showFing=save.fingers!==false;
   for(const g of staffGroups()){
     const x=xOfT(g.beat*spb); if(x<startX-sp*3) continue; if(x>CW+sp*3) break;
     const S=(g.hand==="L"&&grand)?staves[1]:staves[0], yOf=S.y;
@@ -1580,6 +1638,15 @@ function drawStaff(dt){
       ctx.restore(); ctx.shadowBlur=0;
       if(n.acc){ ctx.fillStyle=INK; ctx.font=`${sp*2}px ${MUSIC_FONT}`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(n.acc==="#"?"♯":"♭",x-rx*2.3,y+(n.acc==="b"?-sp*0.3:0)); }
       if(dotted){ ctx.fillStyle=INK; ctx.beginPath(); ctx.arc(x+rx*1.9,st%2===0?y-sp*0.5:y,sp*0.16,0,7); ctx.fill(); }
+    }
+    // Digitación arriba de las notas (sobre la plica si va hacia arriba); en acordes, un número por nota, el de la nota más aguda arriba.
+    if(showFing&&g.notes.some(n=>n.finger)){
+      const fs=Math.round(Math.max(grand?9:10,sp*0.8)), gap=fs*(grand?0.92:1.02);
+      let fy=(stem&&up?Math.min(yOf(hi)-sp*3.4,yOf(lo)-ry):yOf(hi)-ry)-fs*0.65;
+      ctx.font=`700 ${fs}px 'Atkinson Hyperlegible',system-ui,sans-serif`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.lineWidth=3; ctx.strokeStyle=PAPER;
+      const fl=g.notes.map((n,i)=>[n,steps[i]]).filter(([n])=>n.finger).sort((a,b)=>a[1]-b[1]);
+      fl.forEach(([n])=>{ ctx.strokeText(String(n.finger),x,fy); ctx.fillStyle=n.missed?"#9a9ca5":FELT; ctx.fillText(String(n.finger),x,fy); fy-=gap; });
+      ctx.textBaseline="alphabetic";
     }
     if(showNames){
       ctx.font=`700 ${Math.round(Math.max(11,sp*0.82))}px 'Atkinson Hyperlegible',system-ui,sans-serif`; ctx.textAlign="center";
@@ -1770,11 +1837,13 @@ function syncView(){
   viewBtn.setAttribute("aria-pressed",String(save.view==="staff"));
   document.querySelectorAll("#sView button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===save.view)));
   document.getElementById("sStaffNames").checked=save.staffNames!==false;
+  document.getElementById("sFingers").checked=save.fingers!==false;
   document.getElementById("sStaffNamesRow").hidden=save.view!=="staff";
 }
 viewBtn.addEventListener("click",()=>{ save.view=save.view==="staff"?"fall":"staff"; persist(); syncView(); viewBtn.blur(); });
 document.getElementById("sView").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; save.view=b.dataset.v; persist(); syncView(); });
 document.getElementById("sStaffNames").addEventListener("change",e=>{ save.staffNames=e.target.checked; persist(); });
+document.getElementById("sFingers").addEventListener("change",e=>{ save.fingers=e.target.checked; persist(); });
 syncView();
 const _gameStart2=game.start;
 // En partitura el recuadro de la mano parte cerrado para no tapar el pentagrama (se abre con "Ver").
