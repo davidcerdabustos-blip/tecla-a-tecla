@@ -1176,8 +1176,11 @@ if(save.midiOk && navigator.requestMIDIAccess && window.top===window.self) conne
 
 /* Micrófono: detección de altura (una nota a la vez) */
 const micStatus=document.getElementById("micStatus"), micBtn=document.getElementById("micBtn");
-const MIC={on:false,stream:null,an:null,buf:null,timer:0,cur:null,cand:null,stable:0,env:0,onset:false,onsetT:0};
+const MIC={on:false,stream:null,an:null,buf:null,timer:0,cur:null,cand:null,stable:0,env:0,onset:false,onsetT:0,fs:[]};
 const MIC_LAT=0.09;
+// Filtros para no confundir la voz con notas: claridad del tono (0-1), desafinación máxima y cuánto puede moverse
+// el tono (en semitonos) durante los cuadros seguidos que se piden (cada cuadro son 16 ms).
+const MIC_CLARITY=0.8, MIC_TUNE=0.3, MIC_DRIFT=0.25, MIC_FRAMES=4;
 async function toggleMic(){
   if(MIC.on){ stopMic(); return; }
   const a=audio(); if(!a){ micStatus.textContent="Tu navegador no tiene audio."; return; }
@@ -1214,16 +1217,17 @@ function detectPitch(buf,sr){
   for(let i=0;i<n;i++){ let sum=0; for(let j=0;j<n-i;j++) sum+=b[j]*b[j+i]; c[i]=sum; }
   let d=0; while(d<n-1 && c[d]>c[d+1]) d++;
   let maxv=-1,maxp=-1; for(let i=d;i<n;i++) if(c[i]>maxv){maxv=c[i];maxp=i;}
-  if(maxp<=0||maxp>=n-1) return {f:-1,rms};
-  if(maxv/c[0]<0.5) return {f:-1,rms};
+  if(maxp<=0||maxp>=n-1) return {f:-1,rms,clar:0};
+  const clar=maxv/c[0];
+  if(clar<0.5) return {f:-1,rms,clar};
   const x1=c[maxp-1],x2=c[maxp],x3=c[maxp+1], A=(x1+x3-2*x2)/2, B=(x3-x1)/2;
   const T=A?maxp-B/(2*A):maxp;
-  return {f:sr/T,rms};
+  return {f:sr/T,rms,clar};
 }
 function micTick(){
   if(!MIC.on) return;
   MIC.an.getFloatTimeDomainData(MIC.buf);
-  const {f,rms}=detectPitch(MIC.buf,ac.sampleRate);
+  const {f,rms,clar}=detectPitch(MIC.buf,ac.sampleRate);
   document.getElementById("micLevel").style.width=Math.min(140,rms*900)+"px";
   if(rms>0.012 && rms>MIC.env*1.5){ MIC.onset=true; MIC.onsetT=performance.now(); }
   MIC.env=Math.max(rms,MIC.env*0.9);
@@ -1232,9 +1236,14 @@ function micTick(){
     if(rms<0.008 && MIC.cur!=null){ noteOff(MIC.cur); MIC.cur=null; }
     MIC.cand=null; MIC.stable=0; return;
   }
-  const m=Math.round(69+12*Math.log2(f/440));
-  if(m===MIC.cand) MIC.stable++; else { MIC.cand=m; MIC.stable=1; }
-  if(MIC.stable>=3 && (m!==MIC.cur || MIC.onset)){
+  /* La voz no se toma como nota. Un piano da un tono limpio, afinado y quieto; al hablar el tono es
+     menos limpio, cae entre dos teclas y sube y baja todo el rato. Se exige lo del piano. */
+  const fm=69+12*Math.log2(f/440), m=Math.round(fm);
+  if(clar<MIC_CLARITY || Math.abs(fm-m)>MIC_TUNE){ MIC.cand=null; MIC.stable=0; MIC.fs=[]; return; }
+  if(m===MIC.cand){ MIC.stable++; MIC.fs.push(fm); if(MIC.fs.length>MIC_FRAMES) MIC.fs.shift(); }
+  else { MIC.cand=m; MIC.stable=1; MIC.fs=[fm]; }
+  const steady=MIC.fs.length>=MIC_FRAMES && Math.max(...MIC.fs)-Math.min(...MIC.fs)<=MIC_DRIFT;
+  if(MIC.stable>=MIC_FRAMES && steady && (m!==MIC.cur || MIC.onset)){
     if(MIC.cur!=null) noteOff(MIC.cur);
     MIC.cur=m; MIC.onset=false; noteOn(m,"mic");
     const sp=spelled(m); document.getElementById("micNote").textContent=noteName(sp.letter,sp.acc,m,save.names==="pc"?"es":save.names);
@@ -1265,7 +1274,7 @@ const game={
       perfect:0,good:0,miss:0,wrong:0,combo:0,maxCombo:0,score:0,fx:[],pops:[],lastBeat:-999,
       endTime: level? level.length*spb : Infinity, targetKey:null});
     demoOff();
-    G.ptr=0;
+    G.ptr=0; G.lo=Math.min(...G.notes.map(n=>n.midi)); G.hi=Math.max(...G.notes.map(n=>n.midi));
     const lead = mode==="rhythm" ? (level?.meter||4)*spb : mode==="demo" ? 2 : 1.6;
     G.t=level? -lead : 0; G.last=performance.now();
     G.minSpeed=speed; gWorldText();
@@ -1297,16 +1306,18 @@ const game={
     if(!G.level){ const r=keyRect(m,CW); burst(r.x+r.w/2,CH-4,colorOf(spelled(m).letter),8); const sp=spelled(m); gHint.innerHTML=`<b>${noteName(sp.letter,sp.acc,m,save.names==="pc"?"es":save.names)}</b>`; return; }
     if(G.paused||G.ended||G.mode==="demo") return;
     const t=G.t-(src==="mic"?MIC_LAT:0);
+    // Por micrófono, un sonido muy lejos de las notas de la canción (una voz grave, un ruido) no cuenta como error.
+    const farMic= src==="mic" && G.notes.length && (m<G.lo-2 || m>G.hi+2);
     if(G.mode==="wait"){
       let best=null;
       for(let i=G.ptr;i<G.notes.length;i++){ const n=G.notes[i]; if(n.time-t>EARLY_WAIT) break; if(!n.hit&&matches(n,m)){best=n;break;} }
       if(best){ this.hit(best,"perfect"); return; }
       const grp=this.pendingGroup();
-      if(grp.length && grp[0].time-t<=EARLY_WAIT){ this.wrong(m,grp); }
+      if(grp.length && grp[0].time-t<=EARLY_WAIT && !farMic){ this.wrong(m,grp); }
     } else {
       let best=null,bd=1e9;
       for(let i=G.ptr;i<G.notes.length;i++){ const n=G.notes[i]; if(n.time-t>WIN_GOOD) break; if(n.hit||n.missed||!matches(n,m)) continue; const d=Math.abs(n.time-t); if(d<=WIN_GOOD&&d<bd){best=n;bd=d;} }
-      if(best) this.hit(best, bd<=WIN_PERF?"perfect":"good"); else this.wrong(m,null);
+      if(best) this.hit(best, bd<=WIN_PERF?"perfect":"good"); else if(!farMic) this.wrong(m,null);
     }
   },
   hit(n,q){
