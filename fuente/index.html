@@ -634,7 +634,7 @@ const HANDS=[
   [{l:"Parte A: Mi y Re♯ con 5 y 4",f:"B4:1 C5:2 D5:3 D#5:4 E5:5"},{l:"Arpegios",f:"C4:1 E4:2 A4:4 B4:5"},{l:"Parte B: el pulgar salta y vuelve",f:"G4:1 C5:2 D5:3 E5:4 F5:5"}],
   [{l:"Posición de Do aguda",f:"C5:1 D5:2 E5:3 F5:4 G5:5"}],
   [{l:"Posición de La",f:"A4:1 B4:2 C5:3 D5:4 E5:5"},{l:"Las negras: Re♯ y Si♭",f:"Bb4:1 D5:3 D#5:4"},{l:"Final: abre la mano hacia arriba",f:"C5:1 E5:2 G5:4 A5:5"}],
-  [{l:"Principio: desde Sol♯",f:"G#4:1 A4:2 B4:3 C5:4"},{l:"Sube por Re y Mi",f:"B4:1 C5:2 D5:3 E5:4 F5:5"},{l:"Arriba: posición de La aguda",f:"G#5:1 A5:2 B5:3 C6:5"}]
+  [{l:"Principio: el mismo dibujo 4-3-2-3",f:"G#4:2 A4:3 B4:4 C5:5"},{l:"Sube un escalón",f:"B4:2 C5:3 D5:4 E5:5"},{l:"Arriba: el pulgar nunca toca las negras",f:"D#5:2 E5:3 F5:4 G#5:2 A5:3 B5:4 C6:5"}]
 ];
 /* Lecciones adicionales: se insertan después del nivel indicado; cada una trae su esquema de mano y un id propio para no mover el progreso guardado. */
 const DO_POS={l:"Posición de Do",f:"C4:1 D4:2 E4:3 F4:4 G4:5"};
@@ -741,7 +741,7 @@ EXTRA_LESSONS.push(["Bajo de vals",[{"id": "H7", "title": "Posición de Fa grave
 /* Canciones conocidas, segunda tanda */
 EXTRA_LESSONS.push(["La cucaracha",[{"id": "S12", "w": 7, "title": "Los pollitos dicen", "skill": "Cinco dedos y uno más", "bpm": 100, "meter": 4, "seq": "C4 D4 E4 F4 G4:2 G4:2 A4 A4 A4 A4 G4:4 F4 F4 F4 F4 E4:2 E4:2 D4 D4 D4 D4 C4:4", "tip": "Canción infantil tradicional. Mano en Do; para el La estira un poco el meñique y vuelve a Sol.", "hands": [{"l": "Posición de Do; el meñique se estira al La", "f": "C4:1 D4:2 E4:3 F4:4 G4:5"}]}, {"id": "S13", "w": 7, "title": "Rema, rema tu bote", "skill": "Ritmo de barca", "bpm": 96, "meter": 3, "seq": "C4:1.5 C4:1.5 C4 D4:0.5 E4:1.5 E4 D4:0.5 E4 F4:0.5 G4:3 C5:0.5 C5:0.5 C5:0.5 G4:0.5 G4:0.5 G4:0.5 E4:0.5 E4:0.5 E4:0.5 C4:0.5 C4:0.5 C4:0.5 G4 F4:0.5 E4 D4:0.5 C4:3", "tip": "Canción tradicional en inglés («Row, row, row your boat»). Se mece en grupos de tres: las notas rápidas del medio bajan del Do agudo al Do central.", "hands": [{"l": "Posición de Do", "f": "C4:1 D4:2 E4:3 F4:4 G4:5"}, {"l": "Notas rápidas: abre la mano hasta el Do agudo", "f": "C4:1 E4:2 G4:3 C5:5"}]}, {"id": "S14", "w": 7, "title": "Clementina", "skill": "Si bemol", "bpm": 96, "meter": 3, "pickup": 1, "seq": "F4:0.75 F4:0.25 F4 C4 A4:0.75 A4:0.25 A4 F4 F4:0.75 A4:0.25 C5:1.5 C5:0.5 Bb4:0.75 A4:0.25 G4:2 G4:0.75 A4:0.25 Bb4 Bb4 A4:0.75 G4:0.25 A4 F4 F4:0.75 A4:0.25 G4:1.5 C4:0.5 E4:0.75 G4:0.25 F4:3", "tip": "Canción popular estadounidense del siglo XIX («Oh My Darling, Clementine»). Está en Fa: el Si es bemol, la tecla negra justo a la izquierda del Si.", "hands": [{"l": "Posición de Fa", "f": "F4:1 G4:2 A4:3 Bb4:4 C5:5"}, {"l": "Abajo: el pulgar baja a Do", "f": "C4:1 E4:2 F4:3 G4:4"}]}]]);
 EXTRA_LESSONS.push(["Sinfonía del Nuevo Mundo",[{"id": "S15", "w": 8, "title": "Venid, fieles todos", "skill": "Villancico", "bpm": 92, "meter": 4, "pickup": 1, "seq": "G4 G4:2 D4 G4 A4:2 D4:2 B4 A4 B4 C5 B4:2 A4 G4 G4:2 F#4 E4 F#4 G4 A4 B4 F#4:2 E4:1.5 D4:0.5 D4:4", "tip": "Villancico del siglo XVIII («Adeste fideles»). Está en Sol: el Fa siempre es sostenido.", "hands": [{"l": "Posición de Re", "f": "D4:1 E4:2 F#4:3 G4:4 A4:5"}, {"l": "Arriba: desde Sol", "f": "G4:1 A4:2 B4:3 C5:4"}]}, {"id": "S16", "w": 8, "title": "Adornen los salones", "skill": "Puntillos alegres", "bpm": 112, "meter": 4, "seq": "C5:1.5 Bb4:0.5 A4 G4 F4 G4 A4 F4 G4:0.5 A4:0.5 Bb4:0.5 G4:0.5 A4:1.5 G4:0.5 F4 E4 F4:2 C5:1.5 Bb4:0.5 A4 G4 F4 G4 A4 F4 G4:0.5 A4:0.5 Bb4:0.5 G4:0.5 A4:1.5 G4:0.5 F4 E4 F4:2 G4:1.5 A4:0.5 Bb4 G4 A4:1.5 Bb4:0.5 C5 G4 A4:0.5 B4:0.5 C5 D5:0.5 E5:0.5 F5 E5 D5 C5:2 C5:1.5 Bb4:0.5 A4 G4 F4 G4 A4 F4 D5:0.5 D5:0.5 D5:0.5 D5:0.5 C5:1.5 Bb4:0.5 A4 G4 F4:2", "tip": "Villancico galés tradicional («Deck the Halls»), el del «fa-la-la-la-la». En el puente aparece el Si natural, ojo con la tecla.", "hands": [{"l": "Posición de Fa", "f": "F4:1 G4:2 A4:3 Bb4:4 C5:5"}, {"l": "Puente: sube hasta el Fa agudo", "f": "A4:1 B4:2 C5:3 D5:1 E5:2 F5:3"}]}, {"id": "S17", "w": 8, "title": "Al mundo paz", "skill": "Escala que baja", "bpm": 96, "meter": 2, "seq": "C5 B4:0.75 A4:0.25 G4:1.5 F4:0.5 E4 D4 C4:1.5 G4:0.5 A4:2 A4:1.5 B4:0.5 B4:2 B4:1.5 C5:0.5 C5:1.5 C5:0.5 C5:0.5 B4:0.5 A4:0.5 G4:0.5 G4:0.75 F4:0.25 E4:0.5 C5:0.5 C5:0.5 B4:0.5 A4:0.5 G4:0.5 G4:0.75 F4:0.25 E4:0.5 E4:0.5 E4:0.5 E4:0.5 E4:0.5 E4:0.25 F4:0.25 G4:1.5 F4:0.25 E4:0.25 D4:0.5 D4:0.5 D4:0.5 D4:0.25 E4:0.25 F4:1.5 E4:0.25 D4:0.25 C4:0.5 C5 A4:0.5 G4:0.75 F4:0.25 E4:0.5 F4:0.5 E4 D4 C4:2", "tip": "Villancico con música atribuida a Händel («Joy to the World», 1839). Empieza bajando la escala de Do completa, del Do agudo al central.", "hands": [{"l": "Escala que baja: 5 4 3 2 1 y el 3 cruza sobre el pulgar", "f": "C5:5 B4:4 A4:3 G4:2 F4:1 E4:3 D4:2 C4:1"}, {"l": "Parte del medio: posición de Do", "f": "C4:1 D4:2 E4:3 F4:4 G4:5"}]}, {"id": "S18", "w": 8, "title": "Canción de la despedida", "skill": "Saltos amplios", "bpm": 84, "meter": 4, "pickup": 1, "seq": "G4 C5:1.5 C5:0.5 C5 E5 D5:1.5 C5:0.5 D5 E5:0.5 D5:0.5 C5:1.5 C5:0.5 E5 G5 A5:3 A5 G5:1.5 E5:0.5 E5 C5 D5:1.5 C5:0.5 D5 E5:0.5 D5:0.5 C5:1.5 A4:0.5 A4 G4 C5:4", "tip": "Melodía escocesa tradicional («Auld Lang Syne»), la que se canta para despedir el año. La mano sube hasta el La agudo: muévela, no estires.", "hands": [{"l": "Posición de Do aguda", "f": "C5:1 D5:2 E5:3 G5:4 A5:5"}, {"l": "Final: baja hasta Sol", "f": "G4:1 A4:2 C5:4"}]}]]);
-EXTRA_LESSONS.push(["Marcha turca",[{"id": "S19", "w": 9, "title": "Pequeña serenata nocturna", "skill": "Arpegios", "bpm": 112, "meter": 4, "seq": "G4 r:0.5 D4:0.5 G4 r:0.5 D4:0.5 G4:0.5 D4:0.5 G4:0.5 B4:0.5 D5 r C5 r:0.5 A4:0.5 C5 r:0.5 A4:0.5 C5:0.5 A4:0.5 F#4:0.5 A4:0.5 D4 r", "tip": "El comienzo de «Eine kleine Nachtmusik» de Mozart (1787). Notas cortas y separadas, con silencios muy precisos.", "hands": [{"l": "Arpegio de Sol", "f": "D4:1 G4:2 B4:3 D5:5"}, {"l": "Arpegio de Re", "f": "D4:1 F#4:2 A4:3 C5:5"}]}, {"id": "S20", "w": 9, "title": "Quinta sinfonía", "skill": "Motivo rítmico", "bpm": 108, "meter": 2, "seq": "r:0.5 G4:0.5 G4:0.5 G4:0.5 Eb4:2 r:0.5 F4:0.5 F4:0.5 F4:0.5 D4:2", "tip": "«Ta-ta-ta-taaa», el comienzo de la Sinfonía n.º 5 de Beethoven (1808). Empieza con un silencio corto: espera antes de la primera nota.", "hands": [{"l": "Pulgar en Re, sin mover la mano", "f": "D4:1 Eb4:2 F4:3 G4:4"}]}, {"id": "S21", "w": 9, "title": "The Entertainer", "skill": "Ragtime", "bpm": 76, "meter": 2, "seq": "r:1.5 D4:0.25 D#4:0.25 E4:0.25 C5:0.5 E4:0.25 C5:0.5 E4:0.25 C5:1.5 C5:0.25 D5:0.25 D#5:0.25 E5:0.25 C5:0.25 D5:0.25 E5:0.5 B4:0.25 D5:0.5 C5:1.5 D4:0.25 D#4:0.25 E4:0.25 C5:0.5 E4:0.25 C5:0.5 E4:0.25 C5:2.25", "tip": "Ragtime de Scott Joplin (1902). Saltos rápidos entre el Mi y el Do agudo: empieza al 50% en modo Práctica.", "hands": [{"l": "Abajo: Re, Re♯ y Mi con 1, 2 y 1", "f": "D4:1 D#4:2 E4:1"}, {"l": "Salto al Do agudo con el 5", "f": "E4:1 C5:5"}, {"l": "Arriba: desde Si", "f": "B4:1 C5:2 D5:3 D#5:4 E5:5"}]}, {"id": "S22", "w": 9, "title": "El lago de los cisnes", "skill": "Melodía menor", "bpm": 72, "meter": 4, "seq": "E5:2 A4:0.5 B4:0.5 C5:0.5 D5:0.5 E5:1.5 C5:0.5 E5:1.5 C5:0.5 E5:1.5 A4:0.5 C5:0.5 A4:0.5 F4:0.5 C5:0.5 A4:4", "tip": "El tema del cisne del ballet de Chaikovski (1876), pasado a La menor para que quede en el teclado.", "hands": [{"l": "Posición de La", "f": "A4:1 B4:2 C5:3 D5:4 E5:5"}, {"l": "Final: el pulgar baja a Fa", "f": "F4:1 A4:2 C5:4"}]}, {"id": "S23", "w": 9, "title": "Tocata y fuga en re menor", "skill": "Adornos rápidos", "bpm": 60, "meter": 4, "seq": "A5:0.25 G5:0.25 A5:1.5 r:2 G5:0.25 F5:0.25 E5:0.25 D5:0.25 C#5 D5:2 A4:0.25 G4:0.25 A4:1.5 r:2 E4:0.5 F4:0.5 C#4 D4:2", "tip": "El comienzo de la pieza para órgano atribuida a Bach. El adorno La-Sol-La va muy rápido; luego la frase baja hasta el Re.", "hands": [{"l": "Arriba: adorno con 3, 2 y 3", "f": "C#5:1 D5:2 E5:3 F5:4 G5:1 A5:3"}, {"l": "Abajo", "f": "C#4:1 D4:2 E4:3 F4:4 G4:1 A4:3"}]}, {"id": "S24", "w": 9, "title": "Gymnopédie n.º 1", "skill": "Tempo lento", "bpm": 66, "meter": 3, "seq": "r F#5 A5 G5 F#5 C#5 B4 C#5 D5 A4:3 F#4:3", "tip": "De Erik Satie (1888). Muy lenta y tranquila: deja que cada nota suene entera.", "hands": [{"l": "Arriba: desde Do♯", "f": "C#5:1 D5:2 F#5:3 G5:4 A5:5"}, {"l": "Baja la mano al La y al Fa♯", "f": "F#4:1 A4:3 B4:4"}]}]]);
+EXTRA_LESSONS.push(["Marcha turca",[{"id": "S19", "w": 9, "title": "Pequeña serenata nocturna", "skill": "Arpegios", "bpm": 112, "meter": 4, "seq": "G4 r:0.5 D4:0.5 G4 r:0.5 D4:0.5 G4:0.5 D4:0.5 G4:0.5 B4:0.5 D5 r C5 r:0.5 A4:0.5 C5 r:0.5 A4:0.5 C5:0.5 A4:0.5 F#4:0.5 A4:0.5 D4 r", "tip": "El comienzo de «Eine kleine Nachtmusik» de Mozart (1787). Notas cortas y separadas, con silencios muy precisos.", "hands": [{"l": "Arpegio de Sol", "f": "D4:1 G4:2 B4:3 D5:5"}, {"l": "Arpegio de Re", "f": "D4:1 F#4:2 A4:3 C5:5"}]}, {"id": "S20", "w": 9, "title": "Quinta sinfonía", "skill": "Motivo rítmico", "bpm": 108, "meter": 2, "seq": "r:0.5 G4:0.5 G4:0.5 G4:0.5 Eb4:2 r:0.5 F4:0.5 F4:0.5 F4:0.5 D4:2", "tip": "«Ta-ta-ta-taaa», el comienzo de la Sinfonía n.º 5 de Beethoven (1808). Empieza con un silencio corto: espera antes de la primera nota.", "hands": [{"l": "Pulgar en Re, sin mover la mano", "f": "D4:1 Eb4:2 F4:3 G4:4"}]}, {"id": "S21", "w": 9, "title": "The Entertainer", "skill": "Ragtime", "bpm": 76, "meter": 2, "seq": "r:1.5 D4:0.25 D#4:0.25 E4:0.25 C5:0.5 E4:0.25 C5:0.5 E4:0.25 C5:1.5 C5:0.25 D5:0.25 D#5:0.25 E5:0.25 C5:0.25 D5:0.25 E5:0.5 B4:0.25 D5:0.5 C5:1.5 D4:0.25 D#4:0.25 E4:0.25 C5:0.5 E4:0.25 C5:0.5 E4:0.25 C5:2.25", "tip": "Ragtime de Scott Joplin (1902). Saltos rápidos entre el Mi y el Do agudo: empieza al 50% en modo Práctica.", "hands": [{"l": "Abajo: Re, Re♯ y Mi con 1, 2 y 1", "f": "D4:1 D#4:2 E4:1"}, {"l": "Salto al Do agudo con el 5", "f": "E4:1 C5:5"}, {"l": "Arriba: desde Si", "f": "B4:1 C5:2 D5:3 D#5:4 E5:5"}]}, {"id": "S22", "w": 9, "title": "El lago de los cisnes", "skill": "Melodía menor", "bpm": 72, "meter": 4, "seq": "E5:2 A4:0.5 B4:0.5 C5:0.5 D5:0.5 E5:1.5 C5:0.5 E5:1.5 C5:0.5 E5:1.5 A4:0.5 C5:0.5 A4:0.5 F4:0.5 C5:0.5 A4:4", "tip": "El tema del cisne del ballet de Chaikovski (1876), pasado a La menor para que quede en el teclado.", "hands": [{"l": "Posición de La", "f": "A4:1 B4:2 C5:3 D5:4 E5:5"}, {"l": "Final: el pulgar baja a Fa", "f": "F4:1 A4:2 C5:4"}]}, {"id": "S23", "w": 9, "title": "Tocata y fuga en re menor", "skill": "Adornos rápidos", "bpm": 60, "meter": 4, "seq": "A5:0.25 G5:0.25 A5:1.5 r:2 G5:0.25 F5:0.25 E5:0.25 D5:0.25 C#5 D5:2 A4:0.25 G4:0.25 A4:1.5 r:2 E4:0.5 F4:0.5 C#4 D4:2", "tip": "El comienzo de la pieza para órgano atribuida a Bach. El adorno La-Sol-La va muy rápido; luego la frase baja hasta el Re.", "hands": [{"l": "Arriba: adorno con 3, 2 y 3", "f": "C#5:1 D5:2 E5:3 F5:4 G5:1 A5:3"}, {"l": "Abajo", "f": "C#4:1 D4:2 E4:3 F4:4 G4:1 A4:3"}]}, {"id": "S24", "w": 9, "title": "Gymnopédie n.º 1", "skill": "Tempo lento", "bpm": 66, "meter": 3, "seq": "r F#5 A5 G5 F#5 C#5 B4 C#5 D5 A4:3 F#4:3", "tip": "De Erik Satie (1888). Muy lenta y tranquila: deja que cada nota suene entera.", "hands": [{"l": "Arriba: desde Fa♯", "f": "F#5:3 G5:4 A5:5"}, {"l": "Baja la mano: el pulgar termina en Fa♯", "f": "F#4:1 A4:2 B4:3 C#5:4 D5:5"}]}]]);
 for(const l of LEVELS) l.hands=HANDS[LEVELS.indexOf(l)];
 for(const [after,list] of EXTRA_LESSONS){ const i=LEVELS.findIndex(l=>l.title===after); if(i<0) throw new Error("Falta "+after); LEVELS.splice(i+1,0,...list); }
 LEVELS.forEach((l,i)=>{ l.idx=i; l.num=i+1; l.pickup=l.pickup||0; });
@@ -880,16 +880,47 @@ const FSPAN={"1-2":[-5,-3,1,5,8,10],"1-3":[-4,-2,3,7,10,12],"1-4":[-3,-1,5,9,12,
 const isBlackKey=m=>[1,3,6,8,10].includes(m%12);
 // Costo de tocar la altura p2 con el dedo f2 después de p1 con f1. En la mano izquierda p = -midi, así la tabla sirve igual.
 function stretchCost(p1,f1,p2,f2){
-  if(f1===f2) return p1===p2?0:5;
-  if(p1===p2) return 1.5;
+  if(f1===f2) return p1===p2?0:10; // el mismo dedo en otra tecla obliga a levantar la mano
+  if(p1===p2) return 3; // nota repetida: mejor con el mismo dedo
   const a=Math.min(f1,f2), b=Math.max(f1,f2), d=f1<f2?p2-p1:p1-p2;
   const [mnP,mnC,mnR,mxR,mxC,mxP]=FSPAN[a+"-"+b]; let c=0;
   if(d<mnR) c+=mnR-d; if(d>mxR) c+=d-mxR;
   if(d<mnC) c+=(mnC-d)*2; if(d>mxC) c+=(d-mxC)*2;
   if(d<mnP||d>mxP) c=Math.min(c,4)+8; // la mano tiene que saltar
   if(a===1&&d<0) c+=1; // el pulgar pasa por debajo
+  if(Math.abs(p2-p1)<=2&&b-a>=2&&d>0) c+=2.5; // paso de una tecla con un dedo saltado
   return c;
 }
+/* Digitación escrita a mano para las canciones donde el cálculo automático no da la digitación habitual.
+   Un dígito por nota de esa mano, en orden (en un acorde, de la nota grave a la aguda); "." deja el dedo calculado; los espacios solo ordenan las frases. */
+const FINGERING={
+  L9:{R:"1144554 4433221 5544332 5544332 1144554 4433221"},
+  B4:{R:"1144554 4433221"},
+  E12:{R:"2323 234432 3232"},
+  E25:{R:"12312345432 531 235 1"},
+  L13:{R:"1231 1231 345 345 454321 454321 414 414"},
+  L17:{R:"112143 112154 1153132 443121"},
+  L18:{R:"545452431 1245 1245 1 545452431"},
+  L28:{R:"545452431 1245 1245 1 545452431 1245 1321 2345 1543 1543 1432 1 545452431 1245 1321"},
+  L21:{R:"111232 13221 111232 13221 555522 54321 111232 13221"},
+  S2:{R:"4543234 123 234 4543234 2531"},
+  S4:{R:"11135 11135 4433221 11124 11121 4543213"},
+  S5:{R:"3431 3431 553 441 22432 3431 22432 3431 33531 242535421"},
+  S6:{R:"14454322 24454321 13343212 112534"},
+  S7:{R:"113 113 1254332 12311231243245"},
+  S15:{R:"441451 3234321 32123452122"},
+  S16:{R:"........................................................... 444432132"},
+  L23:{R:"1234543212342 434531 12345432 1234213234"},
+  L24:{R:"135354321 1242435 53532123321 1353543"},
+  L26:{R:"1333 1423 1255432123 1333 1423 1235321342"},
+  L27:{R:"124325 445231 124321 54321321 24325 445231 124321 5231"},
+  S11:{R:"43235 43235 4323 432343235"},
+  S19:{R:"212121235 434343231"},
+  S21:{R:"12151515 2345234132 12151515"},
+  S22:{R:"5123453535 242142"},
+  S23:{R:"323543212 3232312"},
+  S24:{R:"3543 434521"}
+};
 function combos(k){ const out=[]; const rec=(s,acc)=>{ if(acc.length===k){ out.push(acc); return; } for(let f=s;f<=5;f++) rec(f+1,[...acc,f]); }; rec(1,[]); return out; }
 function fingerLevel(l){
   if(!l||l._fingered===l.notes) return; l._fingered=l.notes;
@@ -904,7 +935,7 @@ function fingerLevel(l){
       if(e&&Math.abs(e.beat-n.beat)<1e-6) e.notes.push(n); else evs.push({beat:n.beat,notes:[n]}); }
     if(!evs.length) continue;
     for(const e of evs){ e.notes.sort((a,b)=>sgn*(a.midi-b.midi)); e.notes=e.notes.slice(0,5); e.end=Math.max(...e.notes.map(n=>n.beat+(n.step||n.dur))); }
-    const unary=(n,f)=>{ let c=isBlackKey(n.midi)?(f===1?1:f===5?0.5:0):0; const s=H.get(n.midi); if(s) c+=s.has(f)?-2:3; return c; };
+    const unary=(n,f)=>{ let c=isBlackKey(n.midi)?(f===1?2.5:f===5?1:0):0; const s=H.get(n.midi); if(s) c+=s.has(f)?-2:3; return c; };
     const ext=(e,fs)=>e.notes.length===1?[[sgn*e.notes[0].midi,fs[0]]]:[[sgn*e.notes[0].midi,fs[0]],[sgn*e.notes[e.notes.length-1].midi,fs[fs.length-1]]];
     let prev=null;
     for(const e of evs){
@@ -921,6 +952,10 @@ function fingerLevel(l){
     }
     let cur=evs[evs.length-1].cand.reduce((a,b)=>b.tot<a.tot?b:a);
     for(let i=evs.length-1;i>=0;i--){ evs[i].notes.forEach((n,j)=>n.finger=cur.fs[j]); cur=cur.from; }
+    const fixed=(FINGERING[l.id]||{})[hand];
+    if(fixed){ const fs=fixed.replace(/\s+/g,""), list=evs.flatMap(e=>[...e.notes].sort((a,b)=>a.midi-b.midi));
+      if(fs.length!==list.length) console.warn("Digitación de",l.id,hand,"tiene",fs.length,"dedos para",list.length,"notas");
+      else list.forEach((n,i)=>{ if(fs[i]!==".") n.finger=+fs[i]; }); }
   }
 }
 
