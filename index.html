@@ -315,6 +315,7 @@ details.hint ul{margin:6px 0 0;padding-left:18px}
         <div class="conn"><button id="midiBtn" class="btn small">Conectar por USB (MIDI)</button><span id="midiStatus" class="midi-status">Sin conectar</span></div>
         <div class="conn"><button id="micBtn" class="btn small">Escuchar por micrófono</button><span id="micStatus" class="midi-status">Apagado</span></div>
         <div class="mic-meter" id="micMeter" hidden><i id="micLevel"></i><span id="micNote">–</span></div>
+        <div class="conn" id="micCalRow" hidden><button id="micCalBtn" class="btn small">Calibrar con mi teclado</button><span id="micCalMsg" class="midi-status"></span></div>
         <p class="hint" id="micTip" hidden>El micrófono reconoce el golpe de cada tecla: usa el sonido de piano (en Yamaha, el botón Portable Grand), sin ritmo de acompañamiento. Con sonidos largos como cuerdas u órgano no anda. Para que no escuche nada más, conecta un cable desde la salida PHONES del teclado a la entrada de micrófono del celular.</p>
         <label class="switch"><input type="checkbox" id="midiSound"> Sonido de la app al tocar por USB</label>
         <label class="switch"><input type="checkbox" id="anyOct"> Aceptar la nota en cualquier octava</label>
@@ -1306,16 +1307,16 @@ async function toggleMic(){
     if(inFrame) showRealNote(EMBED_TIP); return;
   }
   const src=a.createMediaStreamSource(MIC.stream); MIC.an=a.createAnalyser(); MIC.an.fftSize=16384; src.connect(MIC.an);
-  MIC.big=new Float32Array(MIC.an.fftSize); MIC.buf=MIC.big.subarray(MIC.big.length-2048); MIC.on=true; MIC.env=[]; MIC.floor=1e-3; MIC.ev=null;
+  MIC.big=new Float32Array(MIC.an.fftSize); MIC.buf=MIC.big.subarray(MIC.big.length-2048); MIC.on=true; MIC.env=[]; MIC.hist=[]; MIC.floor=1e-3; MIC.floorH=0; MIC.ev=null;
   micStatus.textContent="Escuchando. Toca una nota."; micStatus.className="midi-status ok"; micBtn.textContent="Apagar micrófono";
-  document.getElementById("micMeter").hidden=false; document.getElementById("micTip").hidden=false;
+  document.getElementById("micMeter").hidden=false; document.getElementById("micTip").hidden=false; document.getElementById("micCalRow").hidden=false; micCalShow();
   MIC.timer=setInterval(micTick,16);
 }
 function stopMic(){
   clearInterval(MIC.timer); MIC.on=false; micRelease();
   MIC.stream?.getTracks().forEach(t=>t.stop()); MIC.stream=null;
   micStatus.textContent="Apagado"; micStatus.className="midi-status"; micBtn.textContent="Escuchar por micrófono";
-  document.getElementById("micMeter").hidden=true; document.getElementById("micTip").hidden=true;
+  document.getElementById("micMeter").hidden=true; document.getElementById("micTip").hidden=true; document.getElementById("micCalRow").hidden=true; MIC.cal=null;
 }
 micBtn.addEventListener("click",toggleMic);
 function detectPitch(buf,sr){
@@ -1339,12 +1340,27 @@ function detectPitch(buf,sr){
 }
 const _hann={}; function hannOf(n){ if(!_hann[n]){ const h=new Float32Array(n); for(let i=0;i<n;i++) h[i]=0.5-0.5*Math.cos(2*Math.PI*i/(n-1)); _hann[n]=h; } return _hann[n]; }
 // Energía de una nota y sus armónicos en un tramo (Goertzel con ventana de Hann).
+// Cuánto pesa cada armónico. Por defecto, una forma típica de piano; si calibraste, la de tu teclado.
+const MIC_W0=[1,1,1/1.5,1/2,1/2.5,1/3];
+function micWeights(midi){
+  const C=save.micCal; if(!C||!C.prof) return MIC_W0;
+  let best=null; for(const p of C.prof) if(!best||Math.abs(p.m-midi)<Math.abs(best.m-midi)) best=p;
+  return best.w;
+}
+function noteHarm(x,from,len,midi,sr){
+  const f0=440*Math.pow(2,(midi-69)/12), out=[];
+  for(let k=1;k<=6;k++){ const f=f0*k; if(f>sr*0.45){ out.push(0); continue; }
+    const w=2*Math.PI*f/sr, c=2*Math.cos(w); let s1=0,s2=0;
+    const h=hannOf(len); for(let i=0;i<len;i++){ const s0=x[from+i]*h[i]+c*s1-s2; s2=s1; s1=s0; }
+    out.push(Math.max(0,s1*s1+s2*s2-c*s1*s2)); }
+  return out;
+}
 function noteEnergy(x,from,len,midi,sr,wantLow){
-  const f0=440*Math.pow(2,(midi-69)/12); let tot=0, low=0;
+  const f0=440*Math.pow(2,(midi-69)/12), W=micWeights(midi); let tot=0, low=0;
   for(let k=1;k<=6;k++){ const f=f0*k; if(f>sr*0.45) break;
     const w=2*Math.PI*f/sr, c=2*Math.cos(w); let s1=0,s2=0;
     const h=hannOf(len); for(let i=0;i<len;i++){ const s0=x[from+i]*h[i]+c*s1-s2; s2=s1; s1=s0; }
-    const pw=(s1*s1+s2*s2-c*s1*s2)/(k<=2?1:k*0.5); tot+=pw; if(k<=2) low+=pw; }
+    const pw=(s1*s1+s2*s2-c*s1*s2)*W[k-1]; tot+=pw; if(k<=2) low+=pw; }
   return wantLow?{tot,low}:tot;
 }
 // Notas que la canción espera ahora mismo (las que se pueden tocar ya).
@@ -1361,32 +1377,69 @@ function micHeard(ev,sr){
   const x=MIC.big, N=x.length, post=4096, after=Math.round((performance.now()-ev.t)/1000*sr)+512;
   const pFrom=N-post, qFrom=N-after-post; if(qFrom<0) return [];
   let all=0; for(let i=pFrom;i<N;i++) all+=x[i]*x[i]; all*=post/8; // así un tono puro da lo mismo que su Goertzel
-  const got=[];
-  for(const n of exp){ if(got.some(g=>g.midi===n.midi)) continue;
+  const got=[], uniq=new Set(exp.map(n=>n.midi));
+  // ¿el tono desde el golpe está quieto en esta nota (en cualquier octava)?
+  const fs=ev.fs, med=fs.length?[...fs].sort((a,b)=>a-b)[fs.length>>1]:NaN;
+  const pitchOn=m=> fs.length>=3 && Math.max(...fs)-Math.min(...fs)<=0.3 && Math.abs(med-Math.round(med))<=0.35 && ((Math.round(med)-m)%12+12)%12===0;
+  for(const n of exp){
+    const rise=MIC_EXP_RISE; if(got.some(g=>g.midi===n.midi)) continue;
     let best=0;
     for(const m of [n.midi,n.midi-12,n.midi+12]){
       // la fundamental o la octava tienen que estar: si solo suenan armónicos altos, es otra nota (una quinta, por ejemplo)
       const R=noteEnergy(x,pFrom,post,m,sr,true), E=R.tot, B=noteEnergy(x,qFrom,post,m,sr);
       if(R.low<E*0.3) continue;
       const nb=Math.max(noteEnergy(x,pFrom,post,m-1,sr),noteEnergy(x,pFrom,post,m+1,sr));
-      if(E>B*MIC_EXP_RISE && E>nb*MIC_EXP_NEIGH && E>all*MIC_EXP_SHARE/exp.length) best=Math.max(best,E);
+      if(E>B*rise && E>nb*MIC_EXP_NEIGH && E>all*MIC_EXP_SHARE/exp.length) best=Math.max(best,E);
     }
     if(best>0) got.push(n);
   }
   // La voz es un solo tono: puede calzar con una nota, nunca con un acorde. Por eso, si se espera un acorde, tienen
   // que sonar al menos dos de sus notas; y si se espera una sola nota, además el tono tiene que estar quieto en esa nota.
-  const uniq=new Set(exp.map(n=>n.midi));
   if(uniq.size>=2) return new Set(got.map(n=>n.midi)).size>=2?got:[];
-  const fs=ev.fs; if(fs.length<3) return [];
-  const med=[...fs].sort((a,b)=>a-b)[fs.length>>1];
-  if(Math.max(...fs)-Math.min(...fs)>0.3 || Math.abs(med-Math.round(med))>0.35 || ((Math.round(med)-got[0]?.midi)%12+12)%12!==0) return [];
-  return got;
+  return got.length && pitchOn(got[0].midi) ? got : [];
 }
 function micRise(ev,m,sr){
   const x=MIC.big, N=x.length, post=4096, after=Math.round((performance.now()-ev.t)/1000*sr)+512, q=N-after-post;
   if(q<0) return 1e9;
   return noteEnergy(x,N-post,post,m,sr)/Math.max(1e-12,noteEnergy(x,q,post,m,sr));
 }
+/* Calibración: tocas tres notas tres veces cada una y la app aprende cómo suena TU teclado por TU micrófono
+   (qué armónicos tiene y qué tan fuerte llega). Con eso las notas se reconocen mejor y se ajusta el umbral
+   para que los sonidos más débiles que tu teclado, como la voz de lejos o la tele, no cuenten. */
+const MIC_CAL_NOTES=[60,67,72], MIC_CAL_REP=3;
+function micAbs(){ const C=save.micCal; return C&&C.level? Math.min(0.02,Math.max(0.0015,C.level*0.06)) : MIC_ABS; }
+function micCalShow(txt){
+  const C=save.micCal, el=document.getElementById("micCalMsg");
+  el.textContent= txt || (C&&C.prof ? "Calibrado con tu teclado." : "Mejora mucho el reconocimiento.");
+  el.className="midi-status"+(!txt&&C&&C.prof?" ok":"");
+}
+function micCalAsk(){
+  const c=MIC.cal, m=MIC_CAL_NOTES[c.step], sp=spelled(m);
+  micCalShow(`Toca ${noteName(sp.letter,sp.acc,m,save.names==="pc"?"es":save.names)}${m===60?" central":m===72?" agudo":""} (${c.n+1} de ${MIC_CAL_REP}), con sonido de piano.`);
+}
+function micCalStart(){
+  if(!MIC.on) return;
+  MIC.cal={step:0,n:0,got:{},levels:[]}; micCalAsk();
+}
+function micCalHit(ev){
+  const c=MIC.cal, m0=MIC_CAL_NOTES[c.step], sr=ac.sampleRate, x=MIC.big, N=x.length, post=4096;
+  // busca la octava en que la tocaste (por si estás una octava más arriba o abajo)
+  let best=null; for(const m of [m0,m0-12,m0+12]){ const h=noteHarm(x,N-post,post,m,sr), t=h[0]+h[1]; if(!best||t>best.t) best={m,h,t}; }
+  const all=noteHarm(x,N-post,post,best.m+1,sr).reduce((a,b)=>a+b,0)+noteHarm(x,N-post,post,best.m-1,sr).reduce((a,b)=>a+b,0);
+  if(best.t<all*1.5){ micCalShow("No escuché esa nota. Prueba otra vez."); setTimeout(()=>MIC.cal&&micCalAsk(),900); return; }
+  const mx=Math.max(...best.h); (c.got[m0]=c.got[m0]||[]).push(best.h.map(v=>Math.sqrt(v/mx))); c.levels.push(ev.peak); // armónicos en amplitud, no en potencia
+  if(++c.n>=MIC_CAL_REP){ c.n=0; c.step++; }
+  if(c.step>=MIC_CAL_NOTES.length){
+    const prof=MIC_CAL_NOTES.map(m=>{ const L=c.got[m]; const w=[0,1,2,3,4,5].map(k=>L.reduce((a,v)=>a+v[k],0)/L.length);
+      // un armónico que no aparece igual vale un poco, para no ignorarlo del todo
+      return {m, w:w.map(v=>Math.max(0.08,v))}; });
+    const lv=[...c.levels].sort((a,b)=>a-b)[c.levels.length>>1];
+    save.micCal={prof,level:lv,at:Date.now()}; persist(); MIC.cal=null; micCalShow("¡Listo! Calibrado con tu teclado.");
+    setTimeout(()=>micCalShow(),4000); return;
+  }
+  micCalAsk();
+}
+document.getElementById("micCalBtn").addEventListener("click",micCalStart);
 function micShow(m){ const sp=spelled(m); document.getElementById("micNote").textContent=noteName(sp.letter,sp.acc,m,save.names==="pc"?"es":save.names); }
 function micRelease(){ for(const m of MIC.curs||[]) noteOff(m); MIC.curs=[]; MIC.cur=null; }
 function micTick(){
@@ -1395,18 +1448,29 @@ function micTick(){
   // volumen de los últimos ~10 ms
   let e=0; for(let i=buf.length-512;i<buf.length;i++) e+=buf[i]*buf[i]; e=Math.sqrt(e/512);
   document.getElementById("micLevel").style.width=Math.min(140,e*900)+"px";
+  // El golpe se busca en los agudos (la diferencia entre muestras): el martillo da un chasquido agudo, mientras que
+  // el ruido de la pieza (refrigerador, auto, ventilador) es grave y no dispara notas.
+  let eh=0; for(let i=buf.length-512;i<buf.length;i++){ const d=buf[i]-buf[i-1]; eh+=d*d; } eh=Math.sqrt(eh/512);
   MIC.env.push(e); if(MIC.env.length>8) MIC.env.shift();
-  MIC.floor = e<MIC.floor ? Math.max(e,1e-4) : MIC.floor*1.003;   // ruido de fondo: baja rápido, sube lento
+  (MIC.envH=MIC.envH||[]).push(eh); if(MIC.envH.length>8) MIC.envH.shift();
+  // ruido de fondo: lo que suena el 20% más bajo del último segundo y medio
+  (MIC.hist=MIC.hist||[]).push([e,eh]); if(MIC.hist.length>90) MIC.hist.shift();
+  if(MIC.hist.length%10===0||!MIC.floorH){ const q=k=>{ const v=MIC.hist.map(r=>r[k]).sort((x,y)=>x-y); return Math.max(1e-5,v[Math.floor(v.length*0.2)]); }; MIC.floor=q(0); MIC.floorH=q(1); }
   const prev=MIC.env.length>=4?MIC.env[MIC.env.length-4]:1e9;
   if(MIC.curs?.length && e<MIC.floor*2) micRelease();
   const now=performance.now();
-  if(e>MIC_ABS && e>MIC_ON_FLOOR*MIC.floor && e>MIC_ON_RATIO*prev && !(MIC.ev && MIC.ev.i<=3)){
+  const prevH=MIC.envH.length>=4?MIC.envH[MIC.envH.length-4]:1e9;
+  // golpe: salto de volumen, o salto en los agudos (sirve cuando hay ruido grave de fondo)
+  // (lo segundo solo al calibrar o ya calibrado: con el umbral de tu teclado, la voz no se cuela por ahí)
+  const hit=(e>MIC_ON_FLOOR*MIC.floor && e>MIC_ON_RATIO*prev) || ((MIC.cal||save.micCal) && eh>MIC_ON_FLOOR*MIC.floorH && eh>MIC_ON_RATIO*prevH);
+  if(e>micAbs() && hit && !(MIC.ev && MIC.ev.i<=3)){
     MIC.ev={i:0,t:now,peak:e,fs:[],cl:[],grew:false}; return;
   }
   const ev=MIC.ev; if(!ev) return;
   ev.i++;
   if(e>ev.peak){ if(ev.i>4 && e>ev.peak*MIC_GROW) ev.grew=true; ev.peak=e; }
   if(ev.i>=3){ const {f,clar}=detectPitch(buf,ac.sampleRate); if(f>25&&f<4200){ ev.fs.push(69+12*Math.log2(f/440)); ev.cl.push(clar); } }
+  if(MIC.cal){ if(ev.i===6){ MIC.ev=null; if(!ev.grew) micCalHit(ev); } return; }
   // a los ~100 ms del golpe: primero, ¿sonó alguna de las notas que la canción espera?
   if((ev.i===6||ev.i===8) && !ev.grew){
     const got=micHeard(ev,ac.sampleRate);
