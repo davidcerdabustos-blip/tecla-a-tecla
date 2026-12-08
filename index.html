@@ -315,6 +315,7 @@ details.hint ul{margin:6px 0 0;padding-left:18px}
         <div class="conn"><button id="midiBtn" class="btn small">Conectar por USB (MIDI)</button><span id="midiStatus" class="midi-status">Sin conectar</span></div>
         <div class="conn"><button id="micBtn" class="btn small">Escuchar por micrófono</button><span id="micStatus" class="midi-status">Apagado</span></div>
         <div class="mic-meter" id="micMeter" hidden><i id="micLevel"></i><span id="micNote">–</span></div>
+        <p class="hint" id="micTip" hidden>El micrófono reconoce el golpe de cada tecla: usa el sonido de piano (en Yamaha, el botón Portable Grand), sin ritmo de acompañamiento. Con sonidos largos como cuerdas u órgano no anda. Para que no escuche nada más, conecta un cable desde la salida PHONES del teclado a la entrada de micrófono del celular.</p>
         <label class="switch"><input type="checkbox" id="midiSound"> Sonido de la app al tocar por USB</label>
         <label class="switch"><input type="checkbox" id="anyOct"> Aceptar la nota en cualquier octava</label>
         <p class="real-note" id="realNote" hidden></p>
@@ -1307,14 +1308,14 @@ async function toggleMic(){
   const src=a.createMediaStreamSource(MIC.stream); MIC.an=a.createAnalyser(); MIC.an.fftSize=16384; src.connect(MIC.an);
   MIC.big=new Float32Array(MIC.an.fftSize); MIC.buf=MIC.big.subarray(MIC.big.length-2048); MIC.on=true; MIC.env=[]; MIC.floor=1e-3; MIC.ev=null;
   micStatus.textContent="Escuchando. Toca una nota."; micStatus.className="midi-status ok"; micBtn.textContent="Apagar micrófono";
-  document.getElementById("micMeter").hidden=false;
+  document.getElementById("micMeter").hidden=false; document.getElementById("micTip").hidden=false;
   MIC.timer=setInterval(micTick,16);
 }
 function stopMic(){
   clearInterval(MIC.timer); MIC.on=false; micRelease();
   MIC.stream?.getTracks().forEach(t=>t.stop()); MIC.stream=null;
   micStatus.textContent="Apagado"; micStatus.className="midi-status"; micBtn.textContent="Escuchar por micrófono";
-  document.getElementById("micMeter").hidden=true;
+  document.getElementById("micMeter").hidden=true; document.getElementById("micTip").hidden=true;
 }
 micBtn.addEventListener("click",toggleMic);
 function detectPitch(buf,sr){
