@@ -1253,6 +1253,9 @@ const MIC_LAT=0.1; // respaldo; cada nota usa su propia demora medida desde el g
    2. Después del golpe el sonido no crece más (el piano solo se apaga; la voz sube y baja).
    3. En los ~80 ms siguientes el tono es limpio, está afinado en una tecla y no se mueve nada.
    Cada golpe da a lo más una nota, así que hablar seguido no dispara notas. */
+/* Además, si la canción espera ciertas notas, después de cada golpe se escucha directamente si esas notas
+   (con sus armónicos) empezaron a sonar: así se reconocen también con pedal, tocando ligado y en acordes. */
+const MIC_EXP_RISE=4, MIC_EXP_NEIGH=2.5, MIC_EXP_SHARE=0.12;
 const MIC_ON_RATIO=2, MIC_ON_FLOOR=4, MIC_ABS=0.003, MIC_FRAMES=5, MIC_SPREAD=0.15, MIC_TUNE=0.35, MIC_CLARITY=0.7, MIC_GROW=1.15, MIC_EVAL=12;
 async function toggleMic(){
   if(MIC.on){ stopMic(); return; }
@@ -1266,14 +1269,14 @@ async function toggleMic(){
     micStatus.textContent= inFrame?"Bloqueado en esta vista.":"Sin permiso para el micrófono. Revisa el candado de la barra de direcciones.";
     if(inFrame) showRealNote(EMBED_TIP); return;
   }
-  const src=a.createMediaStreamSource(MIC.stream); MIC.an=a.createAnalyser(); MIC.an.fftSize=2048; src.connect(MIC.an);
-  MIC.buf=new Float32Array(MIC.an.fftSize); MIC.on=true; MIC.env=[]; MIC.floor=1e-3; MIC.ev=null;
+  const src=a.createMediaStreamSource(MIC.stream); MIC.an=a.createAnalyser(); MIC.an.fftSize=16384; src.connect(MIC.an);
+  MIC.big=new Float32Array(MIC.an.fftSize); MIC.buf=MIC.big.subarray(MIC.big.length-2048); MIC.on=true; MIC.env=[]; MIC.floor=1e-3; MIC.ev=null;
   micStatus.textContent="Escuchando. Toca una nota."; micStatus.className="midi-status ok"; micBtn.textContent="Apagar micrófono";
   document.getElementById("micMeter").hidden=false;
   MIC.timer=setInterval(micTick,16);
 }
 function stopMic(){
-  clearInterval(MIC.timer); MIC.on=false; if(MIC.cur!=null){ noteOff(MIC.cur); MIC.cur=null; }
+  clearInterval(MIC.timer); MIC.on=false; micRelease();
   MIC.stream?.getTracks().forEach(t=>t.stop()); MIC.stream=null;
   micStatus.textContent="Apagado"; micStatus.className="midi-status"; micBtn.textContent="Escuchar por micrófono";
   document.getElementById("micMeter").hidden=true;
@@ -1298,16 +1301,68 @@ function detectPitch(buf,sr){
   const T=A?maxp-B/(2*A):maxp;
   return {f:sr/T,rms,clar};
 }
+const _hann={}; function hannOf(n){ if(!_hann[n]){ const h=new Float32Array(n); for(let i=0;i<n;i++) h[i]=0.5-0.5*Math.cos(2*Math.PI*i/(n-1)); _hann[n]=h; } return _hann[n]; }
+// Energía de una nota y sus armónicos en un tramo (Goertzel con ventana de Hann).
+function noteEnergy(x,from,len,midi,sr,wantLow){
+  const f0=440*Math.pow(2,(midi-69)/12); let tot=0, low=0;
+  for(let k=1;k<=6;k++){ const f=f0*k; if(f>sr*0.45) break;
+    const w=2*Math.PI*f/sr, c=2*Math.cos(w); let s1=0,s2=0;
+    const h=hannOf(len); for(let i=0;i<len;i++){ const s0=x[from+i]*h[i]+c*s1-s2; s2=s1; s1=s0; }
+    const pw=(s1*s1+s2*s2-c*s1*s2)/(k<=2?1:k*0.5); tot+=pw; if(k<=2) low+=pw; }
+  return wantLow?{tot,low}:tot;
+}
+// Notas que la canción espera ahora mismo (las que se pueden tocar ya).
+function micExpected(){
+  if(!G.running||!G.level||G.paused||G.ended||G.mode==="demo") return [];
+  if(G.mode==="wait"){ const g=game.pendingGroup(); return g.length&&g[0].time-G.t<=EARLY_WAIT+0.2?g:[]; }
+  const out=[]; for(let i=G.ptr;i<G.notes.length;i++){ const n=G.notes[i]; if(n.time-G.t>WIN_GOOD+0.15) break; if(!n.hit&&!n.missed&&Math.abs(n.time-G.t)<=WIN_GOOD+0.15) out.push(n); }
+  return out;
+}
+// ¿Cuáles notas esperadas empezaron a sonar con este golpe? Compara lo que suena después del golpe con lo de antes,
+// y con las teclas vecinas, para no confundirse con una nota que seguía sonando ni con la voz.
+function micHeard(ev,sr){
+  const exp=micExpected(); if(!exp.length) return [];
+  const x=MIC.big, N=x.length, post=4096, after=Math.round((performance.now()-ev.t)/1000*sr)+512;
+  const pFrom=N-post, qFrom=N-after-post; if(qFrom<0) return [];
+  let all=0; for(let i=pFrom;i<N;i++) all+=x[i]*x[i]; all*=post/8; // así un tono puro da lo mismo que su Goertzel
+  const got=[];
+  for(const n of exp){ if(got.some(g=>g.midi===n.midi)) continue;
+    let best=0;
+    for(const m of [n.midi,n.midi-12,n.midi+12]){
+      // la fundamental o la octava tienen que estar: si solo suenan armónicos altos, es otra nota (una quinta, por ejemplo)
+      const R=noteEnergy(x,pFrom,post,m,sr,true), E=R.tot, B=noteEnergy(x,qFrom,post,m,sr);
+      if(R.low<E*0.3) continue;
+      const nb=Math.max(noteEnergy(x,pFrom,post,m-1,sr),noteEnergy(x,pFrom,post,m+1,sr));
+      if(E>B*MIC_EXP_RISE && E>nb*MIC_EXP_NEIGH && E>all*MIC_EXP_SHARE/exp.length) best=Math.max(best,E);
+    }
+    if(best>0) got.push(n);
+  }
+  // La voz es un solo tono: puede calzar con una nota, nunca con un acorde. Por eso, si se espera un acorde, tienen
+  // que sonar al menos dos de sus notas; y si se espera una sola nota, además el tono tiene que estar quieto en esa nota.
+  const uniq=new Set(exp.map(n=>n.midi));
+  if(uniq.size>=2) return new Set(got.map(n=>n.midi)).size>=2?got:[];
+  const fs=ev.fs; if(fs.length<3) return [];
+  const med=[...fs].sort((a,b)=>a-b)[fs.length>>1];
+  if(Math.max(...fs)-Math.min(...fs)>0.3 || Math.abs(med-Math.round(med))>0.35 || ((Math.round(med)-got[0]?.midi)%12+12)%12!==0) return [];
+  return got;
+}
+function micRise(ev,m,sr){
+  const x=MIC.big, N=x.length, post=4096, after=Math.round((performance.now()-ev.t)/1000*sr)+512, q=N-after-post;
+  if(q<0) return 1e9;
+  return noteEnergy(x,N-post,post,m,sr)/Math.max(1e-12,noteEnergy(x,q,post,m,sr));
+}
+function micShow(m){ const sp=spelled(m); document.getElementById("micNote").textContent=noteName(sp.letter,sp.acc,m,save.names==="pc"?"es":save.names); }
+function micRelease(){ for(const m of MIC.curs||[]) noteOff(m); MIC.curs=[]; MIC.cur=null; }
 function micTick(){
   if(!MIC.on) return;
-  const buf=MIC.buf; MIC.an.getFloatTimeDomainData(buf);
+  const buf=MIC.buf; MIC.an.getFloatTimeDomainData(MIC.big);
   // volumen de los últimos ~10 ms
   let e=0; for(let i=buf.length-512;i<buf.length;i++) e+=buf[i]*buf[i]; e=Math.sqrt(e/512);
   document.getElementById("micLevel").style.width=Math.min(140,e*900)+"px";
   MIC.env.push(e); if(MIC.env.length>8) MIC.env.shift();
   MIC.floor = e<MIC.floor ? Math.max(e,1e-4) : MIC.floor*1.003;   // ruido de fondo: baja rápido, sube lento
   const prev=MIC.env.length>=4?MIC.env[MIC.env.length-4]:1e9;
-  if(MIC.cur!=null && e<MIC.floor*2){ noteOff(MIC.cur); MIC.cur=null; }
+  if(MIC.curs?.length && e<MIC.floor*2) micRelease();
   const now=performance.now();
   if(e>MIC_ABS && e>MIC_ON_FLOOR*MIC.floor && e>MIC_ON_RATIO*prev && !(MIC.ev && MIC.ev.i<=3)){
     MIC.ev={i:0,t:now,peak:e,fs:[],cl:[],grew:false}; return;
@@ -1316,15 +1371,23 @@ function micTick(){
   ev.i++;
   if(e>ev.peak){ if(ev.i>4 && e>ev.peak*MIC_GROW) ev.grew=true; ev.peak=e; }
   if(ev.i>=3){ const {f,clar}=detectPitch(buf,ac.sampleRate); if(f>25&&f<4200){ ev.fs.push(69+12*Math.log2(f/440)); ev.cl.push(clar); } }
+  // a los ~100 ms del golpe: primero, ¿sonó alguna de las notas que la canción espera?
+  if((ev.i===6||ev.i===8) && !ev.grew){
+    const got=micHeard(ev,ac.sampleRate);
+    if(got.length){ MIC.ev=null; micRelease(); MIC.lat=(now-ev.t)/1000+0.03;
+      for(const n of got){ MIC.curs.push(n.midi); noteOn(n.midi,"mic"); }
+      MIC.cur=got[0].midi; micShow(got[0].midi); return; }
+  }
   if(ev.fs.length<MIC_FRAMES && ev.i<MIC_EVAL) return;
   MIC.ev=null;
   if(ev.grew || ev.fs.length<MIC_FRAMES) return;
   const fs=ev.fs.slice(-MIC_FRAMES), cl=ev.cl.slice(-MIC_FRAMES).sort((x,y)=>x-y);
   const med=[...fs].sort((x,y)=>x-y)[MIC_FRAMES>>1], m=Math.round(med);
   if(Math.max(...fs)-Math.min(...fs)>MIC_SPREAD || Math.abs(med-m)>MIC_TUNE || cl[MIC_FRAMES>>1]<MIC_CLARITY) return;
-  if(MIC.cur!=null) noteOff(MIC.cur);
-  MIC.cur=m; MIC.lat=(now-ev.t)/1000+0.03; noteOn(m,"mic");
-  const sp=spelled(m); document.getElementById("micNote").textContent=noteName(sp.letter,sp.acc,m,save.names==="pc"?"es":save.names);
+  // Si esa nota ya sonaba antes del golpe (con pedal, por ejemplo), el golpe fue de otra nota: no se cuenta.
+  if(micRise(ev,m,ac.sampleRate)<1.5) return;
+  micRelease();
+  MIC.cur=m; MIC.curs=[m]; MIC.lat=(now-ev.t)/1000+0.03; noteOn(m,"mic"); micShow(m);
 }
 
 /* ================= Juego ================= */
