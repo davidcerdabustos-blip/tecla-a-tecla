@@ -98,6 +98,8 @@ h1,h2,h3{font-family:var(--font-display);line-height:1.08;text-wrap:balance;marg
 .world-head .wnum{font-family:var(--font-display);font-size:34px;font-weight:500;line-height:.9;color:var(--accent);font-variant-numeric:lining-nums}
 .world-head h2{font-size:24px}
 .world-head p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.45}
+.world-head .wlessons{margin:2px 0 0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;color:var(--ink)}
+.world-head .wlessons span{white-space:nowrap}
 .world-head .wstars{font-size:13.5px;color:var(--muted)}
 .keys{list-style:none;margin:0;padding:0;display:grid;grid-auto-rows:minmax(70px,1fr);background:var(--ivory-edge);border-right:8px solid var(--felt);box-shadow:inset -1px 0 0 rgba(0,0,0,.4)}
 .world:first-child .keys{border-top-right-radius:6px}
@@ -294,7 +296,7 @@ details.hint ul{margin:6px 0 0;padding-left:18px}
   <header class="top">
     <div class="brand">
       <h1>Tecla a Tecla</h1>
-      <p>Aprende piano por niveles, del Do central a escalas, acordes y tus primeras canciones. Cada tecla de abajo es un nivel: tócala para empezar.</p>
+      <p>Un curso de piano en 44 lecciones, del Do central a los acordes, el pedal y la armonía. Cada lección termina con una canción (♪) para tocar lo aprendido. Cada tecla de abajo es un nivel: tócala para empezar.</p>
     </div>
     <div class="tally">
       <div class="tally-row">
@@ -547,23 +549,23 @@ const LEVELS = [
    tip:"La mano se desplaza: pon el pulgar en Sol para alcanzar La, Si y el Do de arriba."},
   {w:3,title:"Estrellita",skill:"Saltos grandes",bpm:96,meter:4,seq:"C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2 G4 G4 F4 F4 E4 E4 D4:2 G4 G4 F4 F4 E4 E4 D4:2 C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2",
    tip:"Una canción de cuna tradicional. De Do a Sol hay un salto grande: abre la mano y usa el meñique para el La."},
-  {w:3,title:"Escala de Do mayor",skill:"Paso del pulgar",bpm:90,meter:4,seq:"C4 D4 E4 F4 G4 A4 B4 C5:2 B4 A4 G4 F4 E4 D4 C4:2 C4:0.5 D4:0.5 E4:0.5 F4:0.5 G4:0.5 A4:0.5 B4:0.5 C5:0.5 C5:2",
+  {w:3,title:"Escala de Do mayor",skill:"Paso del pulgar",bpm:90,meter:4,seq:"C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4:2 C4:0.5 D4:0.5 E4:0.5 F4:0.5 G4:0.5 A4:0.5 B4:0.5 C5:0.5 C5:4",
    tip:"Para subir la escala, pasa el pulgar por debajo después del Mi: 1-2-3, 1-2-3-4-5. Al bajar, cruza el dedo 3 por encima del pulgar."},
-  {w:4,title:"Escala de Sol mayor",skill:"Fa sostenido",bpm:84,meter:4,seq:"G4 A4 B4 C5 D5 E5 F#5 G5:2 F#5 E5 D5 C5 B4 A4 G4:2",
+  {w:4,title:"Escala de Sol mayor",skill:"Fa sostenido",bpm:84,meter:4,seq:"G4 A4 B4 C5 D5 E5 F#5 G5 F#5 E5 D5 C5 B4 A4 G4:2",
    tip:"Esta escala usa una tecla negra: Fa♯, justo a la derecha de Fa. Mismo paso del pulgar que en Do mayor."},
-  {w:4,title:"Escala de Fa mayor",skill:"Si bemol",bpm:84,meter:4,seq:"F4 G4 A4 Bb4 C5 D5 E5 F5:2 E5 D5 C5 Bb4 A4 G4 F4:2",
+  {w:4,title:"Escala de Fa mayor",skill:"Si bemol",bpm:84,meter:4,seq:"F4 G4 A4 Bb4 C5 D5 E5 F5 E5 D5 C5 Bb4 A4 G4 F4:2",
    tip:"La escala de Fa mayor tiene un Si♭, la tecla negra a la izquierda de Si. Aquí el pulgar pasa después del Si♭: 1-2-3-4, 1-2-3-4."},
   {w:4,title:"Martinillo",skill:"Ronda tradicional",bpm:104,meter:4,seq:"F4 G4 A4 F4 F4 G4 A4 F4 A4 Bb4 C5:2 A4 Bb4 C5:2 C5:0.5 D5:0.5 C5:0.5 Bb4:0.5 A4 F4 C5:0.5 D5:0.5 C5:0.5 Bb4:0.5 A4 F4 F4 C4 F4:2 F4 C4 F4:2",
    tip:"La ronda «Martinillo, ¿dónde estás?» en Fa mayor. Las notas cortas van de a pares: mantén el pulso firme."},
   {w:5,title:"Tu primer acorde",skill:"Do mayor",bpm:70,meter:4,seq:"C4 E4 G4 r C4+E4+G4:2 r:2 C4+E4+G4:2 r:2 C4+E4+G4 r C4+E4+G4 r C4+E4+G4:4",
    tip:"Un acorde son varias notas a la vez. Do mayor = Do + Mi + Sol, con los dedos 1, 3 y 5. Presiona las tres juntas."},
-  {w:5,title:"Do, Fa y Sol",skill:"Acordes principales",bpm:72,meter:4,seq:"C4+E4+G4:2 r:2 F4+A4+C5:2 r:2 G4+B4+D5:2 r:2 C4+E4+G4:4 C4+E4+G4 F4+A4+C5 G4+B4+D5 C4+E4+G4:2 r:2",
+  {w:5,title:"Do, Fa y Sol",skill:"Acordes principales",bpm:72,meter:4,seq:"C4+E4+G4:2 r:2 F4+A4+C5:2 r:2 G4+B4+D5:2 r:2 C4+E4+G4:4 C4+E4+G4 F4+A4+C5 G4+B4+D5 C4+E4+G4 C4+E4+G4:2 r:2",
    tip:"Los tres acordes más usados de la música. Mantén la forma de la mano (1-3-5) y muévela entera de un acorde al otro."},
   {w:5,title:"Progresión pop",skill:"Inversiones",bpm:80,meter:4,seq:"C4+E4+G4:2 D4+G4+B4:2 C4+E4+A4:2 C4+F4+A4:2 C4+E4+G4:2 D4+G4+B4:2 C4+E4+A4:2 C4+F4+A4:2 C4+E4+G4:4",
    tip:"Do, Sol, La menor y Fa: la base de cientos de canciones. Usamos inversiones para que la mano casi no se mueva."},
   {w:6,title:"Cumpleaños feliz",skill:"Compás de 3",bpm:100,meter:3,pickup:1,seq:"G4:0.75 G4:0.25 A4 G4 C5 B4:2 G4:0.75 G4:0.25 A4 G4 D5 C5:2 G4:0.75 G4:0.25 G5 E5 C5 B4 A4:2 F5:0.75 F5:0.25 E5 C5 D5 C5:2",
    tip:"En compás de 3. La primera nota tiene puntillo y la segunda es muy corta: suena «cum-ple»."},
-  {w:6,title:"Para Elisa",skill:"Pieza clásica",bpm:132,meter:3,seq:"E5 D#5 E5 D#5 E5 B4 D5 C5 A4:2 r C4 E4 A4 B4:2 r E4 G#4 B4 C5:2 r E4 E5 D#5 E5 D#5 E5 B4 D5 C5 A4:3",
+  {w:6,title:"Para Elisa",skill:"Pieza clásica",bpm:132,meter:3,pickup:2,seq:"E5 D#5 E5 D#5 E5 B4 D5 C5 A4:2 r C4 E4 A4 B4:2 r E4 G#4 B4 C5:2 r E4 E5 D#5 E5 D#5 E5 B4 D5 C5 A4:3",
    tip:"El comienzo de la pieza de Beethoven. Alterna Mi y Re♯ con los dedos 2 y 1 sin mover la mano."}
   ,
   {w:7,req:"L5",title:"María tenía un corderito",skill:"Cinco dedos",bpm:92,meter:4,seq:"E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 G4 G4:2 E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4:4",
@@ -757,11 +759,222 @@ EXTRA_LESSONS.push(["Lectura a primera vista",[
  ]]);
 EXTRA_LESSONS.push(["Bajo de vals",[{"id": "H7", "title": "Posición de Fa grave", "skill": "Mover la mano", "bpm": 80, "meter": 4, "seqL": "F3 G3 A3 Bb3 C4:4 C4 Bb3 A3 G3 F3:4", "tip": "La mano izquierda sube: el meñique va al Fa y el pulgar llega al Do central. El dedo 2 toca el Si♭.", "hands": [{"l": "Posición de Fa", "f": "F3:5 G3:4 A3:3 Bb3:2 C4:1", "lh": true}], "w": 11, "seq": ""}, {"id": "H8", "title": "Notas largas zurdas", "skill": "Blancas y redondas", "bpm": 76, "meter": 4, "seqL": "C3:2 E3:2 G3:4 G3:2 E3:2 C3:4", "tip": "Mantén cada nota hasta el final mientras cuentas. Un bajo largo y parejo sostiene toda la canción.", "hands": [{"l": "Posición de Do grave", "f": "C3:5 D3:4 E3:3 F3:2 G3:1", "lh": true}], "w": 11, "seq": ""}, {"id": "H9", "title": "Corcheas con la izquierda", "skill": "Notas rápidas", "bpm": 76, "meter": 4, "seqL": "C3:0.5 D3:0.5 E3:0.5 F3:0.5 G3:2 G3:0.5 F3:0.5 E3:0.5 D3:0.5 C3:2 C3:0.5 E3:0.5 G3:0.5 E3:0.5 C3:2 C3:4", "tip": "La izquierda también puede correr. Di «ti-ti» en cada tiempo y mantén los dedos cerca de las teclas.", "hands": [{"l": "Posición de Do grave", "f": "C3:5 D3:4 E3:3 F3:2 G3:1", "lh": true}], "w": 11, "seq": ""}, {"id": "H10", "title": "Estrellita con la izquierda", "skill": "Melodía zurda", "bpm": 84, "meter": 4, "seqL": "C3 C3 G3 G3 A3 A3 G3:2 F3 F3 E3 E3 D3 D3 C3:2", "tip": "Una melodía conocida con la mano izquierda. Del Sol al La estira el pulgar un poquito.", "hands": [{"l": "Posición de Do grave", "f": "C3:5 D3:4 E3:3 F3:2 G3:1", "lh": true}], "w": 11, "seq": ""}, {"id": "H11", "title": "Bajo Alberti", "skill": "Acorde quebrado", "bpm": 76, "meter": 4, "seqL": "C3:0.5 G3:0.5 E3:0.5 G3:0.5 C3:0.5 G3:0.5 E3:0.5 G3:0.5 C3:0.5 A3:0.5 F3:0.5 A3:0.5 C3:0.5 A3:0.5 F3:0.5 A3:0.5 D3:0.5 B3:0.5 G3:0.5 B3:0.5 D3:0.5 B3:0.5 G3:0.5 B3:0.5 C3:4", "tip": "Abajo, arriba, medio, arriba: el acompañamiento favorito de Mozart. El meñique toca el bajo y el pulgar la nota de arriba.", "hands": [{"l": "Do", "f": "C3:5 E3:3 G3:1", "lh": true}, {"l": "Fa", "f": "C3:5 F3:2 A3:1", "lh": true}, {"l": "Sol", "f": "D3:5 G3:2 B3:1", "lh": true}], "w": 11, "seq": ""}, {"id": "H12", "title": "Acordes en blancas", "skill": "Cambiar a tiempo", "bpm": 76, "meter": 4, "seqL": "C3+E3+G3:2 C3+E3+G3:2 C3+F3+A3:2 C3+F3+A3:2 D3+G3+B3:2 D3+G3+B3:2 C3+E3+G3:4", "tip": "Dos acordes por compás. Prepara la forma del siguiente acorde mientras suena el anterior.", "hands": [{"l": "Do", "f": "C3:5 E3:3 G3:1", "chord": true, "lh": true}, {"l": "Fa", "f": "C3:5 F3:2 A3:1", "chord": true, "lh": true}, {"l": "Sol", "f": "D3:5 G3:2 B3:1", "chord": true, "lh": true}], "w": 11, "seq": ""}, {"id": "H13", "title": "Escala de Sol con la izquierda", "skill": "Fa sostenido", "bpm": 80, "meter": 4, "seqL": "G3 A3 B3 C4 D4 E4 F#4 G4 F#4 E4 D4 C4 B3 A3 G3:2", "tip": "Igual que la escala de Do, pero desde Sol y con Fa♯. Subiendo: 5-4-3-2-1 y el 3 cruza al Mi.", "hands": [{"l": "Primero 5, 4, 3, 2, 1", "f": "G3:5 A3:4 B3:3 C4:2 D4:1", "lh": true}, {"l": "El 3 cruza al Mi", "f": "E4:3 F#4:2 G4:1", "lh": true}], "w": 11, "seq": ""}, {"id": "H14", "title": "Bajo que camina", "skill": "Arpegios zurdos", "bpm": 84, "meter": 4, "seqL": "C3 E3 G3 A3 F3 A3 C4 A3 G3 B3 D4 B3 C3 E3 G3:2", "tip": "El bajo va caminando por las notas de cada acorde: Do, Fa, Sol y de vuelta a Do.", "hands": [{"l": "Do", "f": "C3:5 E3:3 G3:2 A3:1", "lh": true}, {"l": "Fa", "f": "F3:5 A3:3 C4:1", "lh": true}, {"l": "Sol", "f": "G3:5 B3:3 D4:1", "lh": true}], "w": 11, "seq": ""}]],["Melodía con acordes",[{"id": "B6", "title": "Escala a dos manos", "skill": "Juntas", "bpm": 72, "meter": 4, "seq": "C4 D4 E4 F4 G4 A4 B4 C5 B4 A4 G4 F4 E4 D4 C4:2", "seqL": "C3 D3 E3 F3 G3 A3 B3 C4 B3 A3 G3 F3 E3 D3 C3:2", "tip": "La escala de Do con las dos manos. Los pulgares pasan en momentos distintos: la derecha después del Mi y la izquierda después del Sol.", "hands": [{"l": "Posición de Do grave", "f": "C3:5 D3:4 E3:3 F3:2 G3:1", "lh": true}, {"l": "Derecha: el pulgar pasa a Fa", "f": "C4:1 D4:2 E4:3 F4:1 G4:2 A4:3 B4:4 C5:5"}], "w": 12}, {"id": "B7", "title": "Movimiento contrario", "skill": "Espejo", "bpm": 72, "meter": 4, "seq": "E4 F4 G4 A4 B4:4 B4 A4 G4 F4 E4:4", "seqL": "C4 B3 A3 G3 F3:4 F3 G3 A3 B3 C4:4", "tip": "Las manos se alejan y vuelven, como en un espejo. Los dos pulgares empiezan juntos al centro.", "hands": [{"l": "Izquierda desde el Do central", "f": "F3:5 G3:4 A3:3 B3:2 C4:1", "lh": true}, {"l": "Derecha desde Mi", "f": "E4:1 F4:2 G4:3 A4:4 B4:5"}], "w": 12}, {"id": "B8", "title": "Oda completa con bajo", "skill": "Melodía y bajo", "bpm": 84, "meter": 4, "seq": "E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:0.5 D4:2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:0.5 C4:2", "seqL": "C3:4 G3:4 C3:4 G3:4 C3:4 G3:4 C3:4 G3:2 C3:2", "tip": "Las dos frases de la Oda a la alegría. En la segunda, el bajo cambia más rápido al final: Sol y luego Do.", "hands": [{"l": "Do y Sol", "f": "C3:5 G3:1", "lh": true}, {"l": "Derecha: posición de Do", "f": "C4:1 D4:2 E4:3 F4:4 G4:5"}], "w": 12}, {"id": "B9", "title": "Panecillos a dos manos", "skill": "Bajo fijo", "bpm": 84, "meter": 4, "seq": "E4 D4 C4:2 E4 D4 C4:2 C4:0.5 C4:0.5 C4:0.5 C4:0.5 D4:0.5 D4:0.5 D4:0.5 D4:0.5 E4 D4 C4:2", "seqL": "C3:4 C3:4 C3:2 G3:2 C3:4", "tip": "La izquierda casi no se mueve: Do largo, y un Sol cuando la melodía repite las notas.", "hands": [{"l": "Do y Sol", "f": "C3:5 G3:1", "lh": true}, {"l": "Derecha: posición de Do", "f": "C4:1 D4:2 E4:3 F4:4 G4:5"}], "w": 12}, {"id": "B10", "title": "Vals a dos manos", "skill": "Compás de 3", "bpm": 96, "meter": 3, "seq": "E4:3 F4:3 G4:3 E4:3 D4:3 F4:3 E4:3 C4:3", "seqL": "C3 G3 G3 F3 A3 A3 C3 G3 G3 C3 G3 G3 G3 B3 B3 G3 B3 B3 C3 G3 G3 C3:3", "tip": "La derecha toca notas largas y la izquierda hace el «um-pa-pa» del vals.", "hands": [{"l": "Do", "f": "C3:5 G3:1", "lh": true}, {"l": "Fa", "f": "F3:3 A3:1", "lh": true}, {"l": "Sol", "f": "G3:3 B3:1", "lh": true}, {"l": "Derecha: posición de Do", "f": "C4:1 D4:2 E4:3 F4:4 G4:5"}], "w": 12}, {"id": "B11", "title": "Estrellita con acordes", "skill": "Acompañar", "bpm": 80, "meter": 4, "seq": "G4 G4 F4 F4 E4 E4 D4:2 G4 G4 F4 F4 E4 E4 D4:2", "seqL": "C3+E3+G3:2 C3+F3+A3:2 C3+E3+G3:2 D3+G3+B3:2 C3+E3+G3:2 C3+F3+A3:2 C3+E3+G3:2 D3+G3+B3:2", "tip": "La parte del medio de Estrellita con un acorde cada dos tiempos en la izquierda.", "hands": [{"l": "Do", "f": "C3:5 E3:3 G3:1", "chord": true, "lh": true}, {"l": "Fa", "f": "C3:5 F3:2 A3:1", "chord": true, "lh": true}, {"l": "Sol", "f": "D3:5 G3:2 B3:1", "chord": true, "lh": true}, {"l": "Derecha: posición de Do", "f": "C4:1 D4:2 E4:3 F4:4 G4:5"}], "w": 12}, {"id": "B12", "title": "Jingle Bells a dos manos", "skill": "Estribillo", "bpm": 104, "meter": 4, "seq": "E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:0.5 E4:4 F4 F4 F4:1.5 F4:0.5 F4 E4 E4 E4:0.5 E4:0.5 E4 D4 D4 E4 D4:2 G4:2", "seqL": "C3+E3+G3:4 C3+E3+G3:4 C3+E3+G3:4 C3+E3+G3:4 C3+F3+A3:4 C3+E3+G3:4 D3+G3+B3:4 D3+G3+B3:4", "tip": "El estribillo navideño con acordes largos en la izquierda: Do, Fa y Sol.", "hands": [{"l": "Do", "f": "C3:5 E3:3 G3:1", "chord": true, "lh": true}, {"l": "Fa", "f": "C3:5 F3:2 A3:1", "chord": true, "lh": true}, {"l": "Sol", "f": "D3:5 G3:2 B3:1", "chord": true, "lh": true}, {"l": "Derecha: posición de Do", "f": "C4:1 D4:2 E4:3 F4:4 G4:5"}], "w": 12}, {"id": "B13", "title": "La vuelta de cuatro acordes a dos manos", "skill": "Bajo y acordes", "bpm": 76, "meter": 4, "seq": "C4+E4+G4:4 C4+E4+A4:4 C4+F4+A4:4 D4+G4+B4:4 C4+E4+G4:4 C4+E4+A4:4 C4+F4+A4:4 D4+G4+B4:2 C4+E4+G4:2", "seqL": "C3:4 A3:4 F3:4 G3:4 C3:4 A3:4 F3:4 G3:2 C3:2", "tip": "Acordes en la derecha y la nota del bajo en la izquierda. Así suena casi cualquier balada.", "hands": [{"l": "Bajos", "f": "C3:5 F3:3 G3:2 A3:1", "lh": true}, {"l": "Do", "f": "C4:1 E4:3 G4:5", "chord": true}, {"l": "La menor", "f": "C4:1 E4:2 A4:5", "chord": true}, {"l": "Fa", "f": "C4:1 F4:3 A4:5", "chord": true}, {"l": "Sol", "f": "D4:1 G4:3 B4:5", "chord": true}], "w": 12}, {"id": "B14", "w": 12, "title": "Hallelujah (acordes)", "skill": "Progresión de acordes", "bpm": 72, "meter": 3, "seq": "C4 E4 G4 C4 E4 A4 C4 E4 G4 C4 E4 A4 C4 F4 A4 D4 G4 B4 C4 E4 G4 D4 G4 B4 C4 E4 G4 C4 F4 A4 D4 G4 B4 C4 E4 A4 C4 F4 A4 D4 G4 B4 E4 G#4 B4 C4 E4 A4 C4 F4 A4 C4 E4 A4 C4 F4 A4 C4 E4 G4 D4 G4 B4 C4 E4 G4", "seqL": "C3:3 A3:3 C3:3 A3:3 F3:3 G3:3 C3:3 G3:3 C3:3 F3:3 G3:3 A3:3 F3:3 G3:3 E3:3 A3:3 F3:3 A3:3 F3:3 C3:3 G3:3 C3:3", "tip": "Los acordes de «Hallelujah» de Leonard Cohen: verso (Do, La menor, Fa, Sol, Mi) y estribillo. La melodía no viene incluida porque la canción tiene derechos de autor, pero puedes cantarla encima. La izquierda toca el bajo y la derecha el acorde nota por nota.", "hands": [{"l": "Do", "f": "C4:1 E4:2 G4:4"}, {"l": "La menor", "f": "C4:1 E4:2 A4:5"}, {"l": "Fa", "f": "C4:1 F4:3 A4:5"}, {"l": "Sol", "f": "D4:1 G4:3 B4:5"}, {"l": "Mi", "f": "E4:1 G#4:3 B4:5"}, {"l": "Bajos", "f": "C3:5 E3:4 F3:3 G3:2 A3:1", "lh": true}]}, {"id": "B15", "w": 12, "title": "Wind (acordes)", "skill": "Progresión de acordes", "bpm": 76, "meter": 4, "seq": "C4 Eb4 G4:2 D4 G4 Bb4:2 C4 Eb4 Ab4:2 Eb4 G4 Bb4:2 C4 Eb4 G4:2 D4 G4 Bb4:2 C4 Eb4 Ab4:2 Eb4 G4 Bb4:2 C4+Eb4+G4:4 D4+G4+Bb4:4 C4+Eb4+Ab4:4 Eb4+G4+Bb4:4 C4+Eb4+G4:4 D4+G4+Bb4:4 C4+Eb4+Ab4:4 Eb4+G4+Bb4:4", "seqL": "C3:4 G3:4 Ab3:4 Eb3:4 C3:4 G3:4 Ab3:4 Eb3:4 C3:4 G3:4 Ab3:4 Eb3:4 C3:4 G3:4 Ab3:4 Eb3:4", "tip": "Los acordes de «Wind» de Akeboshi, en su tono original: Do menor, Sol menor, La♭ y Mi♭, una y otra vez. Dos vueltas con el acorde nota por nota y dos con el acorde completo. La melodía no viene incluida porque la canción tiene derechos de autor, pero puedes tocar esto encima de la grabación. Los dedos casi no se mueven: busca la nota que se repite entre un acorde y el siguiente.", "hands": [{"l": "Do menor", "f": "C4:1 Eb4:2 G4:4"}, {"l": "Sol menor", "f": "D4:1 G4:3 Bb4:5"}, {"l": "La♭", "f": "C4:1 Eb4:2 Ab4:5"}, {"l": "Mi♭", "f": "Eb4:1 G4:3 Bb4:5"}, {"l": "Bajos", "f": "C3:5 Eb3:4 G3:2 Ab3:1", "lh": true}]}]]);
 /* Canciones conocidas, segunda tanda */
-EXTRA_LESSONS.push(["La cucaracha",[{"id": "S12", "w": 7, "title": "Los pollitos dicen", "skill": "Cinco dedos y uno más", "bpm": 100, "meter": 4, "seq": "C4 D4 E4 F4 G4:2 G4:2 A4 A4 A4 A4 G4:4 F4 F4 F4 F4 E4:2 E4:2 D4 D4 D4 D4 C4:4", "tip": "Canción infantil tradicional. Mano en Do; para el La estira un poco el meñique y vuelve a Sol.", "hands": [{"l": "Posición de Do; el meñique se estira al La", "f": "C4:1 D4:2 E4:3 F4:4 G4:5"}]}, {"id": "S13", "w": 7, "title": "Rema, rema tu bote", "skill": "Ritmo de barca", "bpm": 96, "meter": 3, "seq": "C4:1.5 C4:1.5 C4 D4:0.5 E4:1.5 E4 D4:0.5 E4 F4:0.5 G4:3 C5:0.5 C5:0.5 C5:0.5 G4:0.5 G4:0.5 G4:0.5 E4:0.5 E4:0.5 E4:0.5 C4:0.5 C4:0.5 C4:0.5 G4 F4:0.5 E4 D4:0.5 C4:3", "tip": "Canción tradicional en inglés («Row, row, row your boat»). Se mece en grupos de tres: las notas rápidas del medio bajan del Do agudo al Do central.", "hands": [{"l": "Posición de Do", "f": "C4:1 D4:2 E4:3 F4:4 G4:5"}, {"l": "Notas rápidas: abre la mano hasta el Do agudo", "f": "C4:1 E4:2 G4:3 C5:5"}]}, {"id": "S14", "w": 7, "title": "Clementina", "skill": "Si bemol", "bpm": 96, "meter": 3, "pickup": 1, "seq": "F4:0.75 F4:0.25 F4 C4 A4:0.75 A4:0.25 A4 F4 F4:0.75 A4:0.25 C5:1.5 C5:0.5 Bb4:0.75 A4:0.25 G4:2 G4:0.75 A4:0.25 Bb4 Bb4 A4:0.75 G4:0.25 A4 F4 F4:0.75 A4:0.25 G4:1.5 C4:0.5 E4:0.75 G4:0.25 F4:3", "tip": "Canción popular estadounidense del siglo XIX («Oh My Darling, Clementine»). Está en Fa: el Si es bemol, la tecla negra justo a la izquierda del Si.", "hands": [{"l": "Posición de Fa", "f": "F4:1 G4:2 A4:3 Bb4:4 C5:5"}, {"l": "Abajo: el pulgar baja a Do", "f": "C4:1 E4:2 F4:3 G4:4"}]}]]);
+EXTRA_LESSONS.push(["La cucaracha",[{"id": "S12", "w": 7, "title": "Los pollitos dicen", "skill": "Cinco dedos y uno más", "bpm": 100, "meter": 4, "seq": "C4 D4 E4 F4 G4:2 G4:2 A4 A4 A4 A4 G4:4 F4 F4 F4 F4 E4:2 E4:2 D4 D4 D4 D4 C4:4", "tip": "Canción infantil tradicional. Mano en Do; para el La estira un poco el meñique y vuelve a Sol.", "hands": [{"l": "Posición de Do; el meñique se estira al La", "f": "C4:1 D4:2 E4:3 F4:4 G4:5"}]}, {"id": "S13", "w": 7, "title": "Rema, rema tu bote", "skill": "Ritmo de barca", "bpm": 96, "meter": 3, "sig": "6/8", "seq": "C4:1.5 C4:1.5 C4 D4:0.5 E4:1.5 E4 D4:0.5 E4 F4:0.5 G4:3 C5:0.5 C5:0.5 C5:0.5 G4:0.5 G4:0.5 G4:0.5 E4:0.5 E4:0.5 E4:0.5 C4:0.5 C4:0.5 C4:0.5 G4 F4:0.5 E4 D4:0.5 C4:3", "tip": "Canción tradicional en inglés («Row, row, row your boat»). Se mece en grupos de tres: las notas rápidas del medio bajan del Do agudo al Do central.", "hands": [{"l": "Posición de Do", "f": "C4:1 D4:2 E4:3 F4:4 G4:5"}, {"l": "Notas rápidas: abre la mano hasta el Do agudo", "f": "C4:1 E4:2 G4:3 C5:5"}]}, {"id": "S14", "w": 7, "title": "Clementina", "skill": "Si bemol", "bpm": 96, "meter": 3, "pickup": 1, "seq": "F4:0.75 F4:0.25 F4 C4 A4:0.75 A4:0.25 A4 F4 F4:0.75 A4:0.25 C5:1.5 C5:0.5 Bb4:0.75 A4:0.25 G4:2 G4:0.75 A4:0.25 Bb4 Bb4 A4:0.75 G4:0.25 A4 F4 F4:0.75 A4:0.25 G4:1.5 C4:0.5 E4:0.75 G4:0.25 F4:3", "tip": "Canción popular estadounidense del siglo XIX («Oh My Darling, Clementine»). Está en Fa: el Si es bemol, la tecla negra justo a la izquierda del Si.", "hands": [{"l": "Posición de Fa", "f": "F4:1 G4:2 A4:3 Bb4:4 C5:5"}, {"l": "Abajo: el pulgar baja a Do", "f": "C4:1 E4:2 F4:3 G4:4"}]}]]);
 EXTRA_LESSONS.push(["Sinfonía del Nuevo Mundo",[{"id": "S15", "w": 8, "title": "Venid, fieles todos", "skill": "Villancico", "bpm": 92, "meter": 4, "pickup": 1, "seq": "G4 G4:2 D4 G4 A4:2 D4:2 B4 A4 B4 C5 B4:2 A4 G4 G4:2 F#4 E4 F#4 G4 A4 B4 F#4:2 E4:1.5 D4:0.5 D4:4", "tip": "Villancico del siglo XVIII («Adeste fideles»). Está en Sol: el Fa siempre es sostenido.", "hands": [{"l": "Posición de Re", "f": "D4:1 E4:2 F#4:3 G4:4 A4:5"}, {"l": "Arriba: desde Sol", "f": "G4:1 A4:2 B4:3 C5:4"}]}, {"id": "S16", "w": 8, "title": "Adornen los salones", "skill": "Puntillos alegres", "bpm": 112, "meter": 4, "seq": "C5:1.5 Bb4:0.5 A4 G4 F4 G4 A4 F4 G4:0.5 A4:0.5 Bb4:0.5 G4:0.5 A4:1.5 G4:0.5 F4 E4 F4:2 C5:1.5 Bb4:0.5 A4 G4 F4 G4 A4 F4 G4:0.5 A4:0.5 Bb4:0.5 G4:0.5 A4:1.5 G4:0.5 F4 E4 F4:2 G4:1.5 A4:0.5 Bb4 G4 A4:1.5 Bb4:0.5 C5 G4 A4:0.5 B4:0.5 C5 D5:0.5 E5:0.5 F5 E5 D5 C5:2 C5:1.5 Bb4:0.5 A4 G4 F4 G4 A4 F4 D5:0.5 D5:0.5 D5:0.5 D5:0.5 C5:1.5 Bb4:0.5 A4 G4 F4:2", "tip": "Villancico galés tradicional («Deck the Halls»), el del «fa-la-la-la-la». En el puente aparece el Si natural, ojo con la tecla.", "hands": [{"l": "Posición de Fa", "f": "F4:1 G4:2 A4:3 Bb4:4 C5:5"}, {"l": "Puente: sube hasta el Fa agudo", "f": "A4:1 B4:2 C5:3 D5:1 E5:2 F5:3"}]}, {"id": "S17", "w": 8, "title": "Al mundo paz", "skill": "Escala que baja", "bpm": 96, "meter": 2, "seq": "C5 B4:0.75 A4:0.25 G4:1.5 F4:0.5 E4 D4 C4:1.5 G4:0.5 A4:2 A4:1.5 B4:0.5 B4:2 B4:1.5 C5:0.5 C5:1.5 C5:0.5 C5:0.5 B4:0.5 A4:0.5 G4:0.5 G4:0.75 F4:0.25 E4:0.5 C5:0.5 C5:0.5 B4:0.5 A4:0.5 G4:0.5 G4:0.75 F4:0.25 E4:0.5 E4:0.5 E4:0.5 E4:0.5 E4:0.5 E4:0.25 F4:0.25 G4:1.5 F4:0.25 E4:0.25 D4:0.5 D4:0.5 D4:0.5 D4:0.25 E4:0.25 F4:1.5 E4:0.25 D4:0.25 C4:0.5 C5 A4:0.5 G4:0.75 F4:0.25 E4:0.5 F4:0.5 E4 D4 C4:2", "tip": "Villancico con música atribuida a Händel («Joy to the World», 1839). Empieza bajando la escala de Do completa, del Do agudo al central.", "hands": [{"l": "Escala que baja: 5 4 3 2 1 y el 3 cruza sobre el pulgar", "f": "C5:5 B4:4 A4:3 G4:2 F4:1 E4:3 D4:2 C4:1"}, {"l": "Parte del medio: posición de Do", "f": "C4:1 D4:2 E4:3 F4:4 G4:5"}]}, {"id": "S18", "w": 8, "title": "Canción de la despedida", "skill": "Saltos amplios", "bpm": 84, "meter": 4, "pickup": 1, "seq": "G4 C5:1.5 C5:0.5 C5 E5 D5:1.5 C5:0.5 D5 E5:0.5 D5:0.5 C5:1.5 C5:0.5 E5 G5 A5:3 A5 G5:1.5 E5:0.5 E5 C5 D5:1.5 C5:0.5 D5 E5:0.5 D5:0.5 C5:1.5 A4:0.5 A4 G4 C5:4", "tip": "Melodía escocesa tradicional («Auld Lang Syne»), la que se canta para despedir el año. La mano sube hasta el La agudo: muévela, no estires.", "hands": [{"l": "Posición de Do aguda", "f": "C5:1 D5:2 E5:3 G5:4 A5:5"}, {"l": "Final: baja hasta Sol", "f": "G4:1 A4:2 C5:4"}]}]]);
 EXTRA_LESSONS.push(["Marcha turca",[{"id": "S19", "w": 9, "title": "Pequeña serenata nocturna", "skill": "Arpegios", "bpm": 112, "meter": 4, "seq": "G4 r:0.5 D4:0.5 G4 r:0.5 D4:0.5 G4:0.5 D4:0.5 G4:0.5 B4:0.5 D5 r C5 r:0.5 A4:0.5 C5 r:0.5 A4:0.5 C5:0.5 A4:0.5 F#4:0.5 A4:0.5 D4 r", "tip": "El comienzo de «Eine kleine Nachtmusik» de Mozart (1787). Notas cortas y separadas, con silencios muy precisos.", "hands": [{"l": "Arpegio de Sol", "f": "D4:1 G4:2 B4:3 D5:5"}, {"l": "Arpegio de Re", "f": "D4:1 F#4:2 A4:3 C5:5"}]}, {"id": "S20", "w": 9, "title": "Quinta sinfonía", "skill": "Motivo rítmico", "bpm": 108, "meter": 2, "seq": "r:0.5 G4:0.5 G4:0.5 G4:0.5 Eb4:2 r:0.5 F4:0.5 F4:0.5 F4:0.5 D4:2", "tip": "«Ta-ta-ta-taaa», el comienzo de la Sinfonía n.º 5 de Beethoven (1808). Empieza con un silencio corto: espera antes de la primera nota.", "hands": [{"l": "Pulgar en Re, sin mover la mano", "f": "D4:1 Eb4:2 F4:3 G4:4"}]}, {"id": "S21", "w": 9, "title": "The Entertainer", "skill": "Ragtime", "bpm": 76, "meter": 2, "seq": "r:1.5 D4:0.25 D#4:0.25 E4:0.25 C5:0.5 E4:0.25 C5:0.5 E4:0.25 C5:1.5 C5:0.25 D5:0.25 D#5:0.25 E5:0.25 C5:0.25 D5:0.25 E5:0.5 B4:0.25 D5:0.5 C5:1.5 D4:0.25 D#4:0.25 E4:0.25 C5:0.5 E4:0.25 C5:0.5 E4:0.25 C5:2.25", "tip": "Ragtime de Scott Joplin (1902). Saltos rápidos entre el Mi y el Do agudo: empieza al 50% en modo Práctica.", "hands": [{"l": "Abajo: Re, Re♯ y Mi con 1, 2 y 1", "f": "D4:1 D#4:2 E4:1"}, {"l": "Salto al Do agudo con el 5", "f": "E4:1 C5:5"}, {"l": "Arriba: desde Si", "f": "B4:1 C5:2 D5:3 D#5:4 E5:5"}]}, {"id": "S22", "w": 9, "title": "El lago de los cisnes", "skill": "Melodía menor", "bpm": 72, "meter": 4, "seq": "E5:2 A4:0.5 B4:0.5 C5:0.5 D5:0.5 E5:1.5 C5:0.5 E5:1.5 C5:0.5 E5:1.5 A4:0.5 C5:0.5 A4:0.5 F4:0.5 C5:0.5 A4:4", "tip": "El tema del cisne del ballet de Chaikovski (1876), pasado a La menor para que quede en el teclado.", "hands": [{"l": "Posición de La", "f": "A4:1 B4:2 C5:3 D5:4 E5:5"}, {"l": "Final: el pulgar baja a Fa", "f": "F4:1 A4:2 C5:4"}]}, {"id": "S23", "w": 9, "title": "Tocata y fuga en re menor", "skill": "Adornos rápidos", "bpm": 60, "meter": 4, "seq": "A5:0.25 G5:0.25 A5:1.5 r:2 G5:0.25 F5:0.25 E5:0.25 D5:0.25 C#5 D5:2 A4:0.25 G4:0.25 A4:1.5 r:2 E4:0.5 F4:0.5 C#4 D4:2", "tip": "El comienzo de la pieza para órgano atribuida a Bach. El adorno La-Sol-La va muy rápido; luego la frase baja hasta el Re.", "hands": [{"l": "Arriba: adorno con 3, 2 y 3", "f": "C#5:1 D5:2 E5:3 F5:4 G5:1 A5:3"}, {"l": "Abajo", "f": "C#4:1 D4:2 E4:3 F4:4 G4:1 A4:3"}]}, {"id": "S24", "w": 9, "title": "Gymnopédie n.º 1", "skill": "Tempo lento", "bpm": 66, "meter": 3, "seq": "r F#5 A5 G5 F#5 C#5 B4 C#5 D5 A4:3 F#4:3", "tip": "De Erik Satie (1888). Muy lenta y tranquila: deja que cada nota suene entera.", "hands": [{"l": "Arriba: desde Fa♯", "f": "F#5:3 G5:4 A5:5"}, {"l": "Baja la mano: el pulgar termina en Fa♯", "f": "F#4:1 A4:2 B4:3 C#5:4 D5:5"}]}]]);
 for(const l of LEVELS) l.hands=HANDS[LEVELS.indexOf(l)];
 for(const [after,list] of EXTRA_LESSONS){ const i=LEVELS.findIndex(l=>l.title===after); if(i<0) throw new Error("Falta "+after); LEVELS.splice(i+1,0,...list); }
+/* ================= Curso completo (2026-12) =================
+   Plan inspirado en el orden de los métodos Alfred (Adult All-in-One), Faber (Adult Piano Adventures) y los requisitos técnicos del RCM:
+   cada lección son 1 a 3 ejercicios y termina con una canción que usa lo aprendido. Las ids no cambian, así el progreso guardado se mantiene.
+   Campos nuevos: marks "pulso:texto" (dinámica y articulación), ped "inicio-fin" (pedal), sig "6/8" (cifra de compás que se muestra),
+   duración en fracción ("1/3" = tresillo). */
+const LH_DO={l:"Do",f:"C3:5 E3:3 G3:1",chord:true,lh:true}, LH_SOL7={l:"Sol 7",f:"B2:5 F3:2 G3:1",chord:true,lh:true}, LH_FA={l:"Fa",f:"C3:5 F3:2 A3:1",chord:true,lh:true};
+const wz=(bars)=>bars.split(" ").map(c=>({C:"C3 E3+G3 E3+G3",G:"B2 F3+G3 F3+G3",F:"C3 F3+A3 F3+A3",E:"C3+E3+G3:3"}[c])).join(" ");
+const arp6=(bars)=>bars.split(" ").map(c=>{ const v={Am:"A4 C5 E5",C:"G4 C5 E5",D:"F#4 A4 D5",F:"F4 A4 C5",E:"G#4 B4 E5"}[c].split(" "); return [0,1,2,1,2,1].map(i=>v[i]+":0.5").join(" "); }).join(" ");
+const bass6=(bars)=>bars.split(" ").map(c=>({Am:"A3",C:"C3",D:"D3",F:"F3",E:"E3"}[c])+":3").join(" ");
+const shuffle=(bars)=>bars.split(" ").map(c=>{ const [r,f,s]={C:["C3","G3","A3"],F:["F3","C4","D4"],G:["G3","D4","E4"]}[c]; return `${r}+${f} ${r}+${f} ${r}+${s} ${r}+${f}`; }).join(" ");
+const NEW_LEVELS=[
+ /* ---- Ejercicios nuevos ---- */
+ {id:"N1",title:"Intervalos: de la 2.ª a la 5.ª",skill:"Medir distancias",bpm:80,meter:4,
+  seq:"C4 D4 C4:2 C4 E4 C4:2 C4 F4 C4:2 C4 G4 C4:2 G4 F4 G4:2 G4 E4 G4:2 G4 D4 G4:2 G4 C4 G4:2",
+  tip:"Un intervalo es la distancia entre dos notas. De Do a Re hay una 2.ª (la tecla vecina), a Mi una 3.ª (saltas una), a Fa una 4.ª y a Sol una 5.ª. En el pentagrama, una 2.ª va de línea a espacio y una 3.ª de línea a línea: aprende a reconocer la forma y no a leer nota por nota.",hands:[DO_POS]},
+ {id:"N2",title:"Ligado y picado",skill:"Legato y staccato",bpm:76,meter:4,marks:"0:legato 8:staccato",
+  seq:"C4 D4 E4 F4 G4:4 G4:0.5 r:0.5 F4:0.5 r:0.5 E4:0.5 r:0.5 D4:0.5 r:0.5 C4:2 r:2",
+  tip:"Ligado (legato): una nota se une a la siguiente; el dedo sube justo cuando baja el otro. Picado (staccato, un punto sobre la nota): suelta la tecla enseguida, como si quemara, con un rebote de la muñeca. Aquí el picado se ve como una nota corta seguida de silencio.",hands:[DO_POS]},
+ {id:"N3",title:"Fuerte y suave",skill:"Dinámica f y p",bpm:84,meter:4,marks:"0:f 8:p 16:f 24:p",
+  seq:"C4 E4 G4 E4 C4:4 C4 E4 G4 E4 C4:4 G4 F4 E4 D4 C4:4 G4 F4 E4 D4 C4:4",
+  tip:"f (forte) es fuerte: deja caer el peso del brazo. p (piano) es suave: toca desde muy cerca de la tecla. Toca cada frase fuerte y repítela suave, como un eco. Si tu teclado tiene sensibilidad al tacto (Touch Response) lo vas a escuchar; si no la tiene, practica igual el gesto: lo necesitarás en un piano.",hands:[DO_POS]},
+ {id:"N4",title:"Anacrusa",skill:"Empezar antes del uno",bpm:84,meter:4,pickup:1,
+  seq:"C4 E4 E4 F4 G4 E4:2 r C4 D4 D4 E4 F4 D4:2 r C4 E4 G4 F4 D4 C4:3",
+  tip:"Muchas canciones empiezan antes del primer tiempo fuerte: eso es una anacrusa. Cuenta «3, 4» y toca el Do en el 4; el compás completo empieza en la nota siguiente. El último compás es más corto: junto con la anacrusa suma un compás entero.",hands:[DO_POS]},
+ {id:"N5",title:"Crescendo y diminuendo",skill:"Subir y bajar el volumen",bpm:80,meter:4,marks:"0:p 0.1:cresc. 6:f 8:dim. 12:p",
+  seq:"C4 D4 E4 F4 G4:2 G4:2 G4 F4 E4 D4 C4:4",
+  tip:"cresc. (crescendo, un ángulo que se abre) es ir de suave a fuerte poco a poco; dim. (diminuendo) es volver a lo suave. Sube creciendo hasta el Sol y baja apagando el sonido, como una ola.",hands:[DO_POS]},
+ {id:"N6",title:"La armadura de Sol",skill:"Fa siempre sostenido",bpm:84,meter:4,
+  seq:"G4 A4 B4 C5 D5:4 D5 C5 B4 A4 G4:4 B4 A4 G4 F#4 G4:4",
+  tip:"La armadura es el sostenido o bemol que aparece al comienzo de cada pentagrama. En Sol mayor hay un ♯ en la línea del Fa: todos los Fa de la pieza son Fa♯ aunque la nota no lo diga. Al final, el pulgar baja al Fa♯ y vuelve al Sol.",hands:[{l:"Posición de Sol",f:"G4:1 A4:2 B4:3 C5:4 D5:5"},{l:"Final: el pulgar baja al Fa♯",f:"F#4:1 G4:2 A4:3 B4:4"}]},
+ {id:"N7",title:"Mayor y menor",skill:"La tercera baja",bpm:70,meter:4,
+  seq:"C4+E4+G4:2 C4+Eb4+G4:2 D4+F#4+A4:2 D4+F4+A4:2 E4+G#4+B4:2 E4+G4+B4:2 C4+E4+G4:4",
+  tip:"Para pasar de un acorde mayor a uno menor, baja la nota del medio medio tono: Do → Do menor (Mi♭), Re → Re menor (Fa), Mi → Mi menor (Sol). Escucha la diferencia: el mayor suena alegre y el menor, triste.",hands:[{l:"Mayor: 1, 3 y 5",f:"C4:1 E4:3 G4:5",chord:true},{l:"Menor: el 3 baja medio tono",f:"C4:1 Eb4:3 G4:5",chord:true}]},
+ {id:"N8",title:"Inversiones del acorde de Do",skill:"Fundamental, 1.ª y 2.ª",bpm:72,meter:4,
+  seq:"C4+E4+G4:2 E4+G4+C5:2 G4+C5+E5:2 E4+G4+C5:2 C4+E4+G4:4 C4 E4 G4 E4 G4 C5 G4 C5 E5 C5 G4 E4 C4:4",
+  tip:"Las mismas tres notas en otro orden siguen siendo Do: posición fundamental (Do abajo), primera inversión (Mi abajo) y segunda inversión (Sol abajo). Las inversiones sirven para pasar de un acorde a otro moviendo poco la mano.",hands:[{l:"Fundamental",f:"C4:1 E4:3 G4:5",chord:true},{l:"1.ª inversión",f:"E4:1 G4:2 C5:5",chord:true},{l:"2.ª inversión",f:"G4:1 C5:3 E5:5",chord:true}]},
+ {id:"N9",title:"Acorde de Sol 7",skill:"I, IV y V7",bpm:72,meter:4,seq:"",
+  seqL:"C3+E3+G3:4 B2+F3+G3:4 C3+E3+G3:4 B2+F3+G3:4 C3+F3+A3:4 C3+E3+G3:4 B2+F3+G3:4 C3+E3+G3:4",
+  tip:"Sol 7 (Sol, Si, Re y Fa) es el acorde que «pide» volver a Do. Con la izquierda se toca simplificado: Si (5), Fa (2) y Sol (1). Desde Do: el meñique baja medio tono al Si, el Fa lo toma el dedo 2 y el pulgar se queda en Sol. Do, Fa y Sol 7 son los acordes I, IV y V7: con ellos se acompañan cientos de canciones.",hands:[LH_DO,LH_SOL7,LH_FA]},
+ {id:"N10",title:"Tresillos",skill:"Tres por tiempo",bpm:72,meter:4,
+  seq:"C4 D4 E4 F4 C4:1/3 D4:1/3 E4:1/3 F4:1/3 E4:1/3 D4:1/3 C4:2 C4:1/3 E4:1/3 G4:1/3 E4:1/3 C4:1/3 E4:1/3 G4 E4 C4:4",
+  tip:"Un tresillo mete tres notas parejas en un tiempo: «tri-o-la, tri-o-la». Primero cuatro negras para sentir el pulso y después los tresillos sobre el mismo pulso. Empieza al 50%.",hands:[DO_POS]},
+ {id:"N11",title:"Síncopa",skill:"Acento a contratiempo",bpm:76,meter:4,
+  seq:"C4:0.5 D4 D4:0.5 E4:2 E4:0.5 F4 F4:0.5 G4:2 G4:0.5 F4 E4:0.5 D4:0.5 E4 D4:0.5 C4:4",
+  tip:"En la síncopa la nota larga empieza entre dos tiempos: «ti-TAA-ti». Cuenta «1 y 2 y» en voz alta: la nota del medio empieza en el «y» del 1 y dura hasta el «y» del 2. Es el ritmo del ragtime y de casi toda la música latina.",hands:[DO_POS]},
+ {id:"N12",title:"La escala de blues",skill:"Nota azul",bpm:84,meter:4,
+  seq:"C4 Eb4 F4 F#4 G4 Bb4 C5:2 C5 Bb4 G4 F#4 F4 Eb4 C4:2",
+  tip:"La escala de blues de Do: Do, Mi♭, Fa, Fa♯, Sol, Si♭ y Do. El Fa♯ es la «nota azul» que le da el sabor. El pulgar pasa por debajo para tocar el Fa.",hands:[{l:"Escala de blues de Do",f:"C4:1 Eb4:2 F4:1 F#4:2 G4:3 Bb4:4 C5:5"}]},
+ {id:"N13",title:"Los doce compases",skill:"Bajo de blues",bpm:96,meter:4,seq:"",
+  seqL:shuffle("C C C C F F C C G F C C"),
+  tip:"El blues de doce compases: 4 de Do, 2 de Fa, 2 de Do, 1 de Sol, 1 de Fa y 2 de Do. La izquierda toca el ritmo «quinta-sexta» del rock and roll: el pulgar sube un tono en el tercer tiempo. Cuando lo domines, tócalo con swing: cada pulso «laaar-go, cor-to».",hands:[{l:"Do",f:"C3:5 G3:2 A3:1",lh:true},{l:"Fa",f:"F3:5 C4:2 D4:1",lh:true},{l:"Sol",f:"G3:5 D4:2 E4:1",lh:true}]},
+ {id:"N14",title:"Seis por ocho",skill:"Dos pulsos de a tres",bpm:84,meter:3,sig:"6/8",
+  seq:"C4:1.5 E4:1.5 G4:1.5 E4:1.5 C4 D4:0.5 E4 F4:0.5 G4:3 G4 F4:0.5 E4 D4:0.5 C4:3",
+  tip:"En 6/8 caben seis corcheas por compás, agrupadas de a tres: «UN-dos-tres CUA-tro-cin-co». Se siente en dos pulsos largos, como una barca que se mece. La figura más común es negra + corchea: «laaar-go, cor-to».",hands:[DO_POS]},
+ {id:"N15",title:"El pedal",skill:"Pedal directo",bpm:66,meter:4,ped:"0-3.75 4-7.75 8-11.75 12-16",
+  seq:"C4+E4+G4:4 F4+A4+C5:4 G4+B4+D5:4 C4+E4+G4:4",
+  tip:"El pedal derecho mantiene sonando las notas aunque levantes los dedos. Tu Yamaha PSR-E tiene atrás la entrada SUSTAIN: enchufa ahí un pedal interruptor (por ejemplo, Yamaha FC4A o FC5) antes de encender el teclado. «Ped.» marca cuándo pisar y «*» cuándo soltar: pisa junto con el acorde y suelta justo antes del siguiente.",hands:[{l:"Do",f:"C4:1 E4:3 G4:5",chord:true},{l:"Fa",f:"F4:1 A4:3 C5:5",chord:true},{l:"Sol",f:"G4:1 B4:3 D5:5",chord:true}]},
+ {id:"N16",title:"Pedal ligado",skill:"Pedal sincopado",bpm:72,meter:4,ped:"0.25-4 4.25-8 8.25-12 12.25-16",
+  seq:"E4 G4 C5 G4 F4 A4 C5 A4 D4 G4 B4 G4 E4 G4 C5:2",seqL:"C3:4 F3:4 G3:4 C3:4",
+  tip:"Así se usa el pedal casi siempre: toca la nota nueva del bajo y, justo después, levanta el pedal y vuelve a pisarlo. Las notas quedan unidas sin mezclar un acorde con el siguiente. Usa «Escuchar cómo suena» para oír la diferencia.",hands:[{l:"Bajos",f:"C3:5 F3:2 G3:1",lh:true},{l:"Do",f:"E4:1 G4:2 C5:4"},{l:"Fa",f:"F4:1 A4:2 C5:4"},{l:"Sol",f:"D4:1 G4:2 B4:4"}]},
+ {id:"N17",title:"Adornos",skill:"Mordente y trino",bpm:66,meter:4,
+  seq:"C4:0.25 D4:0.25 C4:1.5 E4:0.25 F4:0.25 E4:1.5 E4:0.25 F4:0.25 E4:0.25 F4:0.25 E4:0.25 F4:0.25 E4:0.25 D4:0.25 C4:2 G4:0.25 F4:0.25 G4:1.5 E4:0.25 F4:0.25 E4:1.5 C4:4",
+  tip:"Los adornos decoran una nota. El mordente es nota-vecina-nota muy rápido; el trino alterna dos notas vecinas varias veces. Tócalos con dedos ligeros, sin levantarlos, y primero al 50%.",hands:[DO_POS]},
+ {id:"N18",title:"La menor armónica",skill:"Sol sostenido",bpm:84,meter:4,
+  seq:"A4 B4 C5 D5 E5 F5 G#5 A5 G#5 F5 E5 D5 C5 B4 A4:2",
+  tip:"La escala menor armónica sube la 7.ª nota medio tono: en La menor, el Sol pasa a Sol♯. Ese salto entre Fa y Sol♯ le da un sonido antiguo y crea el acorde de Mi mayor, que lleva con fuerza de vuelta a La menor.",hands:[{l:"Primero 1, 2 y 3",f:"A4:1 B4:2 C5:3"},{l:"El pulgar pasa a Re",f:"D5:1 E5:2 F5:3 G#5:4 A5:5"}]},
+ {id:"N19",title:"Cadencia en Do",skill:"I, IV, I, V7, I",bpm:72,meter:4,
+  seq:"C4+E4+G4:4 C4+F4+A4:4 C4+E4+G4:4 B3+F4+G4:4 C4+E4+G4:4",seqL:"C3:4 F3:4 C3:4 G3:4 C3:4",
+  tip:"Una cadencia es el final de una frase musical. Esta es la más usada: Do, Fa, Do, Sol 7 y Do. La derecha casi no se mueve gracias a las inversiones y la izquierda toca la nota que da nombre a cada acorde.",hands:[{l:"Bajos",f:"C3:5 F3:2 G3:1",lh:true},{l:"Do",f:"C4:1 E4:3 G4:5",chord:true},{l:"Fa",f:"C4:1 F4:3 A4:5",chord:true},{l:"Sol 7",f:"B3:1 F4:4 G4:5",chord:true}]},
+ {id:"N20",title:"Cadencia en Sol",skill:"Transportar acordes",bpm:72,meter:4,
+  seq:"G4+B4+D5:4 G4+C5+E5:4 G4+B4+D5:4 F#4+C5+D5:4 G4+B4+D5:4",seqL:"G3:4 C3:4 G3:4 D3:4 G3:4",
+  tip:"La misma cadencia en Sol mayor: Sol, Do, Sol, Re 7 y Sol. Es la misma forma de mano, solo que más arriba; el Re 7 lleva Fa♯.",hands:[{l:"Bajos",f:"C3:5 D3:4 G3:1",lh:true},{l:"Sol",f:"G4:1 B4:3 D5:5",chord:true},{l:"Do",f:"G4:1 C5:3 E5:5",chord:true},{l:"Re 7",f:"F#4:1 C5:4 D5:5",chord:true}]},
+ {id:"N21",title:"Los acordes de la escala",skill:"Grados I a VII",bpm:76,meter:4,
+  seq:"C4+E4+G4 D4+F4+A4 E4+G4+B4 F4+A4+C5 G4+B4+D5 A4+C5+E5 B4+D5+F5 C5+E5+G5 C4+E4+G4:2 A4+C5+E5:2 F4+A4+C5:2 G4+B4+D5:2",
+  tip:"Cada nota de la escala tiene su acorde: I Do, ii Re menor, iii Mi menor, IV Fa, V Sol, vi La menor y vii° Si disminuido. Los mayores son I, IV y V; los menores, ii, iii y vi. Al final, la vuelta I–vi–IV–V que suena en tantas canciones.",hands:[{l:"La misma forma 1-3-5 que sube",f:"C4:1 E4:3 G4:5",chord:true}]},
+ {id:"N22",title:"Transportar",skill:"Misma melodía, otra tonalidad",bpm:84,meter:4,
+  seq:"E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:0.5 D4:2 B4 B4 C5 D5 D5 C5 B4 A4 G4 G4 A4 B4 B4:1.5 A4:0.5 A4:2 A4 A4 Bb4 C5 C5 Bb4 A4 G4 F4 F4 G4 A4 A4:1.5 G4:0.5 G4:2",
+  tip:"Transportar es tocar la misma melodía desde otra nota. La Oda a la alegría en Do, en Sol y en Fa: mismos dedos y mismos saltos, solo cambia la posición. En Fa, el dedo 4 toca el Si♭.",hands:[DO_POS,{l:"En Sol",f:"G4:1 A4:2 B4:3 C5:4 D5:5"},{l:"En Fa",f:"F4:1 G4:2 A4:3 Bb4:4 C5:5"}]},
+ /* ---- Canciones nuevas (dominio público) ---- */
+ {id:"C1",title:"La luna (primera parte)",skill:"Do, Re y Mi",bpm:88,meter:4,
+  seq:"C4 C4 C4 D4 E4:2 D4:2 C4 E4 D4 D4 C4:4 C4 C4 C4 D4 E4:2 D4:2 C4 E4 D4 D4 C4:4",
+  tip:"El comienzo de la canción francesa tradicional «Au clair de la lune», solo con Do, Re y Mi. Las blancas duran dos tiempos y la redonda cuatro: no sueltes antes.",hands:[{l:"Dedos 1, 2 y 3",f:"C4:1 D4:2 E4:3 F4:4 G4:5",use:"C4 D4 E4"}]},
+ {id:"C2",title:"Hänschen klein",skill:"Terceras y grados",bpm:96,meter:4,
+  seq:"G4 E4 E4:2 F4 D4 D4:2 C4 D4 E4 F4 G4 G4 G4:2 G4 E4 E4:2 F4 D4 D4:2 C4 E4 G4 G4 C4:4 D4 D4 D4 D4 D4 E4 F4:2 E4 E4 E4 E4 E4 F4 G4:2 G4 E4 E4:2 F4 D4 D4:2 C4 E4 G4 G4 C4:4",
+  tip:"Canción infantil alemana tradicional (en inglés, «Lightly Row»). Baja en terceras, Sol-Mi y Fa-Re, y sube por grados. Todo en posición de Do.",hands:[DO_POS]},
+ {id:"C3",title:"Oda a la alegría con la izquierda",skill:"Melodía zurda",bpm:84,meter:4,seq:"",
+  seqL:"E3 E3 F3 G3 G3 F3 E3 D3 C3 C3 D3 E3 E3:1.5 D3:0.5 D3:2 E3 E3 F3 G3 G3 F3 E3 D3 C3 C3 D3 E3 D3:1.5 C3:0.5 C3:2",
+  tip:"La melodía de Beethoven con la mano izquierda, en clave de fa. Ahora el pulgar toca el Sol y el meñique el Do: el dedo 3 empieza en el Mi.",hands:[LH_C]},
+ {id:"C4",title:"El puente de Londres a dos manos",skill:"Bajo Do y Sol",bpm:96,meter:4,
+  seq:"G4:1.5 A4:0.5 G4 F4 E4 F4 G4:2 D4 E4 F4:2 E4 F4 G4:2 G4:1.5 A4:0.5 G4 F4 E4 F4 G4:2 D4:2 G4:2 E4 C4:3",
+  seqL:"C3:4 C3:4 G3:4 C3:4 C3:4 C3:4 G3:4 C3:4",
+  tip:"La ronda inglesa tradicional con un bajo: Do casi siempre y Sol cuando la melodía pasa por el Re. La izquierda toca una nota larga por compás.",hands:[{l:"Do y Sol",f:"C3:5 G3:1",lh:true},{l:"Derecha: el meñique se estira al La",f:"C4:1 D4:2 E4:3 G4:4 A4:5"}]},
+ {id:"C5",title:"Noche de paz a dos manos",skill:"Vals con bajo",bpm:80,meter:3,
+  seq:"G4:1.5 A4:0.5 G4 E4:3 G4:1.5 A4:0.5 G4 E4:3 D5:2 D5 B4:3 C5:2 C5 G4:3 A4:2 A4 C5:1.5 B4:0.5 A4 G4:1.5 A4:0.5 G4 E4:3 A4:2 A4 C5:1.5 B4:0.5 A4 G4:1.5 A4:0.5 G4 E4:3 D5:2 D5 F5:1.5 D5:0.5 B4 C5:3 E5:3 C5:1.5 G4:0.5 E4 G4:1.5 F4:0.5 D4 C4:3",
+  seqL:wz("C C C C G G C C F F C C F F C C G G C C C G E"),
+  tip:"El villancico de 1818 con el «um-pa-pa» del vals en la izquierda: bajo en el 1 y acorde suave en el 2 y el 3. Los acordes son Do, Sol 7 y Fa.",hands:[{l:"Do",f:"C3:5 E3:3 G3:1",lh:true},{l:"Sol 7",f:"B2:5 F3:2 G3:1",lh:true},{l:"Fa",f:"C3:5 F3:2 A3:1",lh:true},{l:"Derecha",f:"D4:1 E4:2 G4:3 A4:4 C5:5"}]},
+ {id:"C6",title:"Sinfonía «La sorpresa»",skill:"Dinámica",bpm:96,meter:4,marks:"0:p 16:pp 31:ff",
+  seq:"C5 C5 E5 E5 G5 G5 E5:2 F5 F5 D5 D5 B4 B4 G4:2 C5 C5 E5 E5 G5 G5 E5:2 F5 F5 D5 D5 B4 B4 G4 G4+B4+D5",
+  tip:"El tema del Andante de la Sinfonía n.º 94 de Haydn (1791), simplificado. Toca la primera vez suave (p), la repetición muy suave (pp)… y el acorde final muy fuerte (ff): es la «sorpresa» que despertaba al público.",hands:[{l:"Posición de Do aguda",f:"C5:1 D5:2 E5:3 F5:4 G5:5"},{l:"Al bajar, la mano se corre",f:"G4:1 B4:2 D5:3 F5:5"}]},
+ {id:"C7",title:"El buen rey Wenceslao",skill:"Re mayor",bpm:100,meter:4,
+  seq:"D5 D5 D5 E5 D5 D5 A4:2 B4 A4 B4 C#5 D5:2 D5:2 D5 D5 D5 E5 D5 D5 A4:2 B4 A4 B4 C#5 D5:2 D5:2 A5 G5 F#5 E5 F#5 E5 D5:2 B4 A4 B4 C#5 D5:2 D5:2 A4 A4 B4 C#5 D5 D5 E5:2 A5 G5 F#5 E5 D5:2 G5:2 D5:4",
+  tip:"Villancico inglés («Good King Wenceslas») con melodía medieval de 1582. Está en Re mayor: Fa♯ y Do♯. La mano cambia entre la posición de La y la de Re.",hands:[{l:"Posición de La",f:"A4:1 B4:2 C#5:3 D5:4 E5:5"},{l:"Posición de Re",f:"D5:1 E5:2 F#5:3 G5:4 A5:5"}]},
+ {id:"C8",title:"La casa del sol naciente (acompañamiento)",skill:"Acordes menores",bpm:72,meter:3,sig:"6/8",
+  seq:arp6("Am C D F Am C E E Am C D F Am E Am Am"),seqL:bass6("Am C D F Am C E E Am C D F Am E Am Am"),
+  tip:"Canción tradicional estadounidense. Aquí va el acompañamiento en 6/8: La menor, Do, Re, Fa y Mi, con el acorde partido en la derecha y el bajo en la izquierda. Puedes cantar la melodía encima.",hands:[{l:"Bajos",f:"C3:5 D3:4 E3:3 F3:2 A3:1",lh:true},{l:"La menor",f:"A4:1 C5:2 E5:4"},{l:"Do",f:"G4:1 C5:2 E5:4"},{l:"Re",f:"F#4:1 A4:2 D5:4"},{l:"Fa",f:"F4:1 A4:2 C5:4"},{l:"Mi",f:"G#4:1 B4:2 E5:4"}]},
+ {id:"C9",title:"¡Oh! Susana",skill:"Do y Sol 7",bpm:100,meter:4,pickup:1,
+  seq:"C4:0.5 D4:0.5 E4 G4 G4:1.5 A4:0.5 G4 E4 C4:1.5 D4:0.5 E4 E4 D4 C4 D4:3 C4:0.5 D4:0.5 E4 G4 G4:1.5 A4:0.5 G4 E4 C4:1.5 D4:0.5 E4 E4 D4 D4 C4:3",
+  seqL:"r C3+E3+G3:4 C3+E3+G3:4 C3+E3+G3:4 B2+F3+G3:4 C3+E3+G3:4 C3+E3+G3:4 B2+F3+G3:4 C3+E3+G3:3",
+  tip:"Canción de Stephen Foster (1848). La derecha toca la melodía y la izquierda solo dos acordes: Do y Sol 7. Prepara el Sol 7 un tiempo antes.",hands:[LH_DO,LH_SOL7,{l:"Derecha: el meñique se estira al La",f:"C4:1 D4:2 E4:3 G4:4 A4:5"}]},
+ {id:"C10",title:"Sonata facile",skill:"Bajo Alberti",bpm:72,meter:4,
+  seq:"C5:2 E5 G5 B4:1.5 C5:0.25 D5:0.25 C5:2 C5:2 E5 G5 B4:1.5 C5:0.25 D5:0.25 C5:2",
+  seqL:"C3:0.5 G3:0.5 E3:0.5 G3:0.5 C3:0.5 G3:0.5 E3:0.5 G3:0.5 D3:0.5 G3:0.5 F3:0.5 G3:0.5 C3:0.5 G3:0.5 E3:0.5 G3:0.5 C3:0.5 G3:0.5 E3:0.5 G3:0.5 C3:0.5 G3:0.5 E3:0.5 G3:0.5 D3:0.5 G3:0.5 F3:0.5 G3:0.5 C3:0.5 G3:0.5 E3:0.5 G3:0.5",
+  tip:"Los dos primeros compases de la Sonata en Do mayor K. 545 de Mozart (1788), dos veces. La izquierda toca el bajo Alberti (abajo, arriba, medio, arriba) suave y parejo; la derecha canta por encima.",hands:[{l:"Alberti de Do",f:"C3:5 E3:3 G3:1",lh:true},{l:"Alberti de Sol",f:"D3:5 F3:3 G3:1",lh:true},{l:"Derecha",f:"B4:1 C5:2 D5:3 E5:3 G5:5"}]},
+ {id:"C11",title:"Blues en Do",skill:"Doce compases",bpm:96,meter:4,
+  seq:"C4:0.5 Eb4:0.5 E4 G4 r A4 G4 E4 C4 C4:0.5 Eb4:0.5 E4 G4 r Bb4 A4 G4 E4 F4:0.5 Ab4:0.5 A4 C5 r D5 C5 A4 F4 C4:0.5 Eb4:0.5 E4 G4 r A4 G4 E4 C4 G4:0.5 Bb4:0.5 B4 D5 r C5 A4 F4 Eb4 C4:0.5 Eb4:0.5 E4 G4 Bb4 C5:4",
+  seqL:"C3+G3:4 C3+G3:4 C3+G3:4 C3+G3:4 F3+C4:4 F3+C4:4 C3+G3:4 C3+G3:4 G3+D4:4 F3+C4:4 C3+G3:4 C3+G3:4",
+  tip:"Un blues de doce compases escrito para este curso, con notas de la escala de blues (Mi♭, La♭ y Si♭) sobre los acordes Do, Fa y Sol. Cuando te salga, toca la izquierda con el bajo de la lección anterior.",hands:[{l:"Do",f:"C3:5 G3:1",lh:true},{l:"Fa",f:"F3:5 C4:1",lh:true},{l:"Sol",f:"G3:5 D4:1",lh:true},{l:"Derecha",f:"C4:1 Eb4:2 E4:2 G4:3 A4:4 Bb4:5"}]},
+ {id:"C12",title:"Canon de Pachelbel a dos manos",skill:"Progresión famosa",bpm:66,meter:4,
+  seq:"E5:2 D5:2 C5:2 B4:2 A4:2 G4:2 A4:2 B4:2 C5:2 B4:2 A4:2 G4:2 F4:2 E4:2 F4:2 G4:2 E5:4",
+  seqL:"C3:2 G3:2 A3:2 E3:2 F3:2 C3:2 F3:2 G3:2 C3:2 G3:2 A3:2 E3:2 F3:2 C3:2 F3:2 G3:2 C3:4",
+  tip:"El bajo del Canon (hacia 1700) pasado a Do: I–V–vi–iii–IV–I–IV–V. Es la progresión que más se ha copiado en la música popular. Mientras la izquierda baja y sube, la derecha baja por grados.",hands:[{l:"Bajos",f:"C3:5 E3:4 F3:3 G3:2 A3:1",lh:true},{l:"Derecha",f:"F4:1 G4:2 A4:3 B4:4 C5:5"}]}
+];
+const FINGER_NEW={
+  N6:{R:"12345 54321 43212"},
+  N12:{R:"1212345 5432121"},
+  N18:{R:"12312345 4321321"},
+  C1:{R:"11123 21 3221 11123 21 3221"},
+  C4:{R:"4543234 123 234 4543234 2531"},
+  C5:{R:"3431 3431 553 441 22432 3431 22432 3431 33531 242535421"},
+  C6:{R:"1133553 5533221 1133553 5533221 124"},
+  C7:{R:"4445441 212344 4445441 212344 5432321 212344 1123445 5432141"},
+  C9:{R:"123445431233212 123445431233221"},
+  C10:{R:"135 1232 135 1232"},
+  C12:{R:"54321234 54321234 5"},
+  N7:{R:"135 135 135 135 135 135 135"},
+  N21:{R:"135 135 135 135 135 135 135 135 135 135 135 135"},
+  C8:{R:"124242 124242 124242 124242 124242 124242 124242 124242 124242 124242 124242 124242 124242 124242 124242 124242"},
+  C11:{R:"1234 5431 1234 5432 1234 5431 1234 5431 1235 4321 12312 3"}
+};
+LEVELS.push(...NEW_LEVELS);
+
+/* El curso: unidades (mundos) → lecciones → ejercicios y su canción. «extra» son canciones de repaso del mismo nivel. */
+const CURSO=[
+ {id:1,name:"Primeros pasos",desc:"El Do central, los dedos 1, 2 y 3, el pulso, las figuras y los silencios.",lessons:[
+  ["El Do central",["L1","L2","L3"],"L4"],
+  ["Figuras y silencios",["E1","E2","E3"],"C1"]]},
+ {id:2,name:"Cinco dedos",desc:"Posición de Do, intervalos, corcheas, frases, ligado, picado y dinámica.",lessons:[
+  ["Posición de Do",["L5","E4","E5"],"L19"],
+  ["Intervalos",["L6","N1"],"C2"],
+  ["Corcheas y frases",["E6","E7"],"L7"],
+  ["Ligado, picado, fuerte y suave",["N2","N3"],"S3",["L20"]]]},
+ {id:11,name:"Mano izquierda",desc:"La clave de fa y la posición de Do grave con la izquierda.",lessons:[
+  ["La izquierda en Do",["H1","H2","H8"],"H10"],
+  ["Saltos y corcheas zurdas",["H3","H9"],"C3"]]},
+ {id:12,name:"Dos manos",desc:"Primero se turnan, después tocan juntas: melodía en la derecha y bajo en la izquierda.",lessons:[
+  ["Manos que se turnan",["B1","B2"],"B9"],
+  ["Melodía y bajo",["B3"],"B8"],
+  ["El bajo cambia",["B4"],"C4"]]},
+ {id:3,name:"Mover la mano",desc:"Posición de Sol, abrir la mano, anacrusa, puntillo, compás de 3 y crescendo.",lessons:[
+  ["Posición de Sol",["L8","E8"],"S1"],
+  ["Abrir la mano",["E9"],"L9",["S12","S2"]],
+  ["Anacrusa y puntillo",["N4","E21"],"L17",["S6","L26"]],
+  ["Compás de 3",["E20"],"S5",["S7"]],
+  ["Crescendo y diminuendo",["N5"],"C6"]]},
+ {id:14,name:"La escala",desc:"Paso del pulgar, escala de Do con cada mano y juntas, y la escala menor natural.",lessons:[
+  ["Paso del pulgar",["L10","E10"],"S17"],
+  ["La escala con las dos manos",["H4","B6","B7"],"L25"],
+  ["La menor natural",["E11"],"S22"]]},
+ {id:4,name:"Teclas negras",desc:"Sostenidos, bemoles, medio tono y las tonalidades de Sol, Fa y Re mayor con su armadura.",lessons:[
+  ["Sostenidos y bemoles",["E12","E13"],"L18",["L28"]],
+  ["Sol mayor y su armadura",["L11","N6","H13"],"S15"],
+  ["Fa mayor",["L12","H7"],"L13",["L21","S14","S4","S16"]],
+  ["Re mayor",["E14"],"C7"]]},
+ {id:5,name:"Acordes",desc:"Tríadas mayores y menores, los acordes I, IV y V, inversiones y el acorde de séptima.",lessons:[
+  ["Tríadas mayores",["L14","E15","H5"],"B5"],
+  ["Acordes menores",["E16","N7"],"C8"],
+  ["Acordes principales",["L15","H12"],"B11"],
+  ["Inversiones",["L16","N8","E19"],"B13",["B15"]],
+  ["Acorde de séptima",["N9"],"C9"]]},
+ {id:15,name:"Acompañar",desc:"Patrones de acompañamiento: acordes con ritmo, vals, bajo Alberti, arpegios y tresillos.",lessons:[
+  ["Acordes con ritmo",["E18"],"B12"],
+  ["Vals: um-pa-pa",["H6","B10"],"C5"],
+  ["Bajo Alberti",["H11","E17"],"C10"],
+  ["Arpegios y tresillos",["N10","H14"],"S19"]]},
+ {id:10,name:"Ritmo",desc:"Contratiempo, síncopa, semicorcheas, blues y el compás de 6/8.",lessons:[
+  ["Contratiempo y síncopa",["E22","N11"],"S21",["S20"]],
+  ["Semicorcheas",["E23"],"S11",["L27"]],
+  ["Blues",["N12","N13"],"C11"],
+  ["Seis por ocho",["N14"],"S13"]]},
+ {id:16,name:"Lectura y expresión",desc:"Notas agudas, lectura a primera vista, el pedal y los adornos.",lessons:[
+  ["Notas agudas y octavas",["E24","E25"],"S9",["S18"]],
+  ["Lectura a primera vista",["E26"],"S8"],
+  ["El pedal",["N15","N16"],"S24",["L24"]],
+  ["Adornos",["N17"],"S23"]]},
+ {id:17,name:"Armonía",desc:"Menor armónica, cadencias, los acordes de la escala y transportar.",lessons:[
+  ["La menor armónica",["N18"],"L23",["S10"]],
+  ["Cadencias",["N19","N20"],"B14"],
+  ["Los acordes de la escala",["N21"],"C12"],
+  ["Transportar",["N22"],"L22"]]}
+];
+{ const byId=new Map(LEVELS.map(l=>[l.id,l])), used=new Set(), out=[]; let ln=0;
+  const take=(id,w,lesson,kind)=>{ const l=byId.get(id); if(!l) throw new Error("Curso: falta "+id); if(used.has(id)) throw new Error("Curso: repetido "+id);
+    used.add(id); l.w=w; l.lesson=lesson; l.isSong=kind!=="ex"; l.extra=kind==="extra"; delete l.req; out.push(l); };
+  for(const u of CURSO) for(const [name,ex,song,extra] of u.lessons){ const lesson={n:++ln,name};
+    ex.forEach(id=>take(id,u.id,lesson,"ex")); take(song,u.id,lesson,"song"); (extra||[]).forEach(id=>take(id,u.id,lesson,"extra")); }
+  const rest=LEVELS.filter(l=>!used.has(l.id)); rest.forEach(l=>{ l.w=18; l.isSong=true; });
+  LEVELS.length=0; LEVELS.push(...out,...rest);
+  WORLDS.length=0; WORLDS.push(...CURSO.map(({id,name,desc})=>({id,name,desc})));
+  if(rest.length) WORLDS.push({id:18,name:"Repertorio",desc:"Más canciones para tocar cuando quieras."});
+  WORLDS.push({id:13,name:"Mis canciones",desc:"Tus propias canciones: sube una partitura digital o escribe las notas. Se guardan solo en este dispositivo."});
+}
 LEVELS.forEach((l,i)=>{ l.idx=i; l.num=i+1; l.pickup=l.pickup||0; });
 let LOW=60; const HIGH=84;
 const PC_COLORS={C:"#ef4444",D:"#f97316",E:"#eab308",F:"#22c55e",G:"#14b8a6",A:"#3b82f6",B:"#a855f7"};
@@ -778,20 +991,34 @@ function parsePitch(s){
   const acc=m[2]==="#"?1:m[2]==="b"?-1:0;
   return {midi:12*(+m[3]+1)+base+acc, letter:m[1], acc:m[2]};
 }
+// Duración en pulsos: "0.5", o una fracción como "1/3" (tresillo).
+const fracNum=s=>{ const [a,b]=s.split("/"); return b?(+a)/(+b):parseFloat(a); };
 function parseSeq(str){
   let beat=0; const notes=[], rests=[];
   for(const tok of str.trim().split(/\s+/)){
     if(tok==="|"||!tok)continue;
-    const [p,d]=tok.split(":"); const dur=d?parseFloat(d):1;
+    const [p,d]=tok.split(":"); const dur=d?fracNum(d):1;
     if(p!=="r") for(const ps of p.split("+")){ const [pp,h]=ps.split("~"); const hold=h?parseFloat(h):0; notes.push({beat,dur:hold>dur?hold:dur,step:dur,...parsePitch(pp)}); }
     else rests.push({beat,dur});
-    beat+=dur;
+    beat=Math.round((beat+dur)*96)/96; // tresillos y semicorcheas caen justo en el pulso
   }
   return {notes,rests,length:beat};
 }
 LEVELS.forEach(l=>{ const p=parseSeq(l.seq||""); l.notes=p.notes; l.rests=p.seq===""?[]:p.rests; l.length=p.length;
   if(l.seqL){ const q=parseSeq(l.seqL); q.notes.forEach(n=>n.hand="L"); l.notes=[...p.notes,...q.notes].sort((a,b)=>a.beat-b.beat||a.midi-b.midi); l.restsL=q.rests; l.length=Math.max(p.length,q.length); } });
 
+/* Expresión: dinámica, articulación y pedal (campos marks y ped de cada nivel) */
+const DYN_VOL={pp:0.35,p:0.55,mp:0.75,mf:0.9,f:1.15,ff:1.4};
+const DYN_INFO={pp:"muy suave",p:"suave",mp:"medio suave",mf:"medio fuerte",f:"fuerte",ff:"muy fuerte","cresc.":"cada vez más fuerte","dim.":"cada vez más suave",legato:"ligado",staccato:"picado, notas cortas"};
+function marksOf(l){ if(!l) return []; if(!l._marks) l._marks=(l.marks||"").trim().split(/\s+/).filter(Boolean).map(t=>{ const i=t.indexOf(":"); return {beat:+t.slice(0,i),text:t.slice(i+1).replace(/_/g," ")}; }); return l._marks; }
+function pedOf(l){ if(!l) return []; if(!l._ped) l._ped=(l.ped||"").trim().split(/\s+/).filter(Boolean).map(t=>t.split("-").map(Number)); return l._ped; }
+const pedDownAt=(l,beat)=>pedOf(l).some(([a,b])=>beat>=a-1e-6&&beat<b-1e-6);
+// Volumen de la dinámica vigente; con cresc. o dim. sube o baja poco a poco hasta la dinámica siguiente.
+function volAt(l,beat){ let v=1,hp=null;
+  for(const m of marksOf(l)){
+    if(m.beat>beat+1e-6){ if(hp&&DYN_VOL[m.text]!=null){ const t=(beat-hp.beat)/Math.max(0.01,m.beat-hp.beat); return v+(DYN_VOL[m.text]-v)*Math.max(0,Math.min(1,t)); } break; }
+    if(DYN_VOL[m.text]!=null){ v=DYN_VOL[m.text]; hp=null; } else if(m.text==="cresc."||m.text==="dim.") hp=m; }
+  return v; }
 function spelled(midi){ const s=SHARP_SPELL[midi%12]; return {letter:s[0],acc:s[1]||""}; }
 function noteName(letter,acc,midi,mode){
   if(mode==="pc") return PCLABEL[midi]||"";
@@ -806,13 +1033,14 @@ let save={progress:{},view:"fall",staffNames:true,fingers:true,names:"es",anyOct
 try{ const raw=localStorage.getItem(STORE); if(raw) save=Object.assign(save,JSON.parse(raw)); }catch(e){}
 function persist(){ try{ localStorage.setItem(STORE,JSON.stringify(save)); }catch(e){} }
 const starsOf=l=>(save.progress[l.id]?.stars)||0;
-const SONG_WORLDS=new Set([6,7,8,9,13]);
 const MINE=13;
-// Las lecciones agregadas después (id E…) no bloquean el camino de quien ya avanzó: basta con haber superado el nivel anterior o el anterior del camino original.
-const prevCore=l=>{ for(let i=l.idx-1;i>=0;i--) if(!/^[EHB]\d/.test(LEVELS[i].id)) return LEVELS[i]; return null; };
-const unlocked=l=>{ if(save.unlockAll||l.idx===0||SONG_WORLDS.has(l.w)||starsOf(l)>=1) return true;
-  if(l.req) return starsOf(LEVELS.find(x=>x.id===l.req))>=1;
-  const pc=prevCore(l); return starsOf(LEVELS[l.idx-1])>=1 || (!!pc && starsOf(pc)>=1); };
+// Las canciones siempre se pueden tocar. Una lección se abre al superar la lección anterior (sin contar canciones),
+// o si ya hay estrellas en alguna lección posterior (así nadie pierde lo que tenía abierto cuando se agregan lecciones en medio).
+const isLesson=l=>!l.isSong&&!l.custom;
+const unlocked=l=>{ if(save.unlockAll||l.idx===0||l.isSong||l.custom||l.w===MINE||starsOf(l)>=1) return true;
+  for(let i=l.idx-1;i>=0;i--){ const p=LEVELS[i]; if(isLesson(p)){ if(starsOf(p)>=1) return true; break; } }
+  for(let i=l.idx+1;i<LEVELS.length;i++){ const p=LEVELS[i]; if(isLesson(p)&&starsOf(p)>=1) return true; }
+  return false; };
 const CORE=LEVELS.length;
 const coreLevels=()=>LEVELS.slice(0,CORE);
 
@@ -939,6 +1167,7 @@ const FINGERING={
   S23:{R:"323543212 3232312"},
   S24:{R:"3543 434521"}
 };
+Object.assign(FINGERING,FINGER_NEW);
 function combos(k){ const out=[]; const rec=(s,acc)=>{ if(acc.length===k){ out.push(acc); return; } for(let f=s;f<=5;f++) rec(f+1,[...acc,f]); }; rec(1,[]); return out; }
 function fingerLevel(l){
   if(!l||l._fingered===l.notes) return; l._fingered=l.notes;
@@ -1154,15 +1383,15 @@ function audio(){
   if(ac.state==="suspended") ac.resume();
   return ac;
 }
-function playNote(m){
-  const a=audio(); if(!a) return; releaseNote(m,0.03);
+function playNote(m,vel){
+  const a=audio(); if(!a) return; releaseNote(m,0.03); const v=vel||1;
   const f=440*Math.pow(2,(m-69)/12), t=a.currentTime;
   const g=a.createGain(), o1=a.createOscillator(), o2=a.createOscillator(), g2=a.createGain(), lp=a.createBiquadFilter();
   o1.type="triangle"; o1.frequency.value=f; o2.type="sine"; o2.frequency.value=f*2; g2.gain.value=0.22;
   lp.type="lowpass"; lp.frequency.setValueAtTime(Math.min(9000,f*8),t); lp.frequency.exponentialRampToValueAtTime(Math.min(4000,f*3),t+0.6);
   o1.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(master);
-  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.55,t+0.008);
-  g.gain.exponentialRampToValueAtTime(0.22,t+0.35); g.gain.exponentialRampToValueAtTime(0.02,t+3.5);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.55*v,t+0.008);
+  g.gain.exponentialRampToValueAtTime(0.22*v,t+0.35); g.gain.exponentialRampToValueAtTime(0.02,t+3.5);
   o1.start(t); o2.start(t); o1.stop(t+4); o2.stop(t+4);
   voices.set(m,{g,o1,o2});
 }
@@ -1559,10 +1788,11 @@ const game={
 const demoKeys=new Map(); // midi -> segundo en que se suelta
 function demoOff(){ for(const m of demoKeys.keys()){ releaseNote(m); if(!held.has(m)) keyEls[m]?.classList.remove("on"); } demoKeys.clear(); }
 function demoTick(){
-  for(const [m,off] of demoKeys){ if(G.t>=off){ demoKeys.delete(m); releaseNote(m,0.3); if(!held.has(m)) keyEls[m]?.classList.remove("on"); } }
+  const pedal=pedDownAt(G.level,G.t/G.spb);
+  for(const [m,off] of demoKeys){ if(G.t>=off&&!pedal){ demoKeys.delete(m); releaseNote(m,0.3); if(!held.has(m)) keyEls[m]?.classList.remove("on"); } }
   let any=false;
   for(let i=G.ptr;i<G.notes.length;i++){ const n=G.notes[i]; if(n.time>G.t) break; if(n.hit) continue;
-    n.hit=true; n.hitT=n.time; any=true; playNote(n.midi); keyEls[n.midi]?.classList.add("on");
+    n.hit=true; n.hitT=n.time; any=true; playNote(n.midi,volAt(G.level,n.time/G.spb)); keyEls[n.midi]?.classList.add("on");
     demoKeys.set(n.midi,n.time+Math.max(0.12,n.dur*0.92));
     const r=keyRect(n.midi,CW); burst(r.x+r.w/2,CH-4,colorOf(n.letter),6); }
   if(any){ game.pendingGroup(); game.updateHud(); }
@@ -1666,6 +1896,7 @@ function draw(dt){
   // partículas
   for(const p of G.fx){ p.life-=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=500*dt; ctx.globalAlpha=Math.max(0,p.life/0.6); ctx.fillStyle=p.c; ctx.fillRect(p.x-2,p.y-2,4,4); }
   G.fx=G.fx.filter(p=>p.life>0);
+  drawExpr();
   ctx.textAlign="center"; ctx.font="700 18px 'Atkinson Hyperlegible', system-ui, sans-serif";
   for(const p of G.pops){ p.life-=dt; p.y-=40*dt; ctx.globalAlpha=Math.max(0,Math.min(1,p.life/0.5)); ctx.fillStyle=p.c; ctx.fillText(p.text,p.x,p.y); }
   G.pops=G.pops.filter(p=>p.life>0);
@@ -1685,6 +1916,15 @@ function staffGroups(){
   out.sort((a,b)=>a.beat-b.beat);
   G._groups=out; G._groupsFor=G.notes; return out;
 }
+// En la vista de notas que caen, un letrero arriba dice la dinámica y el pedal del momento.
+function drawExpr(){ const L=G.level; if(!L||(!L.marks&&!L.ped)) return; const beat=G.t/G.spb; let cur=null;
+  for(const m of marksOf(L)){ if(m.beat<=beat+0.5) cur=m; else break; }
+  const parts=[]; if(cur) parts.push(cur.text+(DYN_INFO[cur.text]?": "+DYN_INFO[cur.text]:""));
+  if(pedOf(L).length) parts.push(pedDownAt(L,beat)?"Pedal abajo":"Pedal arriba");
+  if(!parts.length) return; const t=parts.join("   ·   ");
+  ctx.font="700 15px 'Atkinson Hyperlegible',system-ui,sans-serif"; ctx.textAlign="left"; ctx.textBaseline="middle";
+  const w=ctx.measureText(t).width+24; ctx.globalAlpha=0.9; ctx.fillStyle="#0b0c10"; rr(10,10,w,28,14); ctx.fill();
+  ctx.globalAlpha=1; ctx.fillStyle="#fff"; ctx.fillText(t,22,24); ctx.textBaseline="alphabetic"; }
 function drawStaff(dt){
   const L=G.level, INK=THEME.ink, PAPER=THEME.paper, FELT=THEME.felt;
   const grand=!!L.seqL;
@@ -1716,7 +1956,8 @@ function drawStaff(dt){
   const bL=Math.floor(G.t/spb-(playX-startX)/beatW)-1, bR=Math.ceil(G.t/spb+(CW-playX)/beatW)+1;
   const x0=xOfT(0);
   if(x0>startX-sp*3){ ctx.font=`700 ${sp*2.1}px Georgia,'Times New Roman',serif`; ctx.textAlign="center"; ctx.textBaseline="middle";
-    for(const S of staves){ ctx.fillText(String(meter),x0-sp*3,S.y(S.mid+2)); ctx.fillText("4",x0-sp*3,S.y(S.mid-2)); } }
+    const [sN,sD]=(L.sig||meter+"/4").split("/");
+    for(const S of staves){ ctx.fillText(sN,x0-sp*3,S.y(S.mid+2)); ctx.fillText(sD,x0-sp*3,S.y(S.mid-2)); } }
   for(let b=Math.max(1,bL);b<=Math.min(Math.ceil(L.length),bR);b++){
     if(((b-pickup)%meter+meter)%meter!==0 && b!==L.length) continue;
     if(b>=L.length){ const xe=Math.round(xOfT(L.length*spb)); ctx.fillRect(xe-sp*0.7,top,1.4,bot-top); ctx.fillRect(xe-sp*0.35,top,sp*0.4,bot-top); }
@@ -1737,7 +1978,8 @@ function drawStaff(dt){
     const x=xOfT(g.beat*spb); if(x<startX-sp*3) continue; if(x>CW+sp*3) break;
     const S=(g.hand==="L"&&grand)?staves[1]:staves[0], yOf=S.y;
     const steps=g.notes.map(stepOf), lo=Math.min(...steps), hi=Math.max(...steps);
-    const up=(lo+hi)/2<S.mid, beats=g.beats, hollow=beats>=2, stem=beats<4, flags=beats<=0.375?2:beats<=0.75?1:0, dotted=[0.75,1.5,3].includes(+beats.toFixed(3));
+    const trip=Math.abs(g.beats*3-Math.round(g.beats*3))<0.02&&Math.abs(g.beats*4-Math.round(g.beats*4))>0.02;
+    const up=(lo+hi)/2<S.mid, beats=trip?g.beats*1.5:g.beats, hollow=beats>=2, stem=beats<4, flags=beats<=0.375?2:beats<=0.75?1:0, dotted=[0.75,1.5,3].includes(+beats.toFixed(3));
     const allHit=g.notes.every(n=>n.hit), anyMiss=g.notes.some(n=>n.missed);
     const now=!allHit&&!anyMiss&&Math.abs(g.beat*spb-G.t)<0.002&&G.mode==="wait";
     ctx.globalAlpha= allHit?0.35: 1;
@@ -1762,6 +2004,7 @@ function drawStaff(dt){
       if(n.acc){ ctx.fillStyle=INK; ctx.font=`${sp*2}px ${MUSIC_FONT}`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(n.acc==="#"?"♯":"♭",x-rx*2.3,y+(n.acc==="b"?-sp*0.3:0)); }
       if(dotted){ ctx.fillStyle=INK; ctx.beginPath(); ctx.arc(x+rx*1.9,st%2===0?y-sp*0.5:y,sp*0.16,0,7); ctx.fill(); }
     }
+    if(trip&&Math.round((((g.beat%1)+1)%1)*3)%3===1){ ctx.fillStyle=INK; ctx.font=`italic 700 ${Math.round(sp*1.1)}px Georgia,serif`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText("3",x,up?yOf(lo)+sp*1.9:yOf(hi)-sp*1.9); }
     // Digitación arriba de las notas (sobre la plica si va hacia arriba); en acordes, un número por nota, el de la nota más aguda arriba.
     if(showFing&&g.notes.some(n=>n.finger)){
       const fs=Math.round(Math.max(grand?9:10,sp*0.8)), gap=fs*(grand?0.92:1.02);
@@ -1784,6 +2027,14 @@ function drawStaff(dt){
     }
     ctx.globalAlpha=1;
   }
+  { const ms=marksOf(L), yM=grand?(yT(30)+yB(26))/2:yT(42.5);
+    for(const m of ms){ const x=xOfT(m.beat*spb); if(x<startX-sp*6||x>CW+sp*2) continue; const dyn=DYN_VOL[m.text]!=null;
+      ctx.font=dyn?`italic 700 ${Math.round(sp*1.9)}px Georgia,'Times New Roman',serif`:`italic ${Math.round(sp*1.2)}px Georgia,'Times New Roman',serif`;
+      ctx.textAlign="left"; ctx.textBaseline="middle"; ctx.globalAlpha=x<playX-sp?0.4:1; ctx.fillStyle=INK; ctx.fillText(m.text,x-sp*0.6,yM); }
+    const yP=grand?yB(14):yT(26); ctx.font=`italic 700 ${Math.round(sp*1.3)}px Georgia,'Times New Roman',serif`; ctx.textBaseline="middle"; ctx.fillStyle=INK;
+    for(const [a,b] of pedOf(L)){ const xa=xOfT(a*spb), xb=xOfT(b*spb); if(xb<startX-sp*3||xa>CW+sp*3) continue;
+      ctx.globalAlpha=xb<playX-sp?0.4:1; ctx.textAlign="left"; ctx.fillText("Ped.",xa-sp*0.6,yP); ctx.textAlign="center"; ctx.fillText("*",xb-sp*0.4,yP); }
+    ctx.globalAlpha=1; }
   ctx.restore();
   ctx.fillStyle=FELT; ctx.fillRect(playX-1.5,top-sp*3.5,3,bot-top+sp*7);
   for(const p of G.fx){ p.life-=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=500*dt; ctx.globalAlpha=Math.max(0,p.life/0.6); ctx.fillStyle=p.c; ctx.fillRect(p.x-2,p.y-2,4,4); }
@@ -1814,13 +2065,13 @@ function renderHome(){
     return `<button class="wtab${got===max&&max>0?" done":""}" role="tab" aria-selected="${w.id===save.tab}" data-w="${w.id}"><span class="wn">${i+1}</span>${w.name}<small>${got}/${max} ★</small></button>`; }).join("");
   const selTab=tabs.querySelector('[aria-selected="true"]'); if(selTab) tabs.scrollLeft=selTab.offsetLeft-tabs.clientWidth/2+selTab.offsetWidth/2;
   const wi=WORLDS.findIndex(w=>w.id===save.tab), pw=WORLDS[wi-1], fw=WORLDS[wi+1];
-  document.getElementById("wnav").innerHTML=(pw?`<button class="btn small ghost" data-w="${pw.id}">Mundo anterior: ${pw.name}</button>`:"<span></span>")+(fw?`<button class="btn small" data-w="${fw.id}">Siguiente mundo: ${fw.name}</button>`:"");
+  document.getElementById("wnav").innerHTML=(pw?`<button class="btn small ghost" data-w="${pw.id}">Unidad anterior: ${pw.name}</button>`:"<span></span>")+(fw?`<button class="btn small" data-w="${fw.id}">Siguiente unidad: ${fw.name}</button>`:"");
   const LET="CDEFGAB", BK_AFTER=new Set("CDFGA");
   for(const w of WORLDS.filter(w=>w.id===save.tab)){
     const ls=LEVELS.filter(l=>l.w===w.id);
     const sec=document.createElement("section"); sec.className="world";
     const got=ls.reduce((s,l)=>s+starsOf(l),0);
-    sec.innerHTML=`<header class="world-head"><div class="wtitle"><span class="wnum">${WORLDS.indexOf(w)+1}</span><h2>${w.name}</h2></div><p>${w.desc}</p><span class="wstars">${got} de ${ls.length*3} estrellas</span></header><ol class="keys"></ol>`;
+    sec.innerHTML=`<header class="world-head"><div class="wtitle"><span class="wnum">${WORLDS.indexOf(w)+1}</span><h2>${w.name}</h2></div><p>${w.desc}</p>${lessonsLine(ls)}<span class="wstars">${got} de ${ls.length*3} estrellas</span></header><ol class="keys"></ol>`;
     const list=sec.querySelector(".keys");
     ls.forEach((l,j)=>{
       const li=document.createElement("li");
@@ -1830,10 +2081,11 @@ function renderHome(){
       b.className="lvl"+(l===nx&&ok?" next":"")+(before?" bk-before":"")+(after?" bk-after":"")+(j===0?" cut-before":"")+(j===ls.length-1?" cut-after":"");
       b.style.setProperty("--c",colorOf(letter));
       b.disabled=!ok;
-      const meta = !ok ? `${lockIcon()}<span>${l.skill}</span>`
-        : `<span class="${l===nx?"here":""}">${l===nx&&s===0?"Te toca":l.skill}</span><span class="stars" aria-hidden="true">${[0,1,2].map(i=>`<span class="${i<s?"on":""}">★</span>`).join("")}</span>`;
+      const sk=(l.isSong&&!l.custom?"♪ ":"")+l.skill;
+      const meta = !ok ? `${lockIcon()}<span>${sk}</span>`
+        : `<span class="${l===nx?"here":""}">${l===nx&&s===0?"Te toca":sk}</span><span class="stars" aria-hidden="true">${[0,1,2].map(i=>`<span class="${i<s?"on":""}">★</span>`).join("")}</span>`;
       b.innerHTML=`<span class="n">${l.num}</span><span class="t">${l.custom?l.title.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])):l.title}</span><span class="meta">${meta}</span>`;
-      b.setAttribute("aria-label",`Nivel ${l.num}: ${l.title}. ${ok?s+" de 3 estrellas":"bloqueado"}`);
+      b.setAttribute("aria-label",`${l.isSong&&!l.custom?"Canción":"Nivel"} ${l.num}: ${l.title}. ${ok?s+" de 3 estrellas":"bloqueado"}`);
       const pitch=60+12*(Math.floor(l.idx/7)%3)+[0,2,4,5,7,9,11][l.idx%7];
       b.addEventListener("click",()=>{ playNote(pitch); setTimeout(()=>releaseNote(pitch,0.5),350); openSheet(l); });
       li.appendChild(b); list.appendChild(li);
@@ -1851,6 +2103,9 @@ function renderHome(){
     wrap.appendChild(sec);
   }
 }
+// Las lecciones de la unidad, en orden; cada una termina con su canción (♪ en el teclado).
+function lessonsLine(ls){ const seen=[]; for(const l of ls) if(l.lesson&&!seen.includes(l.lesson)) seen.push(l.lesson);
+  return seen.length?`<p class="wlessons">${seen.map(x=>`<span>Lección ${x.n}: ${x.name}</span>`).join("")}</p>`:""; }
 function handSVG(pos,opts){
   const fing=pos.f.trim().split(/\s+/).map(t=>{ const [p,f]=t.split(":"); return {...parsePitch(p),finger:+f}; });
   const use=pos.use?new Set(pos.use.split(/\s+/).map(p=>parsePitch(p).midi)):null;
@@ -1882,7 +2137,7 @@ function handsHTML(l,small){
 let sheetLevel=null, delArmed=0;
 function openSheet(l){
   sheetLevel=l;
-  document.getElementById("sEyebrow").textContent=l.custom?`Mis canciones, canción ${l.num}. ${l.bpm} pulsos por minuto.`:`Mundo ${WORLDS.findIndex(w=>w.id===l.w)+1}, nivel ${l.num}. ${l.bpm} pulsos por minuto.`;
+  document.getElementById("sEyebrow").textContent=l.custom?`Mis canciones, canción ${l.num}. ${l.bpm} pulsos por minuto.`:`Unidad ${WORLDS.findIndex(w=>w.id===l.w)+1}, nivel ${l.num}${l.lesson?`. Lección ${l.lesson.n}, ${l.lesson.name}: ${l.extra?"canción de repaso":l.isSong?"la canción":"ejercicio"}`:""}. ${l.bpm} pulsos por minuto.`;
   document.getElementById("sMine").hidden=!l.custom;
   document.getElementById("sPhotos").hidden=!(l.custom&&l.song.imgs);
   { const d=document.getElementById("sDel"); d.textContent="Eliminar"; d.classList.remove("armed"); delete d.dataset.armed; }
@@ -1949,7 +2204,7 @@ gHandsToggle.addEventListener("click",()=>{ save.handsMin=!gHands.classList.cont
 const _gameStart=game.start;
 game.start=function(level,mode,speed){
   _gameStart.apply(this,arguments);
-  setLow(!level||level.notes.some(n=>n.midi<60)?48:60);
+  { const lo=level&&level.notes.length?Math.min(...level.notes.map(n=>n.midi)):48; setLow(!level?48:lo>=60?60:lo>=48?48:lo-(WHITE_PCS.includes(lo%12)?0:1)); }
   if(level&&level.hands){ document.getElementById("gHandsTitle").textContent=level.seqL?(level.seq?"Las dos manos":"Mano izquierda"):"Mano derecha"; document.getElementById("gHandsRow").innerHTML=handsHTML(level,true); gHands.hidden=false; syncGameHands(); }
   else gHands.hidden=true;
 };
