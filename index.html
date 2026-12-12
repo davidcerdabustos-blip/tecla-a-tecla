@@ -885,7 +885,11 @@ const NEW_LEVELS=[
  {id:"C12",title:"Canon de Pachelbel a dos manos",skill:"Progresión famosa",bpm:66,meter:4,
   seq:"E5:2 D5:2 C5:2 B4:2 A4:2 G4:2 A4:2 B4:2 C5:2 B4:2 A4:2 G4:2 F4:2 E4:2 F4:2 G4:2 E5:4",
   seqL:"C3:2 G3:2 A3:2 E3:2 F3:2 C3:2 F3:2 G3:2 C3:2 G3:2 A3:2 E3:2 F3:2 C3:2 F3:2 G3:2 C3:4",
-  tip:"El bajo del Canon (hacia 1700) pasado a Do: I–V–vi–iii–IV–I–IV–V. Es la progresión que más se ha copiado en la música popular. Mientras la izquierda baja y sube, la derecha baja por grados.",hands:[{l:"Bajos",f:"C3:5 E3:4 F3:3 G3:2 A3:1",lh:true},{l:"Derecha",f:"F4:1 G4:2 A4:3 B4:4 C5:5"}]}
+  tip:"El bajo del Canon (hacia 1700) pasado a Do: I–V–vi–iii–IV–I–IV–V. Es la progresión que más se ha copiado en la música popular. Mientras la izquierda baja y sube, la derecha baja por grados.",hands:[{l:"Bajos",f:"C3:5 E3:4 F3:3 G3:2 A3:1",lh:true},{l:"Derecha",f:"F4:1 G4:2 A4:3 B4:4 C5:5"}]},
+ {id:"C13",title:"J'y suis jamais allé (acordes)",skill:"Mi menor, La menor y Si menor",bpm:92,meter:4,
+  seq:"E4 G4 B4:2 E4 A4 C5:2 D4 F#4 B4:2 E4 G4 B4:2 E4 A4 C5:2 D4 F#4 B4:2 E4+G4+B4:4 E4+A4+C5:4 D4+F#4+B4:4 E4+G4+B4:4 E4+A4+C5:4 D4+F#4+B4:4 E4+G4+B4:4",
+  seqL:"E3:4 A3:4 B3:4 E3:4 A3:4 B3:4 E3:4 A3:4 B3:4 E3:4 A3:4 B3:4 E3:4",
+  tip:"Los acordes de «J'y suis jamais allé» de Yann Tiersen (de la película Amélie): Mi menor, La menor y Si menor, una y otra vez. Dos vueltas con el acorde nota por nota y dos con el acorde completo. La melodía no viene incluida porque la pieza tiene derechos de autor, pero puedes tocar esto encima de la grabación. Para La menor la mano no se mueve: el pulgar se queda en Mi.",hands:[{l:"Bajos",f:"E3:5 A3:2 B3:1",lh:true},{l:"Mi menor",f:"E4:1 G4:3 B4:5"},{l:"La menor",f:"E4:1 A4:3 C5:5"},{l:"Si menor",f:"D4:1 F#4:2 B4:5"}]}
 ];
 const FINGER_NEW={
   N6:{R:"12345 54321 43212"},
@@ -902,6 +906,7 @@ const FINGER_NEW={
   N7:{R:"135 135 135 135 135 135 135"},
   N21:{R:"135 135 135 135 135 135 135 135 135 135 135 135"},
   C8:{R:"124242 124242 124242 124242 124242 124242 124242 124242 124242 124242 124242 124242 124242 124242 124242 124242"},
+  C13:{R:"135 135 135 135 135 135 135 135 135 135 135 135 135"},
   C11:{R:"1234 5431 1234 5432 1234 5431 1234 5431 1235 4321 12312 3"}
 };
 LEVELS.push(...NEW_LEVELS);
@@ -940,7 +945,7 @@ const CURSO=[
   ["Re mayor",["E14"],"C7"]]},
  {id:5,name:"Acordes",desc:"Tríadas mayores y menores, los acordes I, IV y V, inversiones y el acorde de séptima.",lessons:[
   ["Tríadas mayores",["L14","E15","H5"],"B5"],
-  ["Acordes menores",["E16","N7"],"C8"],
+  ["Acordes menores",["E16","N7"],"C8",["C13"]],
   ["Acordes principales",["L15","H12"],"B11"],
   ["Inversiones",["L16","N8","E19"],"B13",["B15"]],
   ["Acorde de séptima",["N9"],"C9"]]},
@@ -965,6 +970,11 @@ const CURSO=[
   ["Los acordes de la escala",["N21"],"C12"],
   ["Transportar",["N22"],"L22"]]}
 ];
+const SONGBOOK=[
+  {id:19,name:"Cancionero básico",desc:"Todas las canciones de las primeras unidades, juntas. Ábrelas cuando quieras."},
+  {id:20,name:"Cancionero intermedio",desc:"Canciones con la mano en movimiento, la escala, teclas negras y acordes."},
+  {id:21,name:"Cancionero avanzado",desc:"Las piezas más largas: acompañamientos, ritmo, pedal y armonía."}];
+const levelsOf=w=>{ const b=SONGBOOK.find(x=>x.id===w.id); return b?b.ids.map(id=>LEVELS.find(l=>l.id===id)):LEVELS.filter(l=>l.w===w.id); };
 { const byId=new Map(LEVELS.map(l=>[l.id,l])), used=new Set(), out=[]; let ln=0;
   const take=(id,w,lesson,kind)=>{ const l=byId.get(id); if(!l) throw new Error("Curso: falta "+id); if(used.has(id)) throw new Error("Curso: repetido "+id);
     used.add(id); l.w=w; l.lesson=lesson; l.isSong=kind!=="ex"; l.extra=kind==="extra"; delete l.req; out.push(l); };
@@ -974,6 +984,10 @@ const CURSO=[
   LEVELS.length=0; LEVELS.push(...out,...rest);
   WORLDS.length=0; WORLDS.push(...CURSO.map(({id,name,desc})=>({id,name,desc})));
   if(rest.length) WORLDS.push({id:18,name:"Repertorio",desc:"Más canciones para tocar cuando quieras."});
+  // Cancionero final: todas las canciones juntas, por nivel según la unidad donde aparecen. Siempre abierto.
+  const units=CURSO.map(u=>u.id), songs=out.filter(l=>l.isSong).concat(rest);
+  const lvOf=l=>{ const i=units.indexOf(l.w); return i<0?2:i<4?0:i<8?1:2; };
+  SONGBOOK.forEach((b,k)=>{ b.ids=songs.filter(l=>lvOf(l)===k).map(l=>l.id); WORLDS.push({id:b.id,name:b.name,desc:b.desc}); });
   WORLDS.push({id:13,name:"Mis canciones",desc:"Tus propias canciones: sube una partitura digital o escribe las notas. Se guardan solo en este dispositivo."});
 }
 LEVELS.forEach((l,i)=>{ l.idx=i; l.num=i+1; l.pickup=l.pickup||0; });
@@ -2125,17 +2139,17 @@ function renderHome(){
   const wrap=document.getElementById("worlds"); wrap.innerHTML="";
   if(!WORLDS.some(w=>w.id===save.tab)) save.tab=nx.w;
   const tabs=document.getElementById("wtabs");
-  tabs.innerHTML=WORLDS.map((w,i)=>{ const ls=LEVELS.filter(l=>l.w===w.id), got=ls.reduce((s,l)=>s+starsOf(l),0), max=ls.length*3;
+  tabs.innerHTML=WORLDS.map((w,i)=>{ const ls=levelsOf(w), got=ls.reduce((s,l)=>s+starsOf(l),0), max=ls.length*3;
     return `<button class="wtab${got===max&&max>0?" done":""}" role="tab" aria-selected="${w.id===save.tab}" data-w="${w.id}"><span class="wn">${i+1}</span>${w.name}<small>${got}/${max} ★</small></button>`; }).join("");
   const selTab=tabs.querySelector('[aria-selected="true"]'); if(selTab) tabs.scrollLeft=selTab.offsetLeft-tabs.clientWidth/2+selTab.offsetWidth/2;
   const wi=WORLDS.findIndex(w=>w.id===save.tab), pw=WORLDS[wi-1], fw=WORLDS[wi+1];
   document.getElementById("wnav").innerHTML=(pw?`<button class="btn small ghost" data-w="${pw.id}">Unidad anterior: ${pw.name}</button>`:"<span></span>")+(fw?`<button class="btn small" data-w="${fw.id}">Siguiente unidad: ${fw.name}</button>`:"");
   const LET="CDEFGAB", BK_AFTER=new Set("CDFGA");
   for(const w of WORLDS.filter(w=>w.id===save.tab)){
-    const ls=LEVELS.filter(l=>l.w===w.id);
+    const ls=levelsOf(w);
     const sec=document.createElement("section"); sec.className="world";
     const got=ls.reduce((s,l)=>s+starsOf(l),0);
-    sec.innerHTML=`<header class="world-head"><div class="wtitle"><span class="wnum">${WORLDS.indexOf(w)+1}</span><h2>${w.name}</h2></div><p>${w.desc}</p>${lessonsLine(ls)}<span class="wstars">${got} de ${ls.length*3} estrellas</span></header><ol class="keys"></ol>`;
+    sec.innerHTML=`<header class="world-head"><div class="wtitle"><span class="wnum">${WORLDS.indexOf(w)+1}</span><h2>${w.name}</h2></div><p>${w.desc}</p>${SONGBOOK.some(b=>b.id===w.id)?"":lessonsLine(ls)}<span class="wstars">${got} de ${ls.length*3} estrellas</span></header><ol class="keys"></ol>`;
     const list=sec.querySelector(".keys");
     ls.forEach((l,j)=>{
       const li=document.createElement("li");
