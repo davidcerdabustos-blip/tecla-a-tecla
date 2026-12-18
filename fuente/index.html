@@ -1604,7 +1604,7 @@ function micHeard(ev,sr){
   const x=MIC.big, N=x.length, post=4096, after=Math.round((performance.now()-ev.t)/1000*sr)+512;
   const pFrom=N-post, qFrom=N-after-post; if(qFrom<0) return [];
   let all=0; for(let i=pFrom;i<N;i++) all+=x[i]*x[i]; all*=post/8; // así un tono puro da lo mismo que su Goertzel
-  const got=[], uniq=new Set(exp.map(n=>n.midi));
+  const got=[];
   // ¿el tono desde el golpe está quieto en esta nota (en cualquier octava)?
   const fs=ev.fs, med=fs.length?[...fs].sort((a,b)=>a-b)[fs.length>>1]:NaN;
   const pitchOn=m=> fs.length>=3 && Math.max(...fs)-Math.min(...fs)<=0.3 && Math.abs(med-Math.round(med))<=0.35 && ((Math.round(med)-m)%12+12)%12===0;
@@ -1622,8 +1622,16 @@ function micHeard(ev,sr){
   }
   // La voz es un solo tono: puede calzar con una nota, nunca con un acorde. Por eso, si se espera un acorde, tienen
   // que sonar al menos dos de sus notas; y si se espera una sola nota, además el tono tiene que estar quieto en esa nota.
-  if(uniq.size>=2) return new Set(got.map(n=>n.midi)).size>=2?got:[];
-  return got.length && pitchOn(got[0].midi) ? got : [];
+  // Se revisa por grupos de notas que van juntas (un acorde), empezando por el más cercano al momento del golpe:
+  // dos notas seguidas de una melodía no son un acorde, aunque las dos se puedan tocar ahora.
+  const tOn=G.t-((performance.now()-ev.t)/1000+0.03)-(MIC.off||0), groups=new Map();
+  for(const n of exp){ const k=Math.round(n.time*1000); if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(n); }
+  for(const g of [...groups.values()].sort((a,b)=>Math.abs(a[0].time-tOn)-Math.abs(b[0].time-tOn))){
+    const gg=got.filter(n=>g.includes(n));
+    if(new Set(g.map(n=>n.midi)).size>=2){ if(new Set(gg.map(n=>n.midi)).size>=2) return gg; }
+    else if(gg.length && pitchOn(gg[0].midi)) return gg;
+  }
+  return [];
 }
 function micRise(ev,m,sr){
   const x=MIC.big, N=x.length, post=4096, after=Math.round((performance.now()-ev.t)/1000*sr)+512, q=N-after-post;
