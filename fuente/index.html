@@ -120,6 +120,7 @@ kbd{font-family:var(--font-body);font-size:12.5px;font-weight:700;border:1px sol
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--surface-2);flex-wrap:wrap;align-self:flex-start}
 .seg button{border:0;background:transparent;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+#rRec a{color:var(--accent);font-weight:700}
 .switch{display:flex;align-items:flex-start;gap:8px;font-size:14px;cursor:pointer;line-height:1.35}
 .switch input{width:17px;height:17px;margin:1px 0 0;accent-color:var(--accent);flex:none}
 .conn{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap}
@@ -301,6 +302,7 @@ details.hint ul{margin:6px 0 0;padding-left:18px}
         <div class="conn"><button id="micBtn" class="btn small">Escuchar por micrófono</button><span id="micStatus" class="midi-status">Apagado</span></div>
         <div class="mic-meter" id="micMeter" hidden><i id="micLevel"></i><span id="micNote">–</span></div>
         <div class="conn" id="micCalRow" hidden><button id="micCalBtn" class="btn small">Calibrar con mi teclado</button><span id="micCalMsg" class="midi-status"></span></div>
+        <label class="switch" id="micRecRow" hidden><input type="checkbox" id="micRec"> Grabar lo que escucha el micrófono en cada intento, para descargarlo al final</label>
         <p class="hint" id="micTip" hidden>El micrófono reconoce el golpe de cada tecla: usa el sonido de piano (en Yamaha, el botón Portable Grand), sin ritmo de acompañamiento. Con sonidos largos como cuerdas u órgano no anda. Para que no escuche nada más, conecta un cable desde la salida PHONES del teclado a la entrada de micrófono del celular.</p>
         <label class="switch"><input type="checkbox" id="midiSound"> Sonido de la app al tocar por USB</label>
         <label class="switch"><input type="checkbox" id="anyOct"> Aceptar la nota en cualquier octava</label>
@@ -390,6 +392,7 @@ details.hint ul{margin:6px 0 0;padding-left:18px}
       <h2 id="rTitle">¡Nivel superado!</h2>
       <div class="res-grid" id="rGrid"></div>
       <p class="tip" id="rTip"></p>
+      <p class="tip" id="rRec" hidden>Tu grabación: <a id="rRecAudio" href="#">descargar el audio</a> y <a id="rRecLog" href="#">descargar los datos del intento</a> (qué notas oyó la app y cuándo). Mándame los dos para compararlos.</p>
       <div class="actions" style="justify-content:center">
         <button class="btn ghost" id="rMap">Mapa</button>
         <button class="btn ghost" id="rListen">Escuchar cómo suena</button>
@@ -1535,14 +1538,14 @@ async function toggleMic(){
   const src=a.createMediaStreamSource(MIC.stream); MIC.an=a.createAnalyser(); MIC.an.fftSize=16384; src.connect(MIC.an);
   MIC.big=new Float32Array(MIC.an.fftSize); MIC.buf=MIC.big.subarray(MIC.big.length-2048); MIC.on=true; MIC.env=[]; MIC.hist=[]; MIC.floor=1e-3; MIC.floorH=0; MIC.ev=null;
   micStatus.textContent="Escuchando. Toca una nota."; micStatus.className="midi-status ok"; micBtn.textContent="Apagar micrófono";
-  document.getElementById("micMeter").hidden=false; document.getElementById("micTip").hidden=false; document.getElementById("micCalRow").hidden=false; micCalShow();
+  document.getElementById("micMeter").hidden=false; document.getElementById("micTip").hidden=false; document.getElementById("micCalRow").hidden=false; document.getElementById("micRecRow").hidden=false; micCalShow();
   MIC.timer=setInterval(micTick,16);
 }
 function stopMic(){
   clearInterval(MIC.timer); MIC.on=false; micRelease();
   MIC.stream?.getTracks().forEach(t=>t.stop()); MIC.stream=null;
   micStatus.textContent="Apagado"; micStatus.className="midi-status"; micBtn.textContent="Escuchar por micrófono";
-  document.getElementById("micMeter").hidden=true; document.getElementById("micTip").hidden=true; document.getElementById("micCalRow").hidden=true; MIC.cal=null;
+  document.getElementById("micMeter").hidden=true; document.getElementById("micTip").hidden=true; document.getElementById("micCalRow").hidden=true; document.getElementById("micRecRow").hidden=true; MIC.cal=null; recStop(true);
 }
 micBtn.addEventListener("click",toggleMic);
 function detectPitch(buf,sr){
@@ -1604,7 +1607,7 @@ function micHeard(ev,sr){
   const x=MIC.big, N=x.length, post=4096, after=Math.round((performance.now()-ev.t)/1000*sr)+512;
   const pFrom=N-post, qFrom=N-after-post; if(qFrom<0) return [];
   let all=0; for(let i=pFrom;i<N;i++) all+=x[i]*x[i]; all*=post/8; // así un tono puro da lo mismo que su Goertzel
-  const got=[], uniq=new Set(exp.map(n=>n.midi));
+  const got=[];
   // ¿el tono desde el golpe está quieto en esta nota (en cualquier octava)?
   const fs=ev.fs, med=fs.length?[...fs].sort((a,b)=>a-b)[fs.length>>1]:NaN;
   const pitchOn=m=> fs.length>=3 && Math.max(...fs)-Math.min(...fs)<=0.3 && Math.abs(med-Math.round(med))<=0.35 && ((Math.round(med)-m)%12+12)%12===0;
@@ -1622,8 +1625,16 @@ function micHeard(ev,sr){
   }
   // La voz es un solo tono: puede calzar con una nota, nunca con un acorde. Por eso, si se espera un acorde, tienen
   // que sonar al menos dos de sus notas; y si se espera una sola nota, además el tono tiene que estar quieto en esa nota.
-  if(uniq.size>=2) return new Set(got.map(n=>n.midi)).size>=2?got:[];
-  return got.length && pitchOn(got[0].midi) ? got : [];
+  // Se revisa por grupos de notas que van juntas (un acorde), empezando por el más cercano al momento del golpe:
+  // dos notas seguidas de una melodía no son un acorde, aunque las dos se puedan tocar ahora.
+  const tOn=G.t-((performance.now()-ev.t)/1000+0.03)-(MIC.off||0), groups=new Map();
+  for(const n of exp){ const k=Math.round(n.time*1000); if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(n); }
+  for(const g of [...groups.values()].sort((a,b)=>Math.abs(a[0].time-tOn)-Math.abs(b[0].time-tOn))){
+    const gg=got.filter(n=>g.includes(n));
+    if(new Set(g.map(n=>n.midi)).size>=2){ if(new Set(gg.map(n=>n.midi)).size>=2) return gg; }
+    else if(gg.length && pitchOn(gg[0].midi)) return gg;
+  }
+  return [];
 }
 function micRise(ev,m,sr){
   const x=MIC.big, N=x.length, post=4096, after=Math.round((performance.now()-ev.t)/1000*sr)+512, q=N-after-post;
@@ -1717,6 +1728,47 @@ function micTick(){
   MIC.cur=m; MIC.curs=[m]; MIC.lat=(now-ev.t)/1000+0.03; noteOn(m,"mic"); micShow(m);
 }
 
+/* Grabar el intento: guarda el audio del micrófono y un registro de lo que la app oyó, para descargarlos al final. */
+const REC={mr:null,chunks:[],log:null,url:null,logUrl:null};
+function recStart(){
+  recStop(true);
+  if(!save.micRec||!MIC.on||!MIC.stream||!G.level||G.mode==="demo"||typeof MediaRecorder==="undefined") return;
+  const types=["audio/webm;codecs=opus","audio/ogg;codecs=opus","audio/mp4","audio/webm"];
+  const type=types.find(t=>MediaRecorder.isTypeSupported?.(t))||"";
+  try{ REC.mr=new MediaRecorder(MIC.stream,type?{mimeType:type}:undefined); }catch(e){ REC.mr=null; return; }
+  REC.chunks=[]; REC.mr.ondataavailable=e=>{ if(e.data&&e.data.size) REC.chunks.push(e.data); };
+  const L=G.level;
+  REC.log={app:"Tecla a Tecla",nivel:L.id,titulo:L.title,modo:G.mode,velocidad:G.speed,bpm:L.bpm,segPorPulso:+G.spb.toFixed(4),
+    fecha:new Date().toISOString(),navegador:navigator.userAgent,calibrado:!!save.micCal,
+    // tiempo del juego (s) en que empieza el audio: la nota que en "notas" dice t=X suena en el audio en X - inicioAudio
+    inicioAudio:+G.t.toFixed(3),
+    notas:G.notes.map(n=>({t:+n.time.toFixed(3),midi:n.midi})),toques:[],resultado:null};
+  REC.mr.start(1000);
+}
+function recPress(m,src,t,res,n){
+  if(!REC.log) return;
+  REC.log.toques.push({juego:+G.t.toFixed(3),golpe:+t.toFixed(3),midi:m,src,demoraMic:src==="mic"?+(MIC.lat||0).toFixed(3):undefined,
+    ajusteMic:src==="mic"?+(MIC.off||0).toFixed(3):undefined,resultado:res,nota:n?+n.time.toFixed(3):undefined});
+}
+function recStop(discard){
+  const mr=REC.mr; REC.mr=null;
+  if(discard){ if(mr&&mr.state!=="inactive"){ mr.onstop=null; mr.stop(); } REC.log=null; document.getElementById("rRec").hidden=true; return; }
+  if(!mr||!REC.log) return;
+  const log=REC.log; REC.log=null;
+  log.resultado={perfectos:G.perfect,bien:G.good,fallos:G.miss,equivocadas:G.wrong};
+  mr.onstop=()=>{
+    const type=mr.mimeType||"audio/webm", ext=type.includes("ogg")?"ogg":type.includes("mp4")?"m4a":"webm";
+    const name=`tecla-a-tecla-${log.nivel}-${log.fecha.slice(0,19).replace(/[:T]/g,"-")}`;
+    if(REC.url) URL.revokeObjectURL(REC.url); if(REC.logUrl) URL.revokeObjectURL(REC.logUrl);
+    REC.url=URL.createObjectURL(new Blob(REC.chunks,{type})); REC.chunks=[];
+    REC.logUrl=URL.createObjectURL(new Blob([JSON.stringify(log,null,1)],{type:"application/json"}));
+    const a=document.getElementById("rRecAudio"), b=document.getElementById("rRecLog");
+    a.href=REC.url; a.download=name+"."+ext; b.href=REC.logUrl; b.download=name+".json";
+    document.getElementById("rRec").hidden=false;
+  };
+  mr.stop();
+}
+
 /* ================= Juego ================= */
 const G={running:false};
 const cv=document.getElementById("cv"), ctx=cv.getContext("2d"), stageEl=document.getElementById("stage");
@@ -1759,9 +1811,10 @@ const game={
     gMsg.innerHTML= level? "" : "Toca lo que quieras<small>Usa el mouse, la pantalla, tu teclado o un teclado MIDI</small>";
     gHint.innerHTML= level? (mode==="demo"?"Escucha y mira: la app toca la canción sola. Las teclas se iluminan cuando suena cada nota.":mode==="wait"?"Modo práctica: la música espera la nota correcta.":"Desafío: toca cuando la nota llegue a la línea roja.") : "Las notas se iluminan con su color.";
     this.updateHud(); setTargets([]);
+    document.getElementById("rRec").hidden=true; recStart();
     cancelAnimationFrame(G.raf); G.raf=requestAnimationFrame(loop);
   },
-  stop(){ G.running=false; cancelAnimationFrame(G.raf); demoOff(); for(const m of [...held.keys()]){ held.delete(m); releaseNote(m); keyEls[m]?.classList.remove("on"); } setTargets([]); },
+  stop(){ recStop(true); G.running=false; cancelAnimationFrame(G.raf); demoOff(); for(const m of [...held.keys()]){ held.delete(m); releaseNote(m); keyEls[m]?.classList.remove("on"); } setTargets([]); },
   togglePause(force){
     if(!G.running||!G.level||G.ended) return;
     G.paused = force!==undefined?force:!G.paused;
@@ -1786,19 +1839,22 @@ const game={
     if(G.mode==="wait"){
       let best=null;
       for(let i=G.ptr;i<G.notes.length;i++){ const n=G.notes[i]; if(n.time-t>EARLY_WAIT) break; if(!n.hit&&matches(n,m)){best=n;break;} }
-      if(best){ this.hit(best,"perfect"); return; }
+      if(best){ recPress(m,src,t,"bien",best); this.hit(best,"perfect"); return; }
       const grp=this.pendingGroup();
-      if(grp.length && grp[0].time-t<=EARLY_WAIT && !farMic){ this.wrong(m,grp); }
+      if(grp.length && grp[0].time-t<=EARLY_WAIT && !farMic){ recPress(m,src,t,"equivocada"); this.wrong(m,grp); }
+      else recPress(m,src,t,"ignorada");
     } else {
       let best=null,bd=1e9; const wg=winGood(mic);
       for(let i=G.ptr;i<G.notes.length;i++){ const n=G.notes[i]; if(n.time-t>wg) break; if(n.hit||n.missed||!matches(n,m)) continue; const d=Math.abs(n.time-t); if(d<=wg&&d<bd){best=n;bd=d;} }
       if(best){
         // Micrófono: aprende de a poco la demora propia del celular (lo que tarda el sonido en entrar), entre -0,1 y +0,2 s.
         if(mic){ const err=t-best.time; MIC.off=Math.max(-0.1,Math.min(0.2,(MIC.off||0)+0.25*err)); }
-        this.hit(best, bd<=WIN_PERF+(mic?0.03:0)?"perfect":"good"); return;
+        const q=bd<=WIN_PERF+(mic?0.03:0)?"perfect":"good"; recPress(m,src,t,q==="perfect"?"perfecto":"bien",best);
+        this.hit(best,q); return;
       }
       // Micrófono: la misma nota que acabas de acertar, oída otra vez (eco, pedal, armónico), no es un error.
       const echo= mic && G.notes.some(n=>n.hit && n.midi%12===m%12 && G.t-n.hitT<0.6);
+      recPress(m,src,t,farMic?"lejana":echo?"eco":"equivocada");
       if(!farMic && !echo) this.wrong(m,null);
     }
   },
@@ -1827,6 +1883,7 @@ const game={
   finish(){
     G.ended=true; setTargets([]);
     if(G.mode==="demo"){ demoOff(); document.getElementById("dEyebrow").textContent=`Así suena ${G.level.title}`; document.getElementById("demoOv").hidden=false; setTimeout(()=>document.getElementById("dPlay").focus(),50); return; }
+    recStop(false);
     const L=G.level, N=G.notes.length;
     let acc = G.mode==="wait" ? N/(N+G.wrong) : (G.perfect+GOOD_W*G.good)/(N+0.25*G.wrong);
     acc=Math.max(0,Math.min(1,acc));
@@ -2298,6 +2355,8 @@ viewBtn.addEventListener("click",()=>{ save.view=save.view==="staff"?"fall":"sta
 document.getElementById("sView").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; save.view=b.dataset.v; persist(); syncView(); });
 document.getElementById("sStaffNames").addEventListener("change",e=>{ save.staffNames=e.target.checked; persist(); });
 document.getElementById("sFingers").addEventListener("change",e=>{ save.fingers=e.target.checked; persist(); });
+document.getElementById("micRec").checked=!!save.micRec;
+document.getElementById("micRec").addEventListener("change",e=>{ save.micRec=e.target.checked; persist(); });
 syncView();
 const _gameStart2=game.start;
 // En partitura el recuadro de la mano parte cerrado para no tapar el pentagrama (se abre con "Ver").
