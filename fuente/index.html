@@ -1593,7 +1593,8 @@ function noteEnergy(x,from,len,midi,sr,wantLow){
 function micExpected(){
   if(!G.running||!G.level||G.paused||G.ended||G.mode==="demo") return [];
   if(G.mode==="wait"){ const g=game.pendingGroup(); return g.length&&g[0].time-G.t<=EARLY_WAIT+0.2?g:[]; }
-  const out=[]; for(let i=G.ptr;i<G.notes.length;i++){ const n=G.notes[i]; if(n.time-G.t>WIN_GOOD+0.15) break; if(!n.hit&&!n.missed&&Math.abs(n.time-G.t)<=WIN_GOOD+0.15) out.push(n); }
+  const w=winGood(true)+0.15;
+  const out=[]; for(let i=G.ptr;i<G.notes.length;i++){ const n=G.notes[i]; if(n.time-G.t>w) break; if(!n.hit&&!n.missed&&n.time>=G.t-w-MIC_WAIT) out.push(n); }
   return out;
 }
 // ¿Cuáles notas esperadas empezaron a sonar con este golpe? Compara lo que suena después del golpe con lo de antes,
@@ -1726,7 +1727,13 @@ new ResizeObserver(resize).observe(stageEl);
 let THEME={};
 function readTheme(){ const cs=getComputedStyle(document.documentElement); THEME={stage:cs.getPropertyValue("--stage").trim(),line:cs.getPropertyValue("--stage-line").trim(),bar:cs.getPropertyValue("--stage-bar").trim(),paper:cs.getPropertyValue("--ivory").trim()||"#fcfbf6",ink:cs.getPropertyValue("--key-ink").trim()||"#17181f",felt:cs.getPropertyValue("--felt").trim()||"#a8102c"}; }
 
-const LOOK=2.6, WIN_GOOD=0.19, WIN_PERF=0.075, EARLY_WAIT=0.35;
+const LOOK=2.6, WIN_GOOD=0.24, WIN_PERF=0.1, EARLY_WAIT=0.35;
+// Con micrófono la app oye la nota unos 0,1–0,25 s después de tocarla, y el golpe se mide con algo de error.
+// Por eso la ventana es un poco más ancha (MIC_WIN) y una nota no se da por perdida hasta que pasa
+// también el tiempo que tarda en reconocerse (MIC_WAIT): si no, un golpe un poco atrasado llegaba tarde y contaba como error.
+const MIC_WIN=0.06, MIC_WAIT=0.32, GOOD_W=0.85;
+const winGood=mic=>WIN_GOOD+(mic?MIC_WIN:0);
+const missAfter=()=>WIN_GOOD+(MIC.on?MIC_WIN+MIC_WAIT:0);
 const matches=(n,m)=> n.midi===m || ((save.anyOct||MIC.on) && n.midi%12===m%12);
 
 function gWorldText(){ const level=G.level, mode=G.mode, speed=G.speed;
@@ -1772,7 +1779,8 @@ const game={
   onPress(m,src){
     if(!G.level){ const r=keyRect(m,CW); burst(r.x+r.w/2,CH-4,colorOf(spelled(m).letter),8); const sp=spelled(m); gHint.innerHTML=`<b>${noteName(sp.letter,sp.acc,m,save.names==="pc"?"es":save.names)}</b>`; return; }
     if(G.paused||G.ended||G.mode==="demo") return;
-    const t=G.t-(src==="mic"?(MIC.lat||MIC_LAT):0);
+    const mic=src==="mic";
+    const t=G.t-(mic?(MIC.lat||MIC_LAT)+(MIC.off||0):0);
     // Por micrófono, un sonido muy lejos de las notas de la canción (una voz grave, un ruido) no cuenta como error.
     const farMic= src==="mic" && G.notes.length && (m<G.lo-2 || m>G.hi+2);
     if(G.mode==="wait"){
@@ -1782,9 +1790,16 @@ const game={
       const grp=this.pendingGroup();
       if(grp.length && grp[0].time-t<=EARLY_WAIT && !farMic){ this.wrong(m,grp); }
     } else {
-      let best=null,bd=1e9;
-      for(let i=G.ptr;i<G.notes.length;i++){ const n=G.notes[i]; if(n.time-t>WIN_GOOD) break; if(n.hit||n.missed||!matches(n,m)) continue; const d=Math.abs(n.time-t); if(d<=WIN_GOOD&&d<bd){best=n;bd=d;} }
-      if(best) this.hit(best, bd<=WIN_PERF?"perfect":"good"); else if(!farMic) this.wrong(m,null);
+      let best=null,bd=1e9; const wg=winGood(mic);
+      for(let i=G.ptr;i<G.notes.length;i++){ const n=G.notes[i]; if(n.time-t>wg) break; if(n.hit||n.missed||!matches(n,m)) continue; const d=Math.abs(n.time-t); if(d<=wg&&d<bd){best=n;bd=d;} }
+      if(best){
+        // Micrófono: aprende de a poco la demora propia del celular (lo que tarda el sonido en entrar), entre -0,1 y +0,2 s.
+        if(mic){ const err=t-best.time; MIC.off=Math.max(-0.1,Math.min(0.2,(MIC.off||0)+0.25*err)); }
+        this.hit(best, bd<=WIN_PERF+(mic?0.03:0)?"perfect":"good"); return;
+      }
+      // Micrófono: la misma nota que acabas de acertar, oída otra vez (eco, pedal, armónico), no es un error.
+      const echo= mic && G.notes.some(n=>n.hit && n.midi%12===m%12 && G.t-n.hitT<0.6);
+      if(!farMic && !echo) this.wrong(m,null);
     }
   },
   hit(n,q){
@@ -1813,7 +1828,7 @@ const game={
     G.ended=true; setTargets([]);
     if(G.mode==="demo"){ demoOff(); document.getElementById("dEyebrow").textContent=`Así suena ${G.level.title}`; document.getElementById("demoOv").hidden=false; setTimeout(()=>document.getElementById("dPlay").focus(),50); return; }
     const L=G.level, N=G.notes.length;
-    let acc = G.mode==="wait" ? N/(N+G.wrong) : (G.perfect+0.6*G.good)/(N+0.3*G.wrong);
+    let acc = G.mode==="wait" ? N/(N+G.wrong) : (G.perfect+GOOD_W*G.good)/(N+0.25*G.wrong);
     acc=Math.max(0,Math.min(1,acc));
     let stars = acc>=0.95?3:acc>=0.8?2:acc>=0.6?1:0;
     const slow=Math.min(G.speed,G.minSpeed??G.speed)<1;
@@ -1897,7 +1912,7 @@ function loop(now){
     if(G.mode==="demo") demoTick();
     if(G.mode==="rhythm"){
       let changed=false;
-      for(let i=G.ptr;i<G.notes.length;i++){ const n=G.notes[i]; if(n.time>G.t-WIN_GOOD) break; if(!n.hit&&!n.missed){ n.missed=true; G.miss++; G.combo=0; changed=true; const r=keyRect(n.midi,CW); pop("Fallo",r.x+r.w/2,CH-40,"#ff8a9a"); } }
+      for(let i=G.ptr;i<G.notes.length;i++){ const n=G.notes[i]; if(n.time>G.t-missAfter()) break; if(!n.hit&&!n.missed){ n.missed=true; G.miss++; G.combo=0; changed=true; const r=keyRect(n.midi,CW); pop("Fallo",r.x+r.w/2,CH-40,"#ff8a9a"); } }
       if(changed) game.updateHud();
       game.pendingGroup();
     }
