@@ -1556,7 +1556,7 @@ async function toggleMic(){
   MIC.big=new Float32Array(MIC.an.fftSize); MIC.buf=MIC.big.subarray(MIC.big.length-2048); MIC.on=true; MIC.env=[]; MIC.hist=[]; MIC.floor=1e-3; MIC.floorH=0; MIC.ev=null;
   micStatus.textContent="Escuchando. Toca una nota."; micStatus.className="midi-status ok"; micBtn.textContent="Apagar micrófono";
   document.getElementById("micMeter").hidden=false; document.getElementById("micTip").hidden=false; document.getElementById("micCalRow").hidden=false; document.getElementById("micRecRow").hidden=false; micCalShow();
-  MIC.timer=setInterval(micTick,16);
+  MIC.timer=setInterval(micTickTimed,16);
 }
 function stopMic(){
   clearInterval(MIC.timer); MIC.on=false; micRelease();
@@ -1697,6 +1697,14 @@ function micCalHit(ev){
 document.getElementById("micCalBtn").addEventListener("click",micCalStart);
 function micShow(m){ const sp=spelled(m); document.getElementById("micNote").textContent=noteName(sp.letter,sp.acc,m,save.names==="pc"?"es":save.names); }
 function micRelease(){ for(const m of MIC.curs||[]) noteOff(m); MIC.curs=[]; MIC.cur=null; }
+// Mide cuánto tarda cada lectura del micrófono y si se atrasan, para el registro del intento grabado.
+function micTickTimed(){
+  const t0=performance.now(), gap=MIC.lastTick?t0-MIC.lastTick:0; MIC.lastTick=t0;
+  micTick();
+  const lg=REC.log; if(!lg) return;
+  const d=performance.now()-t0, s=lg.rendimiento; s.lecturasMic++; s.msMicTotal+=d; s.msMicMax=Math.max(s.msMicMax,+d.toFixed(1));
+  if(gap>60 && s.micAtrasado.length<200) s.micAtrasado.push({juego:+G.t.toFixed(2),ms:Math.round(gap)});
+}
 function micTick(){
   if(!MIC.on) return;
   const buf=MIC.buf; MIC.an.getFloatTimeDomainData(MIC.big);
@@ -1759,7 +1767,10 @@ function recStart(){
     fecha:new Date().toISOString(),navegador:navigator.userAgent,calibrado:!!save.micCal,
     // tiempo del juego (s) en que empieza el audio: la nota que en "notas" dice t=X suena en el audio en X - inicioAudio
     inicioAudio:+G.t.toFixed(3),
-    notas:G.notes.map(n=>({t:+n.time.toFixed(3),midi:n.midi})),toques:[],resultado:null};
+    notas:G.notes.map(n=>({t:+n.time.toFixed(3),midi:n.midi})),toques:[],resultado:null,
+    vista:save.view,pantalla:`${innerWidth}x${innerHeight}@${devicePixelRatio}`,
+    // trabas: cuadros de la animación que tardaron más de 60 ms; micAtrasado: lecturas del micrófono que llegaron tarde
+    rendimiento:{cuadros:0,trabas:[],lecturasMic:0,msMicTotal:0,msMicMax:0,micAtrasado:[]}};
   REC.mr.start(1000);
 }
 function recPress(m,src,t,res,n){
@@ -1773,6 +1784,7 @@ function recStop(discard){
   if(!mr||!REC.log) return;
   const log=REC.log; REC.log=null;
   log.resultado={perfectos:G.perfect,bien:G.good,fallos:G.miss,equivocadas:G.wrong};
+  { const r=log.rendimiento; r.msMicPromedio=r.lecturasMic?+(r.msMicTotal/r.lecturasMic).toFixed(2):0; r.msMicTotal=Math.round(r.msMicTotal); }
   mr.onstop=()=>{
     const type=mr.mimeType||"audio/webm", ext=type.includes("ogg")?"ogg":type.includes("mp4")?"m4a":"webm";
     const name=`tecla-a-tecla-${log.nivel}-${log.fecha.slice(0,19).replace(/[:T]/g,"-")}`;
@@ -1965,6 +1977,7 @@ function rr(x,y,w,h,r){ r=Math.min(r,w/2,h/2); ctx.beginPath(); ctx.moveTo(x+r,y
 
 function loop(now){
   if(!G.running) return;
+  if(REC.log && !G.paused){ const gap=now-G.last, s=REC.log.rendimiento; s.cuadros++; if(gap>60 && s.trabas.length<200) s.trabas.push({juego:+G.t.toFixed(2),ms:Math.round(gap)}); }
   const dt=Math.min(0.05,(now-G.last)/1000); G.last=now;
   if(G.level && !G.paused && !G.ended){
     let nt=G.t+dt;
