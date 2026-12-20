@@ -147,7 +147,7 @@ open(os.path.join(OUT, "manifest.webmanifest"), "w", encoding="utf8").write(json
 
 sw = """// Tecla a Tecla: funciona sin internet
 const CACHE = "tecla-a-tecla-%s";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./fonts/atkinson-hyperlegible-latin.woff2", "./fonts/atkinson-hyperlegible-bold-latin.woff2", "./fonts/bodoni-moda-latin.woff2", "./fonts/noto-music-music.woff2", "./fonts/noto-music-latin.woff2"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {

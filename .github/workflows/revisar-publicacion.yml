@@ -1,0 +1,40 @@
+# Revisa que la app publicada (index.html de la raíz) esté generada desde fuente/index.html.
+# Si falla: corre `python3 fuente/build_app.py` y copia fuente/app/index.html y fuente/app/sw.js a la raíz.
+name: Revisar publicación
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generar la app desde fuente/
+        run: python3 fuente/build_app.py
+      - name: Comparar con la raíz
+        run: |
+          if ! diff -q fuente/app/index.html index.html; then
+            echo "::error::index.html de la raíz no coincide con fuente/index.html. Corre python3 fuente/build_app.py y copia fuente/app/index.html y sw.js a la raíz."
+            diff fuente/app/index.html index.html | head -40
+            exit 1
+          fi
+      - name: Revisar que existan los archivos que usa la app
+        run: |
+          for f in manifest.webmanifest icons/icon-192.png icons/icon-512.png lib/pdfjs/pdf.min.mjs lib/pdfjs/pdf.worker.min.mjs; do test -f "$f" || { echo "::error::Falta $f"; exit 1; }; done
+          for f in $(grep -o 'fonts/[a-z-]*\.woff2' index.html | sort -u); do test -f "$f" || { echo "::error::Falta $f"; exit 1; }; done
+      - name: Revisar que el JavaScript no tenga errores de sintaxis
+        run: |
+          python3 - <<'PY'
+          import re
+          s=open("index.html",encoding="utf8").read()
+          blocks=re.findall(r"<script(?![^>]*src)[^>]*>(.*?)</script>",s,re.S)
+          for i,b in enumerate(blocks): open(f"/tmp/b{i}.js","w",encoding="utf8").write(b)
+          print(len(blocks),"bloques")
+          PY
+          for f in /tmp/b*.js; do node --check "$f"; done

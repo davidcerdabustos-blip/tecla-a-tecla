@@ -15,11 +15,30 @@
 <style>body{margin:0}img{max-width:100%}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{-webkit-tap-highlight-color:transparent}</style>
 <title>Tecla a Tecla</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,700;6..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Music&display=swap">
 </head>
 <body>
+<style>
+/* Fuentes guardadas en la app (fonts/), para que se vean igual sin internet. Licencia OFL. */
+@font-face { font-family: 'Atkinson Hyperlegible'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/atkinson-hyperlegible-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Atkinson Hyperlegible'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/atkinson-hyperlegible-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Atkinson Hyperlegible'; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/atkinson-hyperlegible-bold-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Atkinson Hyperlegible'; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/atkinson-hyperlegible-bold-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Bodoni Moda'; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/bodoni-moda-math.woff2) format('woff2'); unicode-range: U+0302-0303, U+0305, U+0307-0308, U+0310, U+0312, U+0315, U+031A, U+0326-0327, U+032C, U+032F-0330, U+0332-0333, U+0338, U+033A, U+0346, U+034D, U+0391-03A1, U+03A3-03A9, U+03B1-03C9, U+03D1, U+03D5-03D6, U+03F0-03F1, U+03F4-03F5, U+2016-2017, U+2034-2038, U+203C, U+2040, U+2043, U+2047, U+2050, U+2057, U+205F, U+2070-2071, U+2074-209F, U+20D0-20DC, U+20E1, U+20E5-20EF, U+2100-2112, U+2114-2115, U+2117-2121, U+2123-214F, U+2190, U+2192, U+2194-21AE, U+21B0-21E5, U+21F1-21F2, U+21F4-2211, U+2213-2214, U+2216-22FF, U+2308-230B, U+2310, U+2319, U+231C-2321, U+2336-237A, U+237C, U+2395, U+239B-23B7, U+23D0, U+23DC-23E1, U+2474-2475, U+25AF, U+25B3, U+25B7, U+25BD, U+25C1, U+25CA, U+25CC, U+25FB, U+266D-266F, U+27C0-27FF, U+2900-2AFF, U+2B0E-2B11, U+2B30-2B4C, U+2BFE, U+3030, U+FF5B, U+FF5D, U+1D400-1D7FF, U+1EE00-1EEFF; }
+@font-face { font-family: 'Bodoni Moda'; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/bodoni-moda-symbols.woff2) format('woff2'); unicode-range: U+0001-000C, U+000E-001F, U+007F-009F, U+20DD-20E0, U+20E2-20E4, U+2150-218F, U+2190, U+2192, U+2194-2199, U+21AF, U+21E6-21F0, U+21F3, U+2218-2219, U+2299, U+22C4-22C6, U+2300-243F, U+2440-244A, U+2460-24FF, U+25A0-27BF, U+2800-28FF, U+2921-2922, U+2981, U+29BF, U+29EB, U+2B00-2BFF, U+4DC0-4DFF, U+FFF9-FFFB, U+10140-1018E, U+10190-1019C, U+101A0, U+101D0-101FD, U+102E0-102FB, U+10E60-10E7E, U+1D2C0-1D2D3, U+1D2E0-1D37F, U+1F000-1F0FF, U+1F100-1F1AE, U+1F1E6-1F1FF, U+1F30D-1F30F, U+1F315, U+1F31C, U+1F31E, U+1F320-1F32C, U+1F336, U+1F378, U+1F37D, U+1F382, U+1F393-1F39F, U+1F3A7-1F3A8, U+1F3AC-1F3AF, U+1F3C2, U+1F3C4-1F3C6, U+1F3CA-1F3CE, U+1F3D4-1F3E0, U+1F3ED, U+1F3F1-1F3F3, U+1F3F5-1F3F7, U+1F408, U+1F415, U+1F41F, U+1F426, U+1F43F, U+1F441-1F442, U+1F444, U+1F446-1F449, U+1F44C-1F44E, U+1F453, U+1F46A, U+1F47D, U+1F4A3, U+1F4B0, U+1F4B3, U+1F4B9, U+1F4BB, U+1F4BF, U+1F4C8-1F4CB, U+1F4D6, U+1F4DA, U+1F4DF, U+1F4E3-1F4E6, U+1F4EA-1F4ED, U+1F4F7, U+1F4F9-1F4FB, U+1F4FD-1F4FE, U+1F503, U+1F507-1F50B, U+1F50D, U+1F512-1F513, U+1F53E-1F54A, U+1F54F-1F5FA, U+1F610, U+1F650-1F67F, U+1F687, U+1F68D, U+1F691, U+1F694, U+1F698, U+1F6AD, U+1F6B2, U+1F6B9-1F6BA, U+1F6BC, U+1F6C6-1F6CF, U+1F6D3-1F6D7, U+1F6E0-1F6EA, U+1F6F0-1F6F3, U+1F6F7-1F6FC, U+1F700-1F80B, U+1F810-1F847, U+1F850-1F859, U+1F860-1F887, U+1F890-1F8AD, U+1F8B0-1F8BB, U+1F8C0-1F8C1, U+1F8D0-1F8D8, U+1F900-1F90B, U+1F93B, U+1F946, U+1F984, U+1F996, U+1F9E9, U+1FA00-1FA6F, U+1FA70-1FA7C, U+1FA80-1FAC6, U+1FAC8, U+1FACC-1FADD, U+1FADF-1FAEB, U+1FAEF-1FAFA, U+1FB00-1FBFF; }
+@font-face { font-family: 'Bodoni Moda'; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/bodoni-moda-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Bodoni Moda'; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/bodoni-moda-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Bodoni Moda'; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/bodoni-moda-math.woff2) format('woff2'); unicode-range: U+0302-0303, U+0305, U+0307-0308, U+0310, U+0312, U+0315, U+031A, U+0326-0327, U+032C, U+032F-0330, U+0332-0333, U+0338, U+033A, U+0346, U+034D, U+0391-03A1, U+03A3-03A9, U+03B1-03C9, U+03D1, U+03D5-03D6, U+03F0-03F1, U+03F4-03F5, U+2016-2017, U+2034-2038, U+203C, U+2040, U+2043, U+2047, U+2050, U+2057, U+205F, U+2070-2071, U+2074-209F, U+20D0-20DC, U+20E1, U+20E5-20EF, U+2100-2112, U+2114-2115, U+2117-2121, U+2123-214F, U+2190, U+2192, U+2194-21AE, U+21B0-21E5, U+21F1-21F2, U+21F4-2211, U+2213-2214, U+2216-22FF, U+2308-230B, U+2310, U+2319, U+231C-2321, U+2336-237A, U+237C, U+2395, U+239B-23B7, U+23D0, U+23DC-23E1, U+2474-2475, U+25AF, U+25B3, U+25B7, U+25BD, U+25C1, U+25CA, U+25CC, U+25FB, U+266D-266F, U+27C0-27FF, U+2900-2AFF, U+2B0E-2B11, U+2B30-2B4C, U+2BFE, U+3030, U+FF5B, U+FF5D, U+1D400-1D7FF, U+1EE00-1EEFF; }
+@font-face { font-family: 'Bodoni Moda'; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/bodoni-moda-symbols.woff2) format('woff2'); unicode-range: U+0001-000C, U+000E-001F, U+007F-009F, U+20DD-20E0, U+20E2-20E4, U+2150-218F, U+2190, U+2192, U+2194-2199, U+21AF, U+21E6-21F0, U+21F3, U+2218-2219, U+2299, U+22C4-22C6, U+2300-243F, U+2440-244A, U+2460-24FF, U+25A0-27BF, U+2800-28FF, U+2921-2922, U+2981, U+29BF, U+29EB, U+2B00-2BFF, U+4DC0-4DFF, U+FFF9-FFFB, U+10140-1018E, U+10190-1019C, U+101A0, U+101D0-101FD, U+102E0-102FB, U+10E60-10E7E, U+1D2C0-1D2D3, U+1D2E0-1D37F, U+1F000-1F0FF, U+1F100-1F1AE, U+1F1E6-1F1FF, U+1F30D-1F30F, U+1F315, U+1F31C, U+1F31E, U+1F320-1F32C, U+1F336, U+1F378, U+1F37D, U+1F382, U+1F393-1F39F, U+1F3A7-1F3A8, U+1F3AC-1F3AF, U+1F3C2, U+1F3C4-1F3C6, U+1F3CA-1F3CE, U+1F3D4-1F3E0, U+1F3ED, U+1F3F1-1F3F3, U+1F3F5-1F3F7, U+1F408, U+1F415, U+1F41F, U+1F426, U+1F43F, U+1F441-1F442, U+1F444, U+1F446-1F449, U+1F44C-1F44E, U+1F453, U+1F46A, U+1F47D, U+1F4A3, U+1F4B0, U+1F4B3, U+1F4B9, U+1F4BB, U+1F4BF, U+1F4C8-1F4CB, U+1F4D6, U+1F4DA, U+1F4DF, U+1F4E3-1F4E6, U+1F4EA-1F4ED, U+1F4F7, U+1F4F9-1F4FB, U+1F4FD-1F4FE, U+1F503, U+1F507-1F50B, U+1F50D, U+1F512-1F513, U+1F53E-1F54A, U+1F54F-1F5FA, U+1F610, U+1F650-1F67F, U+1F687, U+1F68D, U+1F691, U+1F694, U+1F698, U+1F6AD, U+1F6B2, U+1F6B9-1F6BA, U+1F6BC, U+1F6C6-1F6CF, U+1F6D3-1F6D7, U+1F6E0-1F6EA, U+1F6F0-1F6F3, U+1F6F7-1F6FC, U+1F700-1F80B, U+1F810-1F847, U+1F850-1F859, U+1F860-1F887, U+1F890-1F8AD, U+1F8B0-1F8BB, U+1F8C0-1F8C1, U+1F8D0-1F8D8, U+1F900-1F90B, U+1F93B, U+1F946, U+1F984, U+1F996, U+1F9E9, U+1FA00-1FA6F, U+1FA70-1FA7C, U+1FA80-1FAC6, U+1FAC8, U+1FACC-1FADD, U+1FADF-1FAEB, U+1FAEF-1FAFA, U+1FB00-1FBFF; }
+@font-face { font-family: 'Bodoni Moda'; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/bodoni-moda-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Bodoni Moda'; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/bodoni-moda-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Bodoni Moda'; font-style: normal; font-weight: 800; font-display: swap; src: url(fonts/bodoni-moda-math.woff2) format('woff2'); unicode-range: U+0302-0303, U+0305, U+0307-0308, U+0310, U+0312, U+0315, U+031A, U+0326-0327, U+032C, U+032F-0330, U+0332-0333, U+0338, U+033A, U+0346, U+034D, U+0391-03A1, U+03A3-03A9, U+03B1-03C9, U+03D1, U+03D5-03D6, U+03F0-03F1, U+03F4-03F5, U+2016-2017, U+2034-2038, U+203C, U+2040, U+2043, U+2047, U+2050, U+2057, U+205F, U+2070-2071, U+2074-209F, U+20D0-20DC, U+20E1, U+20E5-20EF, U+2100-2112, U+2114-2115, U+2117-2121, U+2123-214F, U+2190, U+2192, U+2194-21AE, U+21B0-21E5, U+21F1-21F2, U+21F4-2211, U+2213-2214, U+2216-22FF, U+2308-230B, U+2310, U+2319, U+231C-2321, U+2336-237A, U+237C, U+2395, U+239B-23B7, U+23D0, U+23DC-23E1, U+2474-2475, U+25AF, U+25B3, U+25B7, U+25BD, U+25C1, U+25CA, U+25CC, U+25FB, U+266D-266F, U+27C0-27FF, U+2900-2AFF, U+2B0E-2B11, U+2B30-2B4C, U+2BFE, U+3030, U+FF5B, U+FF5D, U+1D400-1D7FF, U+1EE00-1EEFF; }
+@font-face { font-family: 'Bodoni Moda'; font-style: normal; font-weight: 800; font-display: swap; src: url(fonts/bodoni-moda-symbols.woff2) format('woff2'); unicode-range: U+0001-000C, U+000E-001F, U+007F-009F, U+20DD-20E0, U+20E2-20E4, U+2150-218F, U+2190, U+2192, U+2194-2199, U+21AF, U+21E6-21F0, U+21F3, U+2218-2219, U+2299, U+22C4-22C6, U+2300-243F, U+2440-244A, U+2460-24FF, U+25A0-27BF, U+2800-28FF, U+2921-2922, U+2981, U+29BF, U+29EB, U+2B00-2BFF, U+4DC0-4DFF, U+FFF9-FFFB, U+10140-1018E, U+10190-1019C, U+101A0, U+101D0-101FD, U+102E0-102FB, U+10E60-10E7E, U+1D2C0-1D2D3, U+1D2E0-1D37F, U+1F000-1F0FF, U+1F100-1F1AE, U+1F1E6-1F1FF, U+1F30D-1F30F, U+1F315, U+1F31C, U+1F31E, U+1F320-1F32C, U+1F336, U+1F378, U+1F37D, U+1F382, U+1F393-1F39F, U+1F3A7-1F3A8, U+1F3AC-1F3AF, U+1F3C2, U+1F3C4-1F3C6, U+1F3CA-1F3CE, U+1F3D4-1F3E0, U+1F3ED, U+1F3F1-1F3F3, U+1F3F5-1F3F7, U+1F408, U+1F415, U+1F41F, U+1F426, U+1F43F, U+1F441-1F442, U+1F444, U+1F446-1F449, U+1F44C-1F44E, U+1F453, U+1F46A, U+1F47D, U+1F4A3, U+1F4B0, U+1F4B3, U+1F4B9, U+1F4BB, U+1F4BF, U+1F4C8-1F4CB, U+1F4D6, U+1F4DA, U+1F4DF, U+1F4E3-1F4E6, U+1F4EA-1F4ED, U+1F4F7, U+1F4F9-1F4FB, U+1F4FD-1F4FE, U+1F503, U+1F507-1F50B, U+1F50D, U+1F512-1F513, U+1F53E-1F54A, U+1F54F-1F5FA, U+1F610, U+1F650-1F67F, U+1F687, U+1F68D, U+1F691, U+1F694, U+1F698, U+1F6AD, U+1F6B2, U+1F6B9-1F6BA, U+1F6BC, U+1F6C6-1F6CF, U+1F6D3-1F6D7, U+1F6E0-1F6EA, U+1F6F0-1F6F3, U+1F6F7-1F6FC, U+1F700-1F80B, U+1F810-1F847, U+1F850-1F859, U+1F860-1F887, U+1F890-1F8AD, U+1F8B0-1F8BB, U+1F8C0-1F8C1, U+1F8D0-1F8D8, U+1F900-1F90B, U+1F93B, U+1F946, U+1F984, U+1F996, U+1F9E9, U+1FA00-1FA6F, U+1FA70-1FA7C, U+1FA80-1FAC6, U+1FAC8, U+1FACC-1FADD, U+1FADF-1FAEB, U+1FAEF-1FAFA, U+1FB00-1FBFF; }
+@font-face { font-family: 'Bodoni Moda'; font-style: normal; font-weight: 800; font-display: swap; src: url(fonts/bodoni-moda-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Bodoni Moda'; font-style: normal; font-weight: 800; font-display: swap; src: url(fonts/bodoni-moda-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Noto Music'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/noto-music-music.woff2) format('woff2'); unicode-range: U+25CC, U+2669-266F, U+1D000-1D0F5, U+1D100-1D245; }
+@font-face { font-family: 'Noto Music'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/noto-music-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Noto Music'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/noto-music-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+</style>
 <style>
 /* Concepto: el mapa de niveles ES un teclado visto desde arriba y girado 90°. Cada nivel es una tecla blanca (graves arriba, agudos abajo),
    las negras asoman por la derecha y el fieltro rojo corre por el borde, como en un piano abierto. Títulos en Didone, como una partitura grabada. */
@@ -82,7 +101,13 @@ h1,h2,h3{font-family:var(--font-display);line-height:1.08;text-wrap:balance;marg
 .world{display:contents}
 /* Pestañas de mundos: se ve un mundo a la vez para no tener que bajar tanto */
 .mapcol{display:flex;flex-direction:column;gap:20px;min-width:0}
-.wtabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.wtabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+.wtabs-wrap{position:relative;min-width:0}
+.wtabs-wrap.more-l .wtabs{-webkit-mask-image:linear-gradient(90deg,transparent,#000 56px);mask-image:linear-gradient(90deg,transparent,#000 56px)}
+.wtabs-wrap.more-r .wtabs{-webkit-mask-image:linear-gradient(270deg,transparent,#000 56px);mask-image:linear-gradient(270deg,transparent,#000 56px)}
+.wtabs-wrap.more-l.more-r .wtabs{-webkit-mask-image:linear-gradient(90deg,transparent,#000 56px,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,transparent,#000 56px,#000 calc(100% - 56px),transparent)}
+.wt-arrow{position:absolute;top:2px;z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:24px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.12);padding:0 0 3px}
+.wt-arrow.prev{left:-6px}.wt-arrow.next{right:-6px}
 .wtab{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 14px 7px 12px;font-size:14px;font-weight:700;display:flex;gap:7px;align-items:baseline;white-space:nowrap}
 .wtab .wn{font-family:var(--font-display);font-size:17px;color:var(--accent);font-variant-numeric:lining-nums}
 .wtab small{font-size:12.5px;font-weight:400;color:var(--muted)}
@@ -147,6 +172,11 @@ kbd{font-family:var(--font-body);font-size:12.5px;font-weight:700;border:1px sol
 .mic-meter{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
 .mic-meter i{display:block;height:6px;width:0;max-width:140px;border-radius:3px;background:var(--ok);transition:width .05s}
 
+.wchoices{display:flex;flex-direction:column;gap:10px}
+.wchoice{text-align:left;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:3px}
+.wchoice b{font-size:16px}
+.wchoice span{font-size:14px;color:var(--muted)}
+.wchoice:hover{border-color:var(--accent)}
 .hmic{display:flex;flex-direction:column;gap:6px;align-items:flex-start;max-width:280px}
 .hmic .midi-status:empty{display:none}
 .micbtn .ico{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;flex:none}
@@ -267,6 +297,7 @@ details.hint ul{margin:6px 0 0;padding-left:18px}
 .kb{position:relative;height:clamp(110px,24vh,190px);touch-action:none;user-select:none;-webkit-user-select:none}
 .key{position:absolute;top:0;border:0;padding:0;display:flex;align-items:flex-end;justify-content:center;font-size:11.5px;font-weight:700;transition:background .06s}
 .key.w{height:100%;background:linear-gradient(var(--key-white) 85%,#e2e1da);border-right:1px solid var(--key-white-edge);border-radius:0 0 6px 6px;color:var(--key-label);padding-bottom:8px;z-index:1}
+@media (pointer:coarse){ .key.b::before{content:"";position:absolute;inset:0 -5px -8px} .gbtn{min-height:40px} .gspeed button{min-width:40px;min-height:40px} }
 .key.b{height:62%;background:linear-gradient(#2e3039,var(--key-black) 80%);border-radius:0 0 4px 4px;z-index:2;color:#9aa0ae;padding-bottom:6px;font-size:9.5px;box-shadow:0 3px 4px rgba(0,0,0,.45)}
 .key.c-mark::before{content:"";position:absolute;top:8px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--felt)}
 .key.on{background:var(--c)!important;color:#10131f}
@@ -324,7 +355,7 @@ details.hint ul{margin:6px 0 0;padding-left:18px}
   </header>
 
   <div class="layout">
-    <div class="mapcol"><nav class="wtabs" id="wtabs" aria-label="Mundos"></nav><div id="worlds" class="map"></div><div class="wnav" id="wnav"></div></div>
+    <div class="mapcol"><div class="wtabs-wrap" id="wtabsWrap"><button class="wt-arrow prev" id="wtPrev" aria-label="Ver unidades anteriores" hidden>‹</button><nav class="wtabs" id="wtabs" aria-label="Unidades"></nav><button class="wt-arrow next" id="wtNext" aria-label="Ver más unidades" hidden>›</button></div><div id="worlds" class="map"></div><div class="wnav" id="wnav"></div></div>
 
     <aside class="setup" aria-labelledby="setupTitle">
       <h2 id="setupTitle">Tu teclado</h2>
@@ -442,6 +473,18 @@ details.hint ul{margin:6px 0 0;padding-left:18px}
   </div>
 </section>
 
+<div class="overlay" id="welcome" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="wTitle">
+    <h2 id="wTitle">¿Cómo vas a tocar?</h2>
+    <p class="tip">Elige una forma; la puedes cambiar cuando quieras en «Tu teclado», al final del inicio.</p>
+    <div class="wchoices">
+      <button class="wchoice" data-in="mic"><b>Con el micrófono</b><span>Tu teclado suena y la app lo escucha. Sirve con cualquier teclado, sin cables. Usa el sonido de piano.</span></button>
+      <button class="wchoice" data-in="midi"><b>Con cable USB (MIDI)</b><span>Si tu teclado tiene puerto USB. Es lo más preciso.</span></button>
+      <button class="wchoice" data-in="screen"><b>En la pantalla o el teclado del computador</b><span>Para probar sin un teclado de verdad.</span></button>
+    </div>
+    <p class="hint" id="wMsg" role="status"></p>
+  </div>
+</div>
 <div class="overlay" id="sheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sTitle">
     <p class="eyebrow" id="sEyebrow">Mundo 1 · Nivel 1</p>
@@ -1000,6 +1043,7 @@ const SONGBOOK=[
   {id:19,name:"Cancionero básico",desc:"Todas las canciones de las primeras unidades, juntas. Ábrelas cuando quieras."},
   {id:20,name:"Cancionero intermedio",desc:"Canciones con la mano en movimiento, la escala, teclas negras y acordes."},
   {id:21,name:"Cancionero avanzado",desc:"Las piezas más largas: acompañamientos, ritmo, pedal y armonía."}];
+const unitPos=l=>{ const wi=WORLDS.findIndex(w=>w.id===l.w); return {u:wi+1,n:wi<0?l.num:LEVELS.filter(x=>x.w===l.w).indexOf(l)+1}; };
 const levelsOf=w=>{ const b=SONGBOOK.find(x=>x.id===w.id); return b?b.ids.map(id=>LEVELS.find(l=>l.id===id)):LEVELS.filter(l=>l.w===w.id); };
 { const byId=new Map(LEVELS.map(l=>[l.id,l])), used=new Set(), out=[]; let ln=0;
   const take=(id,w,lesson,kind)=>{ const l=byId.get(id); if(!l) throw new Error("Curso: falta "+id); if(used.has(id)) throw new Error("Curso: repetido "+id);
@@ -1849,7 +1893,7 @@ const missAfter=()=>WIN_GOOD+(MIC.on?MIC_WIN+MIC_WAIT:0);
 const matches=(n,m)=> n.midi===m || ((save.anyOct||MIC.on) && n.midi%12===m%12);
 
 function gWorldText(){ const level=G.level, mode=G.mode, speed=G.speed;
-  document.getElementById("gWorld").textContent= level? `${level.custom?"Mis canciones":"Nivel "+level.num}, ${mode==="wait"?"práctica":mode==="demo"?"escuchando":"desafío"}${speed!==1?" al "+Math.round(speed*100)+"%":""}` : "Sin partitura"; }
+  document.getElementById("gWorld").textContent= level? `${level.custom?"Mis canciones":`Unidad ${unitPos(level).u}, nivel ${unitPos(level).n}`}, ${mode==="wait"?"práctica":mode==="demo"?"escuchando":"desafío"}${speed!==1?" al "+Math.round(speed*100)+"%":""}` : "Sin partitura"; }
 const game={
   start(level,mode,speed){
     readTheme(); resize();
@@ -2255,11 +2299,12 @@ function renderHome(){
   const nx=nextLevel();
   document.getElementById("continueBtn").textContent=`Continuar: ${nx.title}`;
   const wrap=document.getElementById("worlds"); wrap.innerHTML="";
-  if(!WORLDS.some(w=>w.id===save.tab)) save.tab=nx.w;
+  if(!WORLDS.some(w=>w.id===save.tab)||!renderHome.did) save.tab=nx.w; renderHome.did=true;
   const tabs=document.getElementById("wtabs");
   tabs.innerHTML=WORLDS.map((w,i)=>{ const ls=levelsOf(w), got=ls.reduce((s,l)=>s+starsOf(l),0), max=ls.length*3;
     return `<button class="wtab${got===max&&max>0?" done":""}" role="tab" aria-selected="${w.id===save.tab}" data-w="${w.id}"><span class="wn">${i+1}</span>${w.name}<small>${got}/${max} ★</small></button>`; }).join("");
-  const selTab=tabs.querySelector('[aria-selected="true"]'); if(selTab) tabs.scrollLeft=selTab.offsetLeft-tabs.clientWidth/2+selTab.offsetWidth/2;
+  const selTab=tabs.querySelector('[aria-selected="true"]'); if(selTab){ tabs.style.scrollBehavior="auto"; tabs.scrollLeft=selTab.offsetLeft-tabs.clientWidth/2+selTab.offsetWidth/2; tabs.style.scrollBehavior=""; }
+  syncTabArrows();
   const wi=WORLDS.findIndex(w=>w.id===save.tab), pw=WORLDS[wi-1], fw=WORLDS[wi+1];
   document.getElementById("wnav").innerHTML=(pw?`<button class="btn small ghost" data-w="${pw.id}">Unidad anterior: ${pw.name}</button>`:"<span></span>")+(fw?`<button class="btn small" data-w="${fw.id}">Siguiente unidad: ${fw.name}</button>`:"");
   const LET="CDEFGAB", BK_AFTER=new Set("CDFGA");
@@ -2280,8 +2325,8 @@ function renderHome(){
       const sk=(l.isSong&&!l.custom?"♪ ":"")+l.skill;
       const meta = !ok ? `${lockIcon()}<span>${sk}</span>`
         : `<span class="${l===nx?"here":""}">${l===nx&&s===0?"Te toca":sk}</span><span class="stars" aria-hidden="true">${[0,1,2].map(i=>`<span class="${i<s?"on":""}">★</span>`).join("")}</span>`;
-      b.innerHTML=`<span class="n">${l.num}</span><span class="t">${l.custom?l.title.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])):l.title}</span><span class="meta">${meta}</span>`;
-      b.setAttribute("aria-label",`${l.isSong&&!l.custom?"Canción":"Nivel"} ${l.num}: ${l.title}. ${ok?s+" de 3 estrellas":"bloqueado"}`);
+      b.innerHTML=`<span class="n">${l.custom?l.num:j+1}</span><span class="t">${l.custom?l.title.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])):l.title}</span><span class="meta">${meta}</span>`;
+      b.setAttribute("aria-label",`${l.isSong&&!l.custom?"Canción":"Nivel"} ${l.custom?l.num:j+1}: ${l.title}. ${ok?s+" de 3 estrellas":"bloqueado"}`);
       const pitch=60+12*(Math.floor(l.idx/7)%3)+[0,2,4,5,7,9,11][l.idx%7];
       b.addEventListener("click",()=>{ playNote(pitch); setTimeout(()=>releaseNote(pitch,0.5),350); openSheet(l); });
       li.appendChild(b); list.appendChild(li);
@@ -2333,7 +2378,7 @@ function handsHTML(l,small){
 let sheetLevel=null, delArmed=0;
 function openSheet(l){
   sheetLevel=l;
-  document.getElementById("sEyebrow").textContent=l.custom?`Mis canciones, canción ${l.num}. ${l.bpm} pulsos por minuto.`:`Unidad ${WORLDS.findIndex(w=>w.id===l.w)+1}, nivel ${l.num}${l.lesson?`. Lección ${l.lesson.n}, ${l.lesson.name}: ${l.extra?"canción de repaso":l.isSong?"la canción":"ejercicio"}`:""}. ${l.bpm} pulsos por minuto.`;
+  document.getElementById("sEyebrow").textContent=l.custom?`Mis canciones, canción ${l.num}. ${l.bpm} pulsos por minuto.`:`Unidad ${unitPos(l).u}, nivel ${unitPos(l).n}${l.lesson?`. Lección ${l.lesson.n}, ${l.lesson.name}: ${l.extra?"canción de repaso":l.isSong?"la canción":"ejercicio"}`:""}. ${l.bpm} pulsos por minuto.`;
   document.getElementById("sMine").hidden=!l.custom;
   document.getElementById("sPhotos").hidden=!(l.custom&&l.song.imgs);
   { const d=document.getElementById("sDel"); d.textContent="Eliminar"; d.classList.remove("armed"); delete d.dataset.armed; }
@@ -2364,6 +2409,13 @@ function toHome(){ game.stop(); gameEl.hidden=true; home.hidden=false; renderHom
 document.getElementById("continueBtn").addEventListener("click",()=>{ const l=nextLevel(); if(save.tab!==l.w){ save.tab=l.w; persist(); renderHome(); } openSheet(l); });
 const pickWorld=e=>{ const b=e.target.closest("[data-w]"); if(!b) return; save.tab=+b.dataset.w; persist(); renderHome(); if(e.currentTarget.id==="wnav") document.getElementById("wtabs").scrollIntoView({block:"start",behavior:"smooth"}); };
 document.getElementById("wtabs").addEventListener("click",pickWorld);
+function syncTabArrows(){ const t=document.getElementById("wtabs"), w=document.getElementById("wtabsWrap");
+  const l=t.scrollLeft>4, r=t.scrollLeft+t.clientWidth<t.scrollWidth-4;
+  w.classList.toggle("more-l",l); w.classList.toggle("more-r",r);
+  document.getElementById("wtPrev").hidden=!l; document.getElementById("wtNext").hidden=!r; }
+document.getElementById("wtabs").addEventListener("scroll",syncTabArrows,{passive:true});
+window.addEventListener("resize",syncTabArrows);
+for(const [id,d] of [["wtPrev",-1],["wtNext",1]]) document.getElementById(id).addEventListener("click",()=>{ const t=document.getElementById("wtabs"); t.scrollBy({left:d*t.clientWidth*0.7}); });
 document.getElementById("wnav").addEventListener("click",pickWorld);
 document.getElementById("freeBtn").addEventListener("click",()=>play(null));
 document.getElementById("exitBtn").addEventListener("click",toHome);
@@ -2760,6 +2812,20 @@ $("bkApply").addEventListener("click",async()=>{
   persist(); bkPending=null; $("bkApply").hidden=true;
   bkMsg.textContent="Listo: progreso restaurado. Recargando…"; setTimeout(()=>location.reload(),900);
 });
+
+/* ===== Bienvenida: la primera vez se elige cómo tocar ===== */
+const welcome=$("welcome");
+if(!save.input && !Object.keys(save.progress||{}).length){ welcome.hidden=false; setTimeout(()=>welcome.querySelector(".wchoice").focus(),50); }
+else if(!save.input) save.input=save.micWanted?"mic":save.midiOk?"midi":"screen";
+welcome.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-in]"); if(!b) return;
+  save.input=b.dataset.in; persist();
+  if(save.input==="mic"){ await userToggleMic(); if(!MIC.on){ $("wMsg").textContent=micStatus.textContent; return; } }
+  if(save.input==="midi") connectMidi();
+  welcome.hidden=true;
+  if(save.input==="mic"&&!(save.micCal&&save.micCal.prof)) $("homeMicMsg").scrollIntoView({block:"center"});
+});
+window.addEventListener("keydown",e=>{ if(e.code==="Escape"&&!welcome.hidden){ save.input=save.input||"screen"; persist(); welcome.hidden=true; e.stopImmediatePropagation(); } },true);
 
 window.__tecla={G,game,LEVELS,noteOn,noteOff,save,buildMine,importScoreFile,normSeq,MIC};
 })();
