@@ -130,6 +130,20 @@ kbd{font-family:var(--font-body);font-size:12.5px;font-weight:700;border:1px sol
 .mic-meter{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
 .mic-meter i{display:block;height:6px;width:0;max-width:140px;border-radius:3px;background:var(--ok);transition:width .05s}
 
+.hmic{display:flex;flex-direction:column;gap:6px;align-items:flex-start;max-width:280px}
+.hmic .midi-status:empty{display:none}
+.micbtn .ico{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;flex:none}
+.micbtn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.smic{align-items:center}
+.backup label.btn{cursor:pointer}
+.bk-msg{flex-basis:100%;font-size:13px}
+.bk-msg:empty{display:none}
+#gMic{display:inline-flex;align-items:center;gap:6px;position:relative;overflow:hidden}
+#gMic[aria-pressed="true"]{background:rgba(242,193,78,.16);border-color:#f2c14e;color:#f2c14e}
+.gmic-lv{position:absolute;left:0;bottom:0;height:3px;width:0;background:#f2c14e;transition:width .06s linear}
+.gmic-txt{min-width:3ch;text-align:left}
+.ghint.warn{color:#f2c14e}
+.linkbtn{border:0;background:none;padding:0;color:var(--accent);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 .foot{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}
 .foot .grp{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
 .foot .switch{align-items:center}
@@ -153,7 +167,7 @@ kbd{font-family:var(--font-body);font-size:12.5px;font-weight:700;border:1px sol
 .ghands .hands-row{gap:6px 12px}
 .ghands .hpos svg{width:auto;max-height:64px}
 .ghands-head{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;font-weight:700;margin-bottom:4px}
-.ghands-head button{border:0;background:transparent;color:inherit;font-size:12px;font-weight:700;opacity:.75;padding:2px 4px}
+.ghands-head button{border:0;background:transparent;color:inherit;font-size:12px;font-weight:700;opacity:.75;padding:8px 8px;margin:-8px -6px -8px 0;min-height:32px}
 .ghands.min .hands-row{display:none}
 .ghands.min .ghands-head{margin-bottom:0}
 @media (max-height:520px) and (orientation:landscape){ .ghands{top:6px;padding:5px 8px} .ghands .hpos svg{max-height:46px} .ghands .hpos .hl{font-size:11px;max-width:16ch} }
@@ -288,6 +302,7 @@ details.hint ul{margin:6px 0 0;padding-left:18px}
         <div><b id="doneCount">0</b><span id="doneTotal">niveles superados</span></div>
       </div>
       <button id="continueBtn" class="btn primary">Continuar</button>
+      <div class="hmic"><button id="homeMic" class="btn small micbtn" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Escuchar por micrófono</span></button><span id="homeMicMsg" class="midi-status"></span></div>
     </div>
   </header>
 
@@ -310,7 +325,7 @@ details.hint ul{margin:6px 0 0;padding-left:18px}
       </div>
       <div class="item">
         <h3>Teclado del computador</h3>
-        <p class="val">Fila de abajo <kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd>… desde el Do central, fila de arriba <kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd>… una octava más arriba. Las negras están en <kbd>S</kbd><kbd>D</kbd><kbd>G</kbd> y <kbd>2</kbd><kbd>3</kbd><kbd>5</kbd>.</p>
+        <p class="val">Fila de abajo <kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd>… desde el Do central, fila de arriba <kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd>… una octava más arriba. Las negras están en <kbd>S</kbd><kbd>D</kbd><kbd>G</kbd> y <kbd>2</kbd><kbd>3</kbd><kbd>5</kbd>. En los niveles con mano izquierda todo baja una octava; las flechas <kbd>←</kbd><kbd>→</kbd> cambian de octava.</p>
       </div>
       <div class="item">
         <h3>Nombres de las notas</h3>
@@ -329,7 +344,13 @@ details.hint ul{margin:6px 0 0;padding-left:18px}
   </div>
 
   <footer class="foot">
-    <span>Tu progreso se guarda en este navegador.</span>
+    <div class="grp backup">
+      <span>Tu progreso se guarda en este navegador.</span>
+      <button id="bkSave" class="btn small">Guardar respaldo</button>
+      <label class="btn small" for="bkFile">Restaurar respaldo</label><input type="file" id="bkFile" accept=".json,application/json" hidden>
+      <button id="bkApply" class="btn small primary" hidden>Reemplazar mi progreso</button>
+      <span id="bkMsg" class="bk-msg" role="status"></span>
+    </div>
     <div class="grp">
       <label class="switch"><input type="checkbox" id="unlockAll"> Abrir todos los niveles</label>
       <button id="resetBtn" class="btn small ghost">Reiniciar progreso</button>
@@ -349,6 +370,7 @@ details.hint ul{margin:6px 0 0;padding-left:18px}
     </div>
     <button id="viewBtn" class="gbtn" aria-pressed="false" title="Cambiar entre partitura y notas que caen">Partitura</button>
     <div class="gspeed" id="gSpeed" role="group" aria-label="Velocidad" hidden><button id="spDown" aria-label="Más lento">−</button><span id="spVal">100%</span><button id="spUp" aria-label="Más rápido">+</button></div>
+    <button id="gMic" class="gbtn micbtn" aria-pressed="false" title="Escuchar tu teclado por el micrófono"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="gmic-txt">Mic</span><i class="gmic-lv" id="gMicLv"></i></button>
     <button id="photoBtn" class="gbtn" hidden>Mi partitura</button>
     <button id="pauseBtn" class="gbtn">Pausa</button>
   </div>
@@ -433,6 +455,7 @@ details.hint ul{margin:6px 0 0;padding-left:18px}
     <label class="switch" id="sStaffNamesRow"><input type="checkbox" id="sStaffNames"> Escribir el nombre bajo cada nota de la partitura</label>
     <label class="switch"><input type="checkbox" id="sFingers"> Mostrar el número de dedo arriba de cada nota</label>
     <label class="switch"><input type="checkbox" id="sMetro"> Metrónomo durante el Desafío</label>
+    <div class="row smic"><span class="note-tag" id="sMicMsg">Micrófono apagado</span><button class="btn small micbtn" id="sMic" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Escuchar por micrófono</span></button></div>
     <div class="actions">
       <button class="btn ghost" id="sCancel">Cancelar</button>
       <button class="btn" id="sListen" title="La app toca la canción sola para que escuches y veas cómo va">Escuchar cómo suena</button>
@@ -985,6 +1008,9 @@ const SHARP_SPELL=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
 const PCMAP={KeyZ:60,KeyS:61,KeyX:62,KeyD:63,KeyC:64,KeyV:65,KeyG:66,KeyB:67,KeyH:68,KeyN:69,KeyJ:70,KeyM:71,Comma:72,
   KeyQ:72,Digit2:73,KeyW:74,Digit3:75,KeyE:76,KeyR:77,Digit5:78,KeyT:79,Digit6:80,KeyY:81,Digit7:82,KeyU:83,KeyI:84};
 const PCLABEL={}; for(const [code,m] of Object.entries(PCMAP)){ if(code==="Comma")continue; PCLABEL[m]=code.replace("Key","").replace("Digit",""); }
+// Octava del teclado del computador: en niveles con mano izquierda baja una octava; las flechas la cambian.
+let pcShift=0;
+const pcLabel=m=>PCLABEL[m-pcShift]||"";
 
 function parsePitch(s){
   const m=/^([A-G])([#b]?)(\d)$/.exec(s); if(!m) throw new Error("Nota inválida "+s);
@@ -1022,7 +1048,7 @@ function volAt(l,beat){ let v=1,hp=null;
   return v; }
 function spelled(midi){ const s=SHARP_SPELL[midi%12]; return {letter:s[0],acc:s[1]||""}; }
 function noteName(letter,acc,midi,mode){
-  if(mode==="pc") return PCLABEL[midi]||"";
+  if(mode==="pc") return pcLabel(midi);
   const sym=acc==="#"?"♯":acc==="b"?"♭":"";
   return (mode==="en"?letter:ES[letter])+sym;
 }
@@ -1414,7 +1440,8 @@ let KEYS=[], nWhite=0;
 function makeKeys(){ KEYS=[]; nWhite=0; for(let m=LOW;m<=HIGH;m++){ const black=!WHITE_PCS.includes(m%12); KEYS.push({m,black,wi:nWhite}); if(!black) nWhite++; } }
 makeKeys();
 // El teclado baja al Do grave solo cuando el nivel usa la mano izquierda (o en Tocar libre).
-function setLow(lo){ if(lo===LOW) return; LOW=lo; makeKeys(); buildKeyboard(); }
+function setLow(lo){ pcShift=lo<60?-12:0; if(lo===LOW) return; LOW=lo; makeKeys(); buildKeyboard(); }
+function shiftPc(d){ const ns=Math.max(LOW-60,Math.min(HIGH-84,pcShift+12*d)); if(ns===pcShift) return false; pcShift=ns; buildKeyboard(); G.targetKey=null; return true; }
 function keyRect(m,W){
   const k=KEYS[m-LOW]; const ww=W/nWhite; if(!k) return {x:-999,w:0,black:false};
   if(!k.black) return {x:k.wi*ww,w:ww,black:false};
@@ -1436,7 +1463,7 @@ function buildKeyboard(){
 }
 function labelKeys(){
   for(const k of KEYS){ const sp=spelled(k.m); const el=keyEls[k.m];
-    el.textContent = (save.names==="pc") ? (PCLABEL[k.m]||"") : (k.black?"":noteName(sp.letter,"",k.m,save.names)); }
+    el.textContent = (save.names==="pc") ? pcLabel(k.m) : (k.black?"":noteName(sp.letter,"",k.m,save.names)); }
 }
 const activePointers=new Map();
 kbEl.addEventListener("pointerdown",e=>{
@@ -1467,18 +1494,20 @@ function noteOff(m){
 }
 
 /* Teclado del computador */
-const downCodes=new Set();
+const downCodes=new Map(); // tecla -> nota que se tocó
 window.addEventListener("keydown",e=>{
   if(e.target.closest&&e.target.closest("input,textarea")) return;
   if(!document.getElementById("game").hidden){
     if(e.code==="Space"||e.code==="Escape"){ e.preventDefault(); if(!e.repeat) game.togglePause(); return; }
   } else if(!sheet.hidden && e.code==="Escape"){ closeSheet(); return; }
-  const m=PCMAP[e.code]; if(m===undefined||e.metaKey||e.ctrlKey||e.altKey) return;
+  if((e.code==="ArrowLeft"||e.code==="ArrowRight")&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&sheet.hidden&&!document.getElementById("game").hidden){
+    if(shiftPc(e.code==="ArrowLeft"?-1:1)){ e.preventDefault(); if(G.running&&G.level&&G.mode==="wait") setTargets(game.pendingGroup()); } return; }
+  const b=PCMAP[e.code]; if(b===undefined||e.metaKey||e.ctrlKey||e.altKey) return;
   e.preventDefault(); if(e.repeat||downCodes.has(e.code)) return;
-  downCodes.add(e.code); noteOn(m,"pc");
+  const m=b+pcShift; downCodes.set(e.code,m); noteOn(m,"pc");
 });
-window.addEventListener("keyup",e=>{ const m=PCMAP[e.code]; if(m===undefined||!downCodes.has(e.code)) return; downCodes.delete(e.code); noteOff(m); });
-window.addEventListener("blur",()=>{ for(const c of downCodes) noteOff(PCMAP[c]); downCodes.clear(); });
+window.addEventListener("keyup",e=>{ if(!downCodes.has(e.code)) return; const m=downCodes.get(e.code); downCodes.delete(e.code); noteOff(m); });
+window.addEventListener("blur",()=>{ for(const m of downCodes.values()) noteOff(m); downCodes.clear(); });
 
 /* MIDI */
 const midiStatus=document.getElementById("midiStatus"), realNote=document.getElementById("realNote");
@@ -1512,7 +1541,7 @@ if(save.midiOk && navigator.requestMIDIAccess && window.top===window.self) conne
 
 /* Micrófono: detección de altura (una nota a la vez) */
 const micStatus=document.getElementById("micStatus"), micBtn=document.getElementById("micBtn");
-const MIC={on:false,stream:null,an:null,buf:null,timer:0,cur:null,env:[],floor:1e-3,ev:null,lat:0.1};
+const MIC={on:false,stream:null,an:null,buf:null,timer:0,cur:null,env:[],floor:1e-3,ev:null,lat:0.1,uiN:0,lastStrike:0,lastNote:0,helped:false};
 const MIC_LAT=0.1; // respaldo; cada nota usa su propia demora medida desde el golpe (MIC.lat)
 /* Cómo se reconoce una nota de piano y no la voz (probado con grabaciones reales de piano y de gente hablando):
    1. Golpe: el volumen salta de golpe (x2 en ~50 ms) y bastante sobre el ruido de fondo, que se mide solo.
@@ -1539,15 +1568,15 @@ async function toggleMic(){
   MIC.big=new Float32Array(MIC.an.fftSize); MIC.buf=MIC.big.subarray(MIC.big.length-2048); MIC.on=true; MIC.env=[]; MIC.hist=[]; MIC.floor=1e-3; MIC.floorH=0; MIC.ev=null;
   micStatus.textContent="Escuchando. Toca una nota."; micStatus.className="midi-status ok"; micBtn.textContent="Apagar micrófono";
   document.getElementById("micMeter").hidden=false; document.getElementById("micTip").hidden=false; document.getElementById("micCalRow").hidden=false; document.getElementById("micRecRow").hidden=false; micCalShow();
-  MIC.timer=setInterval(micTickTimed,16);
+  MIC.timer=setInterval(micTickTimed,16); MIC.lastStrike=MIC.lastNote=0; syncMicUI();
 }
 function stopMic(){
   clearInterval(MIC.timer); MIC.on=false; micRelease();
   MIC.stream?.getTracks().forEach(t=>t.stop()); MIC.stream=null;
   micStatus.textContent="Apagado"; micStatus.className="midi-status"; micBtn.textContent="Escuchar por micrófono";
-  document.getElementById("micMeter").hidden=true; document.getElementById("micTip").hidden=true; document.getElementById("micCalRow").hidden=true; document.getElementById("micRecRow").hidden=true; MIC.cal=null; recStop(true);
+  document.getElementById("micMeter").hidden=true; document.getElementById("micTip").hidden=true; document.getElementById("micCalRow").hidden=true; document.getElementById("micRecRow").hidden=true; MIC.cal=null; recStop(true); syncMicUI();
 }
-micBtn.addEventListener("click",toggleMic);
+micBtn.addEventListener("click",()=>userToggleMic());
 function detectPitch(buf,sr){
   // Autocorrelación con interpolación parabólica
   let n=buf.length, rms=0; for(let i=0;i<n;i++) rms+=buf[i]*buf[i]; rms=Math.sqrt(rms/n);
@@ -1678,7 +1707,8 @@ function micCalHit(ev){
   micCalAsk();
 }
 document.getElementById("micCalBtn").addEventListener("click",micCalStart);
-function micShow(m){ const sp=spelled(m); document.getElementById("micNote").textContent=noteName(sp.letter,sp.acc,m,save.names==="pc"?"es":save.names); }
+function micShow(m){ const sp=spelled(m), nm=noteName(sp.letter,sp.acc,m,save.names==="pc"?"es":save.names); document.getElementById("micNote").textContent=nm;
+  MIC.lastNote=performance.now(); const t=document.querySelector("#gMic .gmic-txt"); if(t){ t.textContent=nm; clearTimeout(MIC.nmT); MIC.nmT=setTimeout(()=>{ t.textContent="Mic"; },1200); } }
 function micRelease(){ for(const m of MIC.curs||[]) noteOff(m); MIC.curs=[]; MIC.cur=null; }
 // Mide cuánto tarda cada lectura del micrófono y si se atrasan, para el registro del intento grabado.
 function micTickTimed(){
@@ -1694,6 +1724,7 @@ function micTick(){
   // volumen de los últimos ~10 ms
   let e=0; for(let i=buf.length-512;i<buf.length;i++) e+=buf[i]*buf[i]; e=Math.sqrt(e/512);
   document.getElementById("micLevel").style.width=Math.min(140,e*900)+"px";
+  if(++MIC.uiN%3===0){ gMicLv.style.width=Math.min(100,e*700)+"%"; micHelp(); }
   // El golpe se busca en los agudos (la diferencia entre muestras): el martillo da un chasquido agudo, mientras que
   // el ruido de la pieza (refrigerador, auto, ventilador) es grave y no dispara notas.
   let eh=0; for(let i=buf.length-512;i<buf.length;i++){ const d=buf[i]-buf[i-1]; eh+=d*d; } eh=Math.sqrt(eh/512);
@@ -1710,7 +1741,7 @@ function micTick(){
   // (lo segundo solo al calibrar o ya calibrado: con el umbral de tu teclado, la voz no se cuela por ahí)
   const hit=(e>MIC_ON_FLOOR*MIC.floor && e>MIC_ON_RATIO*prev) || ((MIC.cal||save.micCal) && eh>MIC_ON_FLOOR*MIC.floorH && eh>MIC_ON_RATIO*prevH);
   if(e>micAbs() && hit && !(MIC.ev && MIC.ev.i<=3)){
-    MIC.ev={i:0,t:now,peak:e,fs:[],cl:[],grew:false}; return;
+    MIC.ev={i:0,t:now,peak:e,fs:[],cl:[],grew:false}; MIC.lastStrike=now; return;
   }
   const ev=MIC.ev; if(!ev) return;
   ev.i++;
@@ -1944,13 +1975,15 @@ function demoTick(){
 }
 function setTargets(list){
   const key=list.map(n=>n.midi).join(",");
-  if(key===G.targetKey) return; G.targetKey=key;
+  if(key===G.targetKey) return; G.targetKey=key; G.targetSince=performance.now(); MIC.helped=false;
   document.querySelectorAll(".key.target").forEach(el=>el.classList.remove("target"));
   for(const n of list) keyEls[n.midi]?.classList.add("target");
   if(G.level&&G.mode==="wait"&&list.length){
     const nm=list.map(n=>noteName(n.letter,n.acc,n.midi,save.names==="pc"?"es":save.names)).join(" + ");
-    const pcs=list.map(n=>PCLABEL[n.midi]).filter(Boolean).join(" ");
-    gHint.innerHTML=`Toca <b>${nm}</b>${pcs?` <span style="opacity:.6">(teclas ${pcs})</span>`:""}`;
+    const labs=list.map(n=>pcLabel(n.midi)), all=labs.every(Boolean);
+    const pcs=all? (labs.length>1?`(teclas ${labs.join(" + ")})`:`(tecla ${labs[0]})`) : (labs.some(Boolean)||LOW<60?"(cambia de octava con ← →)":"");
+    gHint.classList.remove("warn");
+    gHint.innerHTML=`Toca <b>${nm}</b>${pcs?` <span style="opacity:.6">${pcs}</span>`:""}`;
   }
 }
 function burst(x,y,c,n){ for(let i=0;i<n;i++){ const a=-Math.PI/2+(Math.random()-.5)*2.2, s=80+Math.random()*220; G.fx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:0.6,c}); } }
@@ -2345,8 +2378,10 @@ new MutationObserver(readTheme).observe(document.documentElement,{attributes:tru
 
 buildKeyboard(); syncNames(); renderHome(); readTheme();
 const gHands=document.getElementById("gHands"), gHandsToggle=document.getElementById("gHandsToggle");
-function syncGameHands(){ const min=!!save.handsMin; gHands.classList.toggle("min",min); gHandsToggle.textContent=min?"Ver":"Ocultar"; gHandsToggle.setAttribute("aria-expanded",String(!min)); }
-gHandsToggle.addEventListener("click",()=>{ save.handsMin=!gHands.classList.contains("min"); persist(); syncGameHands(); });
+const lowScreen=()=>innerHeight<=520;
+const handsMinKey=()=>lowScreen()?"handsMinLow":"handsMin";
+function syncGameHands(){ const min=save[handsMinKey()]??lowScreen(); gHands.classList.toggle("min",min); gHandsToggle.textContent=min?"Ver":"Ocultar"; gHandsToggle.setAttribute("aria-expanded",String(!min)); }
+gHandsToggle.addEventListener("click",()=>{ save[handsMinKey()]=!gHands.classList.contains("min"); persist(); syncGameHands(); });
 const _gameStart=game.start;
 game.start=function(level,mode,speed){
   _gameStart.apply(this,arguments);
@@ -2634,6 +2669,81 @@ window.addEventListener("keydown",e=>{ if(e.code!=="Escape") return; if(!sv.hidd
 const _gameStart3=game.start;
 game.start=function(level){ _gameStart3.apply(this,arguments); photoBtn.hidden=!(level&&level.custom&&level.song.imgs); };
 
-window.__tecla={G,game,LEVELS,noteOn,noteOff,save,buildMine,importScoreFile,normSeq};
+/* ===== Micrófono a mano: botón en el inicio, en la ficha y en el juego; se vuelve a encender solo ===== */
+const gMic=$("gMic"), gMicLv=$("gMicLv"), homeMic=$("homeMic"), sMic=$("sMic");
+async function userToggleMic(){
+  const wasOn=MIC.on;
+  await toggleMic();
+  save.micWanted=MIC.on; persist(); syncMicUI();
+  if(!wasOn&&!MIC.on){ const m=micStatus.textContent; $("homeMicMsg").textContent=m; $("sMicMsg").textContent=m; }
+}
+function syncMicUI(){
+  const on=MIC.on, cal=!!(save.micCal&&save.micCal.prof);
+  for(const b of [homeMic,sMic]){ b.setAttribute("aria-pressed",String(on)); b.querySelector("span").textContent=on?"Apagar micrófono":"Escuchar por micrófono"; }
+  gMic.setAttribute("aria-pressed",String(on)); gMic.title=on?"Micrófono encendido: toca para apagarlo":"Escuchar tu teclado por el micrófono";
+  if(!on) gMicLv.style.width="0";
+  const hm=$("homeMicMsg");
+  hm.innerHTML= on ? (cal?"Escuchando tu teclado.":'Escuchando. <button class="linkbtn" id="homeCal">Calibrar con mi teclado</button> para que reconozca mejor.') : (save.micWanted?"Se encenderá al empezar un nivel.":"");
+  hm.className="midi-status"+(on?" ok":"");
+  $("homeCal")?.addEventListener("click",()=>{ const b=$("micCalBtn"); b.scrollIntoView({behavior:"smooth",block:"center"}); b.click(); });
+  $("sMicMsg").textContent= on ? (cal?"Micrófono encendido, calibrado":"Micrófono encendido") : (save.micWanted?"El micrófono se enciende al empezar":"Micrófono apagado");
+}
+homeMic.addEventListener("click",()=>userToggleMic());
+sMic.addEventListener("click",()=>userToggleMic());
+gMic.addEventListener("click",e=>{ userToggleMic(); e.currentTarget.blur(); });
+// Al empezar un nivel (eso ya es un toque) vuelve a encender el micrófono si lo usabas.
+const _play=play;
+play=function(level){ if(save.micWanted&&!MIC.on) toggleMic().then(syncMicUI); return _play.apply(this,arguments); };
+// Avisos cuando el micrófono no oye o no reconoce la nota que la app espera (modo práctica).
+function micHelp(){
+  if(!MIC.on||MIC.cal||!G.running||!G.level||G.paused||G.ended||G.mode!=="wait"||!G.targetKey) return;
+  const now=performance.now(), wait=now-(G.targetSince||now);
+  if(wait<6000) return;
+  let msg="";
+  if(now-MIC.lastStrike>5000) msg="No escucho tu teclado. Sube el volumen del teclado o acerca el celular.";
+  else if(now-MIC.lastNote>5000) msg= (save.micCal&&save.micCal.prof) ? "Te escucho, pero no reconozco la nota. Usa el sonido de piano y toca una tecla a la vez, firme." : "Te escucho, pero no reconozco la nota. Usa el sonido de piano y calibra el micrófono con tu teclado (en el inicio, Tu teclado).";
+  else return;
+  if(MIC.helped===msg) return; MIC.helped=msg;
+  gHint.classList.add("warn"); gHint.textContent=msg;
+}
+syncMicUI();
+
+/* ===== Respaldo: guardar y restaurar progreso, ajustes y Mis canciones (con sus fotos) ===== */
+const bkMsg=$("bkMsg"); let bkPending=null;
+const SECRET_KEYS=["aiKeys","geminiKey"]; // las claves de IA no salen del celular
+$("bkSave").addEventListener("click",async()=>{
+  try{
+    const data={app:"tecla-a-tecla",version:1,fecha:new Date().toISOString(),save:{},fotos:{}};
+    for(const [k,v] of Object.entries(save)) if(!SECRET_KEYS.includes(k)) data.save[k]=v;
+    for(const so of save.songs||[]){ try{ const im=await imgDB.get(so.id); if(im&&im.length) data.fotos[so.id]=im; }catch(e){} }
+    const blob=new Blob([JSON.stringify(data)],{type:"application/json"});
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+    a.download=`tecla-a-tecla-respaldo-${data.fecha.slice(0,10)}.json`; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    const st=Object.values(save.progress||{}).reduce((t,p)=>t+(p.stars||0),0);
+    bkMsg.textContent=`Respaldo descargado: ${st} estrellas y ${(save.songs||[]).length} canciones propias. Guárdalo en Drive o mándatelo por correo.`;
+  }catch(e){ bkMsg.textContent="No pude crear el respaldo: "+e.message; }
+});
+$("bkFile").addEventListener("change",async e=>{
+  const f=e.target.files[0]; e.target.value=""; if(!f) return;
+  try{
+    const data=JSON.parse(await f.text());
+    if(data.app!=="tecla-a-tecla"||!data.save||typeof data.save!=="object") throw new Error("ese archivo no es un respaldo de Tecla a Tecla");
+    const st=Object.values(data.save.progress||{}).reduce((t,p)=>t+(p.stars||0),0);
+    bkPending=data; $("bkApply").hidden=false;
+    bkMsg.textContent=`Respaldo del ${new Date(data.fecha).toLocaleDateString("es")}: ${st} estrellas y ${(data.save.songs||[]).length} canciones propias. Toca «Reemplazar mi progreso» para usarlo.`;
+  }catch(err){ bkPending=null; $("bkApply").hidden=true; bkMsg.textContent="No pude leer el respaldo: "+err.message+"."; }
+});
+$("bkApply").addEventListener("click",async()=>{
+  if(!bkPending) return;
+  const keep={}; for(const k of SECRET_KEYS) if(save[k]!==undefined) keep[k]=save[k];
+  for(const k of Object.keys(save)) delete save[k];
+  Object.assign(save,{progress:{},songs:[]},bkPending.save,keep);
+  for(const [id,im] of Object.entries(bkPending.fotos||{})){ try{ await imgDB.set(id,im); }catch(e){} }
+  persist(); bkPending=null; $("bkApply").hidden=true;
+  bkMsg.textContent="Listo: progreso restaurado. Recargando…"; setTimeout(()=>location.reload(),900);
+});
+
+window.__tecla={G,game,LEVELS,noteOn,noteOff,save,buildMine,importScoreFile,normSeq,MIC};
 })();
 </script>
