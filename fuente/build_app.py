@@ -44,7 +44,7 @@ body{overscroll-behavior:none}
   .gstats b{font-size:16px}
   .gbtn{padding:4px 12px}
   .stage{min-height:90px}
-  .kb{height:40vh}
+  .kb{height:34vh}
   /* En partitura el pentagrama necesita más alto: teclado más bajo y sin la línea de ayuda */
   #game.staffview .kb{height:27vh}
   #game.staffview .ghint{display:none}
@@ -118,7 +118,11 @@ body{overscroll-behavior:none}
 </script>
 """
 
-page = HEAD + src + MOBILE + "\n</body>\n</html>\n"
+# <title>, <meta> y los <link> de fuentes del principio van dentro de <head>
+lead = re.match(r'\s*((?:<(?:title>[^<]*</title|meta [^>]*|link [^>]*)>\s*)+)', src)
+head_extra = lead.group(1) if lead else ""
+body = src[lead.end():] if lead else src
+page = HEAD.replace("</head>", head_extra + "</head>") + body + MOBILE + "\n</body>\n</html>\n"
 open(os.path.join(OUT, "index.html"), "w", encoding="utf8").write(page)
 
 manifest = {
