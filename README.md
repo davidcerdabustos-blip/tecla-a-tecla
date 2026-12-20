@@ -1,9 +1,15 @@
 # Tecla a Tecla
 
-App para aprender piano por niveles: notas que caen sobre un teclado, modo Práctica y Desafío, estrellas y 18 niveles en 6 mundos. Funciona con tu teclado de verdad por USB (MIDI) o por micrófono.
+App para aprender piano por niveles: un curso de 44 lecciones con una canción al final de cada una, notas que caen o partitura, modo Práctica y Desafío, estrellas, cancionero y «Mis canciones». Funciona con tu teclado de verdad por micrófono o por USB (MIDI), y también con la pantalla o el teclado del computador.
 
 Ábrela en: https://davidcerdabustos-blip.github.io/tecla-a-tecla/
 
-En Android, ábrela en Chrome y toca «Instalar» para tenerla como app.
+En Android, ábrela en Chrome y toca «Instalar» para tenerla como app. Funciona sin internet.
 
-`fuente/` tiene el código original; `fuente/build_app.py` genera la versión para celular.
+## Cómo publicar un cambio
+
+1. Edita `fuente/index.html`.
+2. Corre `python3 fuente/build_app.py`.
+3. Copia `fuente/app/index.html` y `fuente/app/sw.js` a la raíz.
+
+La revisión «Revisar publicación» (GitHub Actions) falla si la raíz no coincide con `fuente/`. Las fuentes están en `fonts/` (licencia OFL) y el lector de PDF en `lib/pdfjs/`.
